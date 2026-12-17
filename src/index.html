@@ -141,6 +141,10 @@ body.dmmode:not(.gmem) #mem{display:none}body.nomem #mem{display:none}#head .too
 .m.flash{background:rgba(88,101,242,.22)!important}.fcard.aud{display:block;max-width:400px}.fcard.aud .an{color:#dbdbdb;word-break:break-all}.fcard.aud small{color:var(--mute);font-size:12px;margin-left:6px}.fcard audio{width:100%;height:36px;margin-top:6px;display:block}
 .medit{width:100%;background:#101012;border:0;border-radius:8px;padding:10px 12px;color:var(--txt);font:inherit;outline:0;user-select:text}.mhint{font-size:12px;color:var(--mute);margin-top:4px}.mhint a{color:#00a8fc;cursor:pointer}.ed{font-size:10px;color:var(--mute);margin-left:4px}
 .sysm{color:#a0a1a5;font-size:14px;padding:8px 16px 8px 72px;position:relative}.sysm:before{content:"\2192";position:absolute;left:34px;color:#23a55a;font-weight:700}
+#cpanel{display:none;background:#050506;border-bottom:1px solid var(--line);padding:30px 16px 22px;text-align:center;flex:none}
+.cpv{display:flex;justify-content:center;gap:18px;flex-wrap:wrap}.cpm .av{width:92px;height:92px;font-size:38px;margin:0 auto;box-shadow:0 0 0 3px transparent;transition:box-shadow .1s}.cpm .av.speak{box-shadow:0 0 0 3px #23a55a}.cpm.ring .av{opacity:.45;animation:rg 1.4s ease-in-out infinite}.cpm small{display:block;margin-top:8px;color:#b5b6ba;font-size:13px;min-height:16px}
+@keyframes rg{50%{opacity:.8}}
+.cpc{display:flex;justify-content:center;gap:12px;margin-top:18px}.cb{width:52px;height:52px;border:0;border-radius:50%;background:#1a1a1d;color:#dbdee1;cursor:pointer;display:grid;place-items:center}.cb:hover{background:#26262a}.cb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}.cb.on{background:#fff;color:#111}.cb .sl{display:none}.cb.off{color:#f23f42}.cb.off .sl{display:block}.cb.end{background:#da373c;color:#fff}.cb.end:hover{background:#a12828}.cpc .jn{background:#23a55a;padding:10px 22px;font-size:15px}.cpc .jn:hover{background:#1a7f44}
 .callbar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;background:#0a0a0b;border:1px solid #1e1e1e;border-radius:8px;margin:8px 16px;padding:10px 14px}.callbar b{color:#23a55a;font-size:14px}.callbar span{flex:1;color:#b5b6ba;font-size:14px;min-width:0}
 .incall{width:16px;height:16px;fill:#23a55a;stroke:none;flex:none}
 .mm .kick{margin-left:auto;font-style:normal;color:#b5b6ba;display:none;padding:2px 6px;border-radius:4px}.mm:hover .kick{display:block}.mm .kick:hover{color:#f23f42;background:#1a1a1c}.mm .crown{margin-left:6px;font-size:13px}
@@ -225,7 +229,7 @@ input[type=checkbox]:checked{background:var(--blurple);border-color:var(--blurpl
 <div id="srch"><input class="si" placeholder="Search Chatcord" autocomplete="off"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg></div></div>
 <div class="tools dmt"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3"/></svg><svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z"/></svg><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/></svg>
 <div id="srch" class="dsrch"><input class="si" id="dsi" placeholder="Search" autocomplete="off"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg></div></div></div>
-<div id="body"><div id="chat"><div id="kwarn"></div><div id="stage"></div><div id="msgs"></div>
+<div id="body"><div id="chat"><div id="kwarn"></div><div id="cpanel"></div><div id="stage"></div><div id="msgs"></div>
 <div id="bar"><div id="rbar"><span id="rtxt"></span><svg viewBox="0 0 24 24" id="rx"><path fill-rule="evenodd" d="M12 2a10 10 0 100 20 10 10 0 000-20zm3.7 12.3a1 1 0 01-1.4 1.4L12 13.4l-2.3 2.3a1 1 0 01-1.4-1.4l2.3-2.3-2.3-2.3a1 1 0 011.4-1.4l2.3 2.3 2.3-2.3a1 1 0 011.4 1.4L13.4 12l2.3 2.3z"/></svg></div>
 <div id="atts"></div><div id="box"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><input id="in" autocomplete="off">
 <div class="r2"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M8 10H6v4h2v-2M11 10v4M14 14v-4h3M14 12h2"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 3 4 3 4-3 4-3M9 9.5v.5M15 9.5v.5"/></svg></div></div></div></div>
@@ -642,7 +646,7 @@ function render(){
   const c=text1()||{id:"",name:""};cur=c.id;
   const dm=mode=="dm",ev=!dm&&view=="events";
   if(dm&&dmPeer)delete unread[dmPeer];
-  renderSide();titleBar();
+  renderSide();titleBar();drawCall();
   document.body.classList.toggle("notowner",st.owner!=me);
   document.body.classList.toggle("dmmode",dm);document.body.classList.toggle("fview",dm&&!dmPeer);
   const row=(u,off)=>`<div class="mm ${off?"offl":""}" data-u="${esc(u)}" style="color:${ncol(u)}">${av(u,off?"":sc(u))}<span>${esc(u)}</span></div>`;
@@ -667,7 +671,6 @@ function render(){
     :dm?`<div id="welcome"><div class="big" style="background:${abg(dmPeer)};width:80px;height:80px;font-size:34px">${ini(dmPeer)}</div><h2>${esc(dmPeer)}</h2><p>This is the beginning of your direct message history with <b>${esc(dmPeer)}</b>.</p></div>`
     :`<div id="welcome"><div class="big">#</div><h2>Welcome to #${esc(c.name)}!</h2><p>This is the start of the #${esc(c.name)} channel.</p></div>`,p;
   if(lo[key])h='<div class="sysm">Loading older messages\u2026</div>'; // the welcome text belongs to the very beginning only
-  if(dm){const cu=st.voice[key]||[];if(cu.length||vc==key)h=`<div class="callbar"><b>${cu.length?"Call in progress":"Voice call"}</b><span>${cu.map(esc).join(", ")}</span><button class="btn ${vc==key?"danger":""}" data-call>${vc==key?"Leave Call":"Join Call"}</button></div>`+h}
   for(const m of all.filter(m=>m.channel==key&&m.id>=(lo[key]||0)&&!isBlocked(m.user))){
     if(m.sys){h+=`<div class="sysm">${esc(m.text)}</div>`;p=m;continue}
     const dt=new Date(m.ts),newDay=!p||dstr(new Date(p.ts))!=dstr(dt);
@@ -823,7 +826,7 @@ setInterval(voiceQ,2000);
 let screen=null,hid=new Set(),local=null,joined=false,listenOnly=false,muted=false,deaf=false,peers={},speaking={},ac;
 function watch(u,stream){ac=ac||new AudioContext();ac.resume();const an=ac.createAnalyser();an.fftSize=256;ac.createMediaStreamSource(stream).connect(an);speaking[u]={an,buf:new Uint8Array(an.frequencyBinCount),on:false}}
 setInterval(()=>{for(const[u,s]of Object.entries(speaking)){s.an.getByteFrequencyData(s.buf);const on=s.buf.reduce((a,b)=>a+b,0)/s.buf.length>12&&!(u==me&&muted);
-  if(on!=s.on){s.on=on;document.querySelectorAll(`.vu[data-u="${CSS.escape(u)}"] .av`).forEach(e=>e.classList.toggle("speak",on))}}},100);
+  if(on!=s.on){s.on=on;document.querySelectorAll(`.vu[data-u="${CSS.escape(u)}"] .av,.cpm[data-u="${CSS.escape(u)}"] .av`).forEach(e=>e.classList.toggle("speak",on))}}},100);
 document.addEventListener("click",()=>ac&&ac.resume());
 const ICE={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun.cloudflare.com:3478"}]}; // STUN finds your public address; ponytail: no TURN relay, so symmetric/corporate NATs still fail
 function peer(u){
@@ -846,7 +849,9 @@ const mkRv=()=>{const m=ac.createGain();m.gain.value=.6;m.connect(ac.destination
   for(let c=0;c<2;c++){const d=ir.getChannelData(c);let l=0;for(let i=0;i<n;i++){l+=(R()*2-l)*.35;d[i]=l*(1-i/n)**3.2}}
   const cv=ac.createConvolver(),w=ac.createGain(),dry=ac.createGain();cv.buffer=ir;w.gain.value=.28;cv.connect(w);w.connect(m);dry.connect(m);dry.connect(cv);
   const nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=R()*2;return{dry,nb}};
-const beep=f=>{ac=ac||new AudioContext();ac.resume();rv=rv||mkRv();const t0=ac.currentTime+.02;
+const beep=f=>{ac=ac||new AudioContext();rv=rv||mkRv();if(ac.state=="running")return play(f);const t=Date.now();ac.resume().then(()=>{if(Date.now()-t<800)play(f)}).catch(()=>{})}; // a suspended context plays late and clipped; a sound that had to wait too long is dropped
+["pointerdown","keydown"].forEach(e=>addEventListener(e,()=>{ac=ac||new AudioContext();rv=rv||mkRv();ac.resume()},{once:true,capture:true})); // warm up (also builds the reverb) before the first sound is needed
+const play=f=>{const t0=ac.currentTime+.03;
   const env=(g,t,pk,d)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.004+d)};
   f.forEach((m,i)=>{const t=t0+i*(f.gap||.1)+(i?R()*.014:0),v=(f.v||1)*(1+R()*.25),fr=440*2**((m-69)/12+R()*8/1200);
     [[1,.3,.38],[3.93,.07,.07]].forEach(([k,pk,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=fr*k;env(g,t,pk*v,d);o.connect(g);g.connect(rv.dry);o.start(t);o.stop(t+d+.06)});
@@ -875,10 +880,10 @@ async function onRtc(v){
 // ---- ringing: calling someone rings them (popup + sound) until they answer, decline, or 45 s pass. Nothing is stored; the server only relays ring / unring
 const RING={out:S([69,72],.2,.5),inc:S([79,83,79,83],.12,1)};let ringO=null,ringI=null;
 function startCall(k){joinVoice(k);ringOut(k)} // rings at once, without waiting for the microphone prompt
-function stopOut(){if(ringO){clearInterval(ringO.iv);ringO=null}}
+function stopOut(){if(ringO){clearInterval(ringO.iv);ringO=null;render()}}
 function ringOut(k){stopOut();send({type:"ring",channel:k});const t0=Date.now();beep(RING.out);
   ringO={k,iv:setInterval(()=>{if(vc!=k||(st.voice[k]||[]).some(u=>u!=me))return stopOut(); // answered, or you left
-    if(Date.now()-t0>45000){stopOut();send({type:"unring",channel:k});leaveVoice();render();return}beep(RING.out)},3000)}}
+    if(Date.now()-t0>45000){stopOut();send({type:"unring",channel:k});leaveVoice();render();return}beep(RING.out)},3000)};render()}
 function closeRing(){if(!ringI)return;clearInterval(ringI.iv);clearTimeout(ringI.to);ringI.el.remove();ringI=null}
 function ringInc(v){if(vc||ringI||isBlocked(v.from))return;
   const k=v.channel,g=isG(k),nm=g?dname(k):v.from,el=document.createElement("div");el.id="inc";
@@ -943,6 +948,17 @@ function stopShare(){
   for(const[u,o]of Object.entries(peers))if(o.vs){try{o.pc.removeTrack(o.vs)}catch{}o.vs=null;sendShare(u,false);offer(u)}
   drawStage();render()
 }
+// the call panel above a DM / group chat, like Discord: everyone in the call as a circle (green ring while talking), then screen share, mic and hang up
+const CI={sh:'<svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',mic:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/><path class="sl" d="M4 4l16 16"/></svg>',end:'<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M3 15c5-5 13-5 18 0l-3 3-3-2v-3c-2-.7-4-.7-6 0v3l-3 2z"/></svg>'};
+function drawCall(){const p=$("cpanel"),key=mode=="dm"&&dmPeer?dmKey(me,dmPeer):null,cu=key?st.voice[key]||[]:[];
+  if(!key||!(cu.length||vc==key)){p.style.display="none";p.innerHTML="";return}
+  const ringing=ringO&&ringO.k==key,all_=isG(dmPeer)?gobj(dmPeer).members:[me,dmPeer],shown=all_.filter(u=>cu.some(c=>lc(c)==lc(u))||ringing&&lc(u)!=lc(me));
+  p.innerHTML=`<div class="cpv">${shown.map(u=>{const on=cu.some(c=>lc(c)==lc(u));return `<div class="cpm ${on?"":"ring"}" data-u="${esc(u)}">${av(u,"")}<small>${on?"":"Ringing\u2026"}</small></div>`}).join("")}</div>
+  <div class="cpc">${vc==key?`<button class="cb ${screen?"on":""}" data-cp="sh" title="${screen?"Stop Sharing":"Share Your Screen"}">${CI.sh}</button><button class="cb cmic ${muted?"off":""}" data-cp="mic" title="${muted?"Unmute":"Mute"}">${CI.mic}</button><button class="cb end" data-cp="end" title="Leave Call">${CI.end}</button>`:`<button class="btn jn" data-cp="join">Join Call</button>`}</div>`;
+  p.style.display="block";
+  for(const[u,s_]of Object.entries(speaking))if(s_.on)p.querySelectorAll(`.cpm[data-u="${CSS.escape(u)}"] .av`).forEach(e=>e.classList.add("speak"))}
+$("cpanel").onclick=e=>{const b=e.target.closest("[data-cp]");if(!b)return;const k=dmKey(me,dmPeer),a=b.dataset.cp;
+  if(a=="sh")screen?stopShare():startShare();else if(a=="mic")$("mic").click();else if(a=="end"){leaveVoice();render()}else if(a=="join")startCall(k)};
 function drawStage(){
   const st_=$("stage"),t=[];if(screen)t.push([me,screen]);
   for(const[u,o]of Object.entries(peers))if(o.sharing&&o.vstream&&!hid.has(u))t.push([u,o.vstream]);
@@ -1040,7 +1056,7 @@ function applyAV(){
   if(deaf!=pd)beep(deaf?SND.deaf:SND.undeaf);else if(muted!=pm)beep(muted?SND.mute:SND.unmute);pm=muted;pd=deaf; // deafening also mutes your mic, un-deafening restores your previous mute state
   if(local)local.getAudioTracks().forEach(t=>t.enabled=!muted);
   Object.values(peers).forEach(o=>o.audio.muted=deaf);
-  $("mic").classList.toggle("off",muted);$("hp").classList.toggle("off",deaf);
+  $("mic").classList.toggle("off",muted);$("hp").classList.toggle("off",deaf);document.querySelectorAll("#cpanel .cmic").forEach(e=>{e.classList.toggle("off",muted);e.title=muted?"Unmute":"Mute"});
   if(joined)send({type:"vstate",m:muted,d:deaf});
 }
 $("mic").onclick=()=>{if(deaf){deaf=false;muted=false}else muted=!muted;applyAV()};
