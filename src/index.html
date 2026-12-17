@@ -853,7 +853,9 @@ function closePeer(u){const o=peers[u];if(!o)return;if(o.watching&&screen)beep(S
 async function offer(u){const o=peer(u);o.pend=false;try{o.making=true;await o.pc.setLocalDescription(await o.pc.createOffer());send({type:"rtc",from:me,to:u,data:{sdp:o.pc.localDescription}})}catch(e){console.warn("offer",e)}finally{o.making=false}}
 const sendView=(u,on)=>send({type:"rtc",from:me,to:u,data:{view:on}}); // tells the sharer you started / stopped watching
 const sendShare=(u,on)=>send({type:"rtc",from:me,to:u,data:{share:on,sid:screen&&screen.id}}); // sid: the share's stream id, so the receiver can tell its sound from the voice
-const addShare=(o,u)=>{const a=screen.getAudioTracks()[0];o.vs=o.pc.addTrack(screen.getVideoTracks()[0],screen);o.as=a?o.pc.addTrack(a,screen):null};
+// prefer H.264 for the stream: Windows encodes it on the graphics card, VP8 would eat the CPU a game needs (the likely cause of a laggy stream). Falls back silently.
+const h264=o=>{try{const t=o.pc.getTransceivers().find(x=>x.sender===o.vs),c=RTCRtpSender.getCapabilities("video").codecs;t.setCodecPreferences([...c.filter(x=>/h264/i.test(x.mimeType)),...c.filter(x=>!/h264/i.test(x.mimeType))])}catch{}};
+const addShare=(o,u)=>{const a=screen.getAudioTracks()[0];o.vs=o.pc.addTrack(screen.getVideoTracks()[0],screen);h264(o);o.as=a?o.pc.addTrack(a,screen):null};
 // every sound is a marimba: a sine plus a short inharmonic overtone and a tiny mallet tick, through a small room. Notes are MIDI numbers; each play varies a little in timing, pitch and strength.
 let rv;const R=()=>Math.random()-.5;
 const mkRv=()=>{const m=ac.createGain();m.gain.value=.6;m.connect(ac.destination);const n=ac.sampleRate*1.3,ir=ac.createBuffer(2,n,ac.sampleRate);
@@ -972,7 +974,7 @@ const streamers=()=>{const a=[];if(screen)a.push(me);for(const[u,o]of Object.ent
 function drawCall(){const p=$("cpanel"),key=mode=="dm"&&dmPeer?dmKey(me,dmPeer):null,cu=key?st.voice[key]||[]:[];
   if(!key||!(cu.length||vc==key)){p.style.display="none";$("cpp").innerHTML=$("cpcc").innerHTML="";drawStage();return}
   const ringing=ringO&&ringO.k==key,all_=isG(dmPeer)?gobj(dmPeer).members:[me,dmPeer],sk=vc==key?streamers().map(lc):[],shown=all_.filter(u=>!sk.includes(lc(u))&&(cu.some(c=>lc(c)==lc(u))||ringing&&lc(u)!=lc(me))); // someone who is streaming shows as their stream, not as a second tile
-  $("cpp").innerHTML=shown.map(u=>{const on=cu.some(c=>lc(c)==lc(u));return `<div class="cpm ${on?"":"ring"}" data-u="${esc(u)}" style="background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),${abg(u)}">${av(u,"")}<small>${on?"":"Ringing\u2026"}</small><span class="nm">${esc(u)}</span>${(u==me?muted:(st.flags||{})[u]&&st.flags[u].m)?`<span class="mt">${MT}</span>`:""}</div>`}).join("");
+  $("cpp").innerHTML=shown.map(u=>{const on=cu.some(c=>lc(c)==lc(u));return `<div class="cpm ${on?"":"ring"}" data-u="${esc(u)}" style="background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),${col(u)}">${av(u,"")}<small>${on?"":"Ringing\u2026"}</small><span class="nm">${esc(u)}</span>${(u==me?muted:(st.flags||{})[u]&&st.flags[u].m)?`<span class="mt">${MT}</span>`:""}</div>`}).join("");
   $("cpcc").innerHTML=vc==key?`<button class="cb ${screen?"on":""}" data-cp="sh" title="${screen?"Stop Sharing":"Share Your Screen"}">${CI.sh}</button><button class="cb cmic ${muted?"off":""}" data-cp="mic" title="${muted?"Unmute":"Mute"}">${CI.mic}</button><button class="cb end" data-cp="end" title="Leave Call">${CI.end}</button><button class="cb cfs" data-cp="fs" title="Full Screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>`:`<button class="btn jn" data-cp="join">Join Call</button>`;
   p.style.display="block";
   for(const[u,s_]of Object.entries(speaking))if(s_.on)p.querySelectorAll(`.cpm[data-u="${CSS.escape(u)}"] .av`).forEach(e=>e.classList.add("speak"));
@@ -985,7 +987,7 @@ function drawStage(){
   {const sig=t.map(x=>x[0]).join()+"|"+(host===ps);if(sig!==window.__ssig&&!window.__inDC){window.__ssig=sig;window.__inDC=1;try{drawCall()}finally{window.__inDC=0}return}}
   const have=[...st_.children,...ps.children],keep=new Set(t.map(x=>x[0]));have.forEach(c=>{if(!keep.has(c.dataset.u)){if(c.dataset.u!=me&&peers[c.dataset.u])sendView(c.dataset.u,false);c.remove()}else if(c.parentNode!==host)host.appendChild(c)});
   for(const[u,s]of t){let c=have.find(x=>x.dataset.u==u);
-    if(!c){if(u!=me)sendView(u,true);c=document.createElement("div");c.className="tile";c.dataset.u=u;c.innerHTML=`<video autoplay playsinline muted></video><div class="tl"><b></b><span data-fs title="Full Screen">\u26f6</span>${u==me?`<span data-x title="Stop Sharing">\u2715</span>`:""}</div><div class="live"><i></i><b>LIVE</b></div>`;host.appendChild(c);{const v=c.querySelector("video"),q=c.querySelector(".live i"),up=()=>{q.textContent=(v.videoHeight?v.videoHeight+"P":"")+(u==me?" "+VS.shFps+"FPS":"")};v.onloadedmetadata=v.onresize=up;up()}}
+    if(!c){if(u!=me)sendView(u,true);c=document.createElement("div");c.className="tile";c.dataset.u=u;c.innerHTML=`<video autoplay playsinline muted></video><div class="tl"><b></b><span data-fs title="Full Screen">\u26f6</span>${u==me?`<span data-x title="Stop Sharing">\u2715</span>`:""}</div>`;host.appendChild(c);}
     c.querySelector("b").textContent=u==me?"You're sharing your screen":u+"'s screen";const v=c.querySelector("video");if(v.srcObject!==s)v.srcObject=s}
   st_.style.display=st_.children.length?"flex":"none";$("vshare").classList.toggle("on",!!screen);$("vshare").title=screen?"Stop Sharing":"Share Your Screen"
 }
@@ -1009,16 +1011,19 @@ $("stage").oncontextmenu=$("cps").oncontextmenu=tileMenu;
 $("stage").ondblclick=$("cps").ondblclick=e=>{const c=e.target.closest("video")&&e.target.closest(".tile");c&&tfs(c)};
 $("vshare").onclick=()=>screen?stopShare():startShare();
 // ---- voice settings (cogwheel): kept in this browser. Mic -> input volume -> noise gate -> what peers hear
-const VS=Object.assign({inId:"",outId:"",inVol:100,outVol:100,echo:true,noise:true,agc:true,gate:false,thr:-50,shRes:720,shFps:30,shBr:1500,voBr:32},JSON.parse(localStorage.vs||"{}"));
+const VS=Object.assign({inId:"",outId:"",inVol:100,outVol:100,echo:true,noise:true,agc:true,gate:false,thr:-50,shRes:720,shFps:30,shBr:3000,voBr:32},JSON.parse(localStorage.vs||"{}"));
 let vsT;const vsSave=()=>{localStorage.vs=JSON.stringify(VS);clearTimeout(vsT);vsT=setTimeout(()=>send({type:"prefs_set",prefs:VS}),400)}; // saved in the browser and on the account
 let mic=null;
 function micChain(raw){
   ac=ac||new AudioContext();ac.resume();
-  const src=ac.createMediaStreamSource(raw),an=ac.createAnalyser(),gain=ac.createGain(),gate=ac.createGain(),dest=ac.createMediaStreamDestination(),buf=new Float32Array(1024);
-  an.fftSize=1024;gain.gain.value=VS.inVol/100;src.connect(gain);gain.connect(an);gain.connect(gate);gate.connect(dest);
-  let hold=0;const c={raw,gain,stream:dest.stream,db:-100,open:true,timer:setInterval(()=>{
+  const src=ac.createMediaStreamSource(raw),an=ac.createAnalyser(),gain=ac.createGain(),gate=ac.createGain(),dly=ac.createDelay(.2),dest=ac.createMediaStreamDestination(),buf=new Float32Array(1024);
+  an.fftSize=1024;gain.gain.value=VS.inVol/100;src.connect(gain);gain.connect(an);gain.connect(dly);dly.connect(gate);gate.connect(dest);
+  let hold=0,loud=0;const c={raw,gain,stream:dest.stream,db:-100,open:true,timer:setInterval(()=>{
     an.getFloatTimeDomainData(buf);let s=0;for(const x of buf)s+=x*x;c.db=20*Math.log10(Math.sqrt(s/buf.length)||1e-5);
-    if(c.db>VS.thr)hold=Date.now()+250; // gate stays open 250ms after the last loud sample so word endings aren't clipped
+    // a key click is over in ~30 ms, speech lasts: the gate opens only after 3 loud readings in a row (~90 ms), and the sound is delayed 120 ms
+    // while the gate is on so the first syllable is not cut off. It stays open 250 ms after the last loud reading so word endings aren't clipped.
+    loud=c.db>VS.thr?loud+1:0;if(loud>=3)hold=Date.now()+250;
+    dly.delayTime.setTargetAtTime(VS.gate?.12:0,ac.currentTime,.05);
     c.open=!VS.gate||Date.now()<hold;gate.gain.setTargetAtTime(c.open?1:0,ac.currentTime,.02)},30)};
   return c}
 const stopMic=c=>{if(c){clearInterval(c.timer);c.raw.getTracks().forEach(t=>t.stop())}};
@@ -1033,7 +1038,7 @@ async function reMic(){ // swap the live mic without leaving the call
   delete speaking[me];watch(me,local)}
 const RES={480:[854,480],720:[1280,720],1080:[1920,1080]};
 const shapeC=()=>{const[w,h]=RES[VS.shRes]||RES[720];return{width:{max:w},height:{max:h},frameRate:{max:VS.shFps}}}; // caps only; ponytail: no per-viewer quality
-function tune(o){o.pc.getSenders().forEach(s=>{if(!s.track)return;const p=s.getParameters();if(!p.encodings||!p.encodings.length)p.encodings=[{}];p.encodings[0].maxBitrate=(s.track.kind=="video"?VS.shBr:VS.voBr)*1000;if(s.track.kind=="video")p.degradationPreference="maintain-framerate"; // when the link is tight, drop resolution before frames: smoother, not stuttery
+function tune(o){o.pc.getSenders().forEach(s=>{if(!s.track)return;const p=s.getParameters();if(!p.encodings||!p.encodings.length)p.encodings=[{}];p.encodings[0].maxBitrate=(s.track.kind=="video"?Math.max(VS.shBr,{480:1000,720:2500,1080:4500}[VS.shRes]||2500):VS.voBr)*1000; // too little bitrate for the resolution makes the encoder shrink the picture (that was the 360p): floor per resolution, the setting can only raise it
       s.setParameters(p).catch(()=>{})})}
 function tuneAll(){Object.values(peers).forEach(tune);if(screen)screen.getVideoTracks()[0].applyConstraints(shapeC()).catch(()=>{})}
 function applyOut(o){o.audio.volume=Math.min(1,VS.outVol/100);if(VS.outId&&o.audio.setSinkId)o.audio.setSinkId(VS.outId).catch(()=>{})}
