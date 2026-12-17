@@ -852,7 +852,7 @@ const beep=f=>{ac=ac||new AudioContext();ac.resume();rv=rv||mkRv();const t0=ac.c
     [[1,.3,.38],[3.93,.07,.07]].forEach(([k,pk,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=fr*k;env(g,t,pk*v,d);o.connect(g);g.connect(rv.dry);o.start(t);o.stop(t+d+.06)});
     const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=rv.nb;s.loop=true;b.type="bandpass";b.frequency.value=3500;b.Q.value=2;env(g,t,.05*v,.012);s.connect(b);b.connect(g);g.connect(rv.dry);s.start(t);s.stop(t+.03)})};
 const S=(a,gap=.1,v=1)=>(a.gap=gap,a.v=v,a); // gap between notes, strength
-const SND={join:S([67,74]),leave:S([74,67],.1,.8),ujoin:S([72,79]),uleave:S([79,72],.1,.8),sstart:S([57,64,69],.06),sstop:S([69,64,57],.06,.8),watch:S([84,84],.07,.7),unwatch:S([77,77],.07,.7),mute:S([62,55],.09,.9),unmute:S([55,62],.09,.9),deaf:S([64,60,55],.08,.9),undeaf:S([55,60,64],.08,.9),msg:S([79,76],.09,.85),ment:S([76,81,88],.07,1)};let prevUs=null; // synthesized, so no audio files to ship
+const SND={join:S([67,74]),leave:S([74,67],.1,.8),ujoin:S([72,79]),uleave:S([79,72],.1,.8),sstart:S([57,64,69],.06),sstop:S([69,64,57],.06,.8),watch:S([84,84],.07,.7),unwatch:S([77,77],.07,.7),mute:S([62,55],.09,.9),unmute:S([55,62],.09,.9),deaf:S([64,60,55],.08,.9),undeaf:S([55,60,64],.08,.9),msg:S([79,76],.09,.5),ment:S([76,81,88],.07,.6)};let prevUs=null; // synthesized, so no audio files to ship
 function syncPeers(){
   if(!vc||!joined){prevUs=null;return Object.keys(peers).forEach(closePeer)}
   const us=(st.voice[vc]||[]).filter(u=>u!=me);
@@ -1073,7 +1073,7 @@ function connect(){ws=new WebSocket((location.protocol=="https:"?"wss://":"ws://
     if(v.type=="state"){if(!window.__pg){window.__pg=1;send({type:"prefs_get"});send({type:"ck_get"})} st=v;if(me)setMe();mergeCv();if(vc&&joined&&!(st.voice[vc]||[]).includes(me))leaveVoice(true);syncPeers()}
     else if(v.type=="rx"){const m=all.find(m=>m.id==v.id);if(m)m.reactions=v.reactions}
     else if(!seen.has(v.id)){seen.add(v.id);all.push(v);const dp=(PRIV(v.channel)||chObj(v.channel))&&!v.sys&&v.text.startsWith(E2E)?dec(v):null;
-      Promise.resolve(dp).then(()=>pingMsg(v));
+      {const wl=live;Promise.resolve(dp).then(()=>wl&&pingMsg(v))} // only messages that arrive after the initial load (decrypting finishes later, so "live" must be read now)
       if(live&&(v.channel.startsWith("dm:")||isG(v.channel))&&v.user!=me&&!v.sys){const p=peerOf(v);if(!(mode=="dm"&&dmPeer==p))unread[p]=(unread[p]||0)+1}}
     else return;
     render()};
@@ -1147,11 +1147,13 @@ async function openMsg(m){
   return JSON.parse(td.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(env.iv),additionalData:aad(m.channel,m.user)},cek,unb64(env.ct))))}
 let rq=0;const later=()=>rq||(rq=requestAnimationFrame(()=>{rq=0;render()}));
 // sound for new direct messages and for @mentions, unless you are looking at that chat right now
-function pingMsg(m){if(!live||m.sys||m.user==me)return;
+let lastPing=0;
+function pingMsg(m){if(m.sys||m.user==me||Date.now()-new Date(m.ts).getTime()>60000||Date.now()-lastPing<1500)return; // old messages never ping; at most one sound per 1.5 s
+  
   const priv=m.channel.startsWith("dm:")||isG(m.channel),men=new RegExp("@"+me.replace(/\W/g,"\\$&")+"(?!\\w)","i").test(m.text||"");
   if(!priv&&!men)return;
   const here=document.hasFocus()&&(priv?mode=="dm"&&dmPeer==peerOf(m):mode!="dm"&&cur==m.channel);
-  if(!here)beep(men?SND.ment:SND.msg)}
+  if(!here){lastPing=Date.now();beep(men?SND.ment:SND.msg)}}
 async function dec(m){ // decrypt a server message in place; the rest of the app then just sees normal text / files / reply
   m.raw=m.text;m.err=0;m.text="\u{1F512} Decrypting\u2026";m.files=[];
   try{const pl=await openMsg(m);m.pl=pl;m.text=pl.t||"";m.reply=pl.r||null;m.e2e=1;
