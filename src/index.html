@@ -601,8 +601,7 @@ function renderEvents(){
 const TBI={dm:'<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M4.79 4.5A3 3 0 002 7.5v7a3 3 0 003 3h1v3.3a.7.7 0 001.17.52L11.4 17.5H19a3 3 0 003-3v-7a3 3 0 00-3-3H4.79z"/></svg>',ev:'<svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'};
 function titleBar(){
   let t,i;const dm=mode=="dm";
-  if(dm&&dmPeer){t=dname(dmPeer);i=`<i style="background:${abg(isG(dmPeer)?t:dmPeer)}">${ini(isG(dmPeer)?t:dmPeer)}</i>`}
-  else if(dm){t="Direct Messages";i=TBI.dm}
+  if(dm){t="Direct Messages";i=TBI.dm}
   else if(view=="events"){t="Events";i=TBI.ev}
   else{const c=text1();t=c&&c.name?"#"+c.name:"Chatcord";i='<i style="background:#5865f2">C</i>'} // the server has no picture of its own: its rail icon
   const k=t+i;if(k==window.__tk)return;window.__tk=k;
@@ -626,7 +625,7 @@ function render(){
   $("hic").innerHTML=dm?dav(dmPeer):ev?calIc:hashIc;$("hname").textContent=dm?dname(dmPeer):ev?"Events":c.name;
   if(dm)$("dsi").placeholder="Search "+dname(dmPeer);
   if(ev){lastKey=null;return renderEvents()}
-  const nf=dm&&!isG(dmPeer)&&!isFriend(dmPeer);$("in").disabled=nf;$("in").placeholder=nf?"You can only message friends. Add "+dmPeer+" as a friend first.":dm?"\u{1F512} "+(isG(dmPeer)?"Message "+dname(dmPeer):"Message @"+dmPeer):"Message #"+c.name;
+  const nf=dm&&!isG(dmPeer)&&!isFriend(dmPeer);$("in").disabled=nf;$("in").placeholder=nf?"You can only message friends. Add "+dmPeer+" as a friend first.":dm?(isG(dmPeer)?"Message "+dname(dmPeer):"Message @"+dmPeer):"Message #"+c.name;
   if(!dm&&chEnc(cur)){
     if(!ckHas(cur)){lastKey=null;$("in").disabled=true;$("in").placeholder="\u{1F512} Enter this channel's encryption key to read and send messages";$("rbar").style.display="none";
       $("msgs").style.opacity="";$("msgs").innerHTML=`<div id="welcome"><div class="big" style="font-size:34px">\u{1F512}</div><h2>#${esc(c.name)} is encrypted</h2><p>Messages here are end-to-end encrypted. Ask the owner of this server for the channel's key, then enter it to read and send messages.</p><button class="btn" data-ckey="${esc(cur)}">Enter Key</button></div>`;return}
@@ -670,6 +669,7 @@ function render(){
 {const b=$("msgs"),down=()=>{if(stuck)b.scrollTop=b.scrollHeight};
   b.addEventListener("scroll",()=>{stuck=b.scrollHeight-b.scrollTop-b.clientHeight<80;moreHist()});
   b.addEventListener("load",down,true);b.addEventListener("loadedmetadata",down,true)} // media finishing loading grows the list: keep following the bottom
+$("kwarn").onclick=e=>{const ko=e.target.closest("[data-kok]");if(ko)acceptKey(ko.dataset.kok)}; // the warning sits outside #msgs
 $("msgs").onclick=e=>{
   const rpl=e.target.closest(".rp");if(rpl){const mm=all.find(x=>x.id==rpl.closest(".m")?.dataset.id),r=mm&&mm.reply;if(!r)return;
     // new replies carry the original's id; older ones are matched by author and text
@@ -1123,7 +1123,7 @@ function hydrate(){
   const kk=mode=="dm"&&dmPeer?dmKey(me,dmPeer):null;
   if(kk&&!E.off)loadPubs(membersOf(kk)).then(()=>updKwarn(kk));else updKwarn(kk)}
 function updKwarn(kk){const bd=kk&&mode=="dm"&&dmKey(me,dmPeer)==kk?membersOf(kk).filter(n=>E.bad[lc(n)]):[];
-  $("kwarn").innerHTML=bd.map(n=>`<div class="kwarn">\u26a0 <b>${esc(n)}</b>'s encryption key changed. That happens if they reset or switched devices, but it could also mean someone is interfering. Check their key fingerprint with them (click their name), then <a data-kok="${esc(n)}">accept the new key</a>.</div>`).join("")}
+  $("kwarn").innerHTML=bd.map(n=>`<div class="kwarn">\u26a0 <b>${esc(n)}</b>'s encryption key changed. That usually means they reset or switched devices, but it could also mean someone is interfering. Only accept it if you trust the change. <a data-kok="${esc(n)}">Accept new key</a></div>`).join("")}
 function acceptKey(n){n=lc(n);const k=E.bad[n];if(!k)return;localStorage["pin:"+n]=jnorm(k);delete E.bad[n];delete E.pairs[n];delete E.pubs[n];delete E.neg[n];loadPub(n).then(()=>{retryFailed();render()})}
 // ---- keys: generated on first login, kept in this browser, backed up with a passphrase
 async function genKeys(){
