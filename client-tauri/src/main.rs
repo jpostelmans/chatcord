@@ -41,7 +41,11 @@ fn main() {
 fn open_main(app: &tauri::AppHandle) -> tauri::Result<()> {
             tauri::WebviewWindowBuilder::new(app, "main", tauri::WebviewUrl::External(std::env::var("CHATCORD_URL").unwrap_or("https://chat.jordypostelmans.com".into()).parse().unwrap()))
                 .title("Chatcord").inner_size(1280.0, 800.0).min_inner_size(600.0, 500.0)
-                .use_https_scheme(true).background_color(tauri::window::Color(0, 0, 0, 255)).decorations(false).initialization_script(include_str!("titlebar.js")).build()?
+                .use_https_scheme(true).background_color(tauri::window::Color(0, 0, 0, 255)).decorations(false).initialization_script(include_str!("titlebar.js"))
+                .on_new_window(|url, _| { // links in chat (target=_blank) open in the user's own browser, never inside this window
+                    if matches!(url.scheme(), "http" | "https") { let _ = std::process::Command::new("rundll32").args(["url.dll,FileProtocolHandler", url.as_str()]).spawn(); }
+                    tauri::webview::NewWindowResponse::Deny
+                }).build()?
                 .with_webview(|wv| unsafe { // microphone/camera: the page asks first in its own dialog, so skip WebView2's native popup
                     use webview2_com::{Microsoft::Web::WebView2::Win32::*, PermissionRequestedEventHandler};
                     let mut tok = Default::default();

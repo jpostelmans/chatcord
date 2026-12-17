@@ -83,6 +83,17 @@ let limited = 0; for (let i = 0; i < 22; i++) { const r = await post("/api/login
 ok(limited > 0, "repeated failures from one visitor get rate limited");
 ok((await post("/api/login", { username: "smokebob", password: "smoke-pass-smokebob" }, null, "198.51.100.8")).status == 200, "a different visitor behind the same proxy is not blocked");
 
+// --- ringing: only friends can ring each other, only the other side hears it, and decline is relayed
+o.send({ type: "ring", channel: "dm:smokebob:smokeowner" }); await sleep(300);
+ok(!b.msgs.some(m => m.type == "ring"), "non-friends cannot ring each other");
+o.send({ type: "friend_add", name: "smokebob" }); await sleep(200); b.send({ type: "friend_accept", name: "smokeowner" }); await sleep(300);
+o.send({ type: "ring", channel: "dm:smokebob:smokeowner" }); await sleep(300);
+ok(b.msgs.some(m => m.type == "ring" && m.from == "smokeowner") && !o.msgs.some(m => m.type == "ring"), "friends: the callee is rung, the caller is not");
+b.send({ type: "unring", channel: "dm:smokebob:smokeowner", decline: true }); await sleep(300);
+ok(o.msgs.some(m => m.type == "unring" && m.decline == true), "decline reaches the caller");
+o.send({ type: "ring", channel: "g:999" }); await sleep(200);
+ok(!b.msgs.some(m => m.type == "ring" && m.channel == "g:999"), "cannot ring a group you are not in");
+
 // --- logout kills the session
 const out = await post("/api/logout", null, bob.cookie); ok(/Max-Age=0/.test(out.headers.get("set-cookie") || ""), "logout clears the cookie");
 const after = await open(bob.cookie); ok(after.msgs.some(m => m.type == "autherr"), "old session no longer works after logout"); after.close();

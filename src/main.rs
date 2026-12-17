@@ -145,7 +145,8 @@ impl Inner {
         let away: Vec<&String> = online.iter().copied().filter(|u| self.status.get(*u) == Some(&false)).collect();
         let voice: HashMap<&String, &Vec<String>> = self.voice.iter().filter(|(k, _)| !is_call(k)).collect();
         json!({"type": "state", "channels": self.channels, "events": self.events, "voice": voice, "flags": flags,
-               "owner": self.owner(), "users": self.users(), "online": online, "away": away, "avatars": self.avatars()}).to_string()
+               "owner": self.owner(), "users": self.users(), "online": online, "away": away, "avatars": self.avatars(),
+               "gifkey": std::env::var("CHATCORD_GIPHY_KEY").ok().filter(|k| !k.trim().is_empty())}).to_string()
     }
 }
 
@@ -326,8 +327,8 @@ async fn sec_headers(req: Request, next: Next) -> Response {
 async fn page() -> Response {
     let nonce = rand_hex(16);
     let html = include_str!("index.html").replacen("<script>", &format!("<script nonce=\"{nonce}\">"), 1);
-    let csp = format!("default-src 'none'; script-src 'nonce-{nonce}'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; \
-        connect-src 'self' ws: wss: https://ccshare.localhost ipc: http://ipc.localhost https://ipc.localhost; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'");
+    let csp = format!("default-src 'none'; script-src 'nonce-{nonce}'; style-src 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; font-src 'self' data:; \
+        connect-src 'self' ws: wss: https://api.giphy.com https://ccshare.localhost ipc: http://ipc.localhost https://ipc.localhost; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'");
     ([(header::CONTENT_SECURITY_POLICY, csp), (header::CACHE_CONTROL, "no-cache".to_string())], Html(html)).into_response()
 }
 fn too_many(secs: u64) -> Res {
@@ -722,6 +723,13 @@ fn handle(a: &App, vu: &Mutex<Vec<String>>, user: &str, v: Value) -> Option<Out>
             // only between two people in the same call
             if !s.voice.values().any(|l| l.iter().any(|u| u == user) && l.iter().any(|u| u.eq_ignore_ascii_case(&to))) { return None; }
             Some(Out::only(vec![to.to_lowercase()], json!({"type": "rtc", "from": user, "to": to, "data": v["data"]}).to_string()))
+        }
+        // ringing: tell the other people of a DM / group call that you are calling (or stopped / declined); nothing is stored
+        t @ ("ring" | "unring") => {
+            let ch = field(&v, "channel", 64);
+            let m = s.call_members(&ch).filter(|m| is_call(&ch) && m.iter().any(|u| u.eq_ignore_ascii_case(user)))?;
+            let to: Vec<String> = m.iter().filter(|u| !u.eq_ignore_ascii_case(user)).map(|u| u.to_lowercase()).collect();
+            Some(Out::only(to, json!({"type": t, "channel": ch, "from": user, "decline": v["decline"] == true}).to_string()))
         }
         "ping" => v["t"].as_u64().map(|t| Out::only(vec![user.to_lowercase()], json!({"type": "pong", "t": t}).to_string())), // heartbeat; with a timestamp it is also answered so the page can show its latency to the server
         _ => add_msg(&mut s, user, v),

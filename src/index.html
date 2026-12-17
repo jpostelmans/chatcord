@@ -111,6 +111,10 @@ body.dmmode:not(.gmem) #mem{display:none}body.nomem #mem{display:none}#head .too
 .dbt{display:flex;gap:8px;margin-top:20px}.dbt button{flex:1;height:44px;border:0;border-radius:8px;font:500 16px "Noto Sans",sans-serif;color:#fff;cursor:pointer}.dc{background:#0a0a0b;border:1px solid #1e1e1e!important}.dc:hover{background:#151517}.dd{background:#da373c}.dd:hover{background:#a12828}.dd:focus{outline:0}
 .tb span svg{width:20px;height:20px;fill:currentColor;stroke:none}.tb span[data-a=del]:hover{color:#f23f42}
 #epick{position:fixed;display:none;width:352px;height:420px;flex-direction:column;background:#0a0a0b;border:1px solid #1e1e1e;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.7);z-index:30}
+.x a{color:#00a8fc;text-decoration:none}.x a:hover{text-decoration:underline}
+#gpick{position:fixed;display:none;width:352px;height:420px;flex-direction:column;background:#0a0a0b;border:1px solid #1e1e1e;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.7);z-index:30}
+#gpick input{margin:12px;background:#000;border:1px solid #1e1e1e;border-radius:4px;padding:8px 10px;color:var(--txt);font:inherit;outline:0}#gpick input:focus{border-color:var(--blurple)}
+#gpb{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 12px 12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}#gpb img{width:100%;height:110px;object-fit:cover;display:block;border-radius:6px;cursor:pointer;background:#151517}#gpb p{grid-column:1/-1;color:#80848e;font-size:14px;line-height:1.4}
 #epick input{margin:12px 12px 8px;background:#000;border:1px solid #1e1e1e;border-radius:4px;padding:8px 10px;color:var(--txt);font:inherit;outline:0}#epick input:focus{border-color:var(--blurple)}
 #epb{flex:1;overflow:auto;padding:0 8px 8px}#epb h6{font-size:12px;font-weight:700;text-transform:uppercase;color:#b5b6ba;margin:8px 4px 4px;position:sticky;top:0;background:#0a0a0b;padding:2px 0}
 .eg{display:grid;grid-template-columns:repeat(8,1fr)}.eg span{height:40px;display:grid;place-items:center;font-size:26px;border-radius:6px;cursor:pointer;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}.eg span:hover{background:#1c1c1f}
@@ -203,6 +207,10 @@ input[type=checkbox]:checked{background:var(--blurple);border-color:var(--blurpl
 #pop{position:fixed;display:none;width:340px;background:#191b21;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px #2a2c33,0 8px 16px rgba(0,0,0,.6);z-index:9;user-select:none}
 #pop .bn{height:60px}#pop .av{position:absolute;left:16px;top:22px;width:80px;height:80px;font-size:34px;border:6px solid #191b21;box-sizing:content-box;margin:-6px}
 #pop .bd{padding:56px 16px 16px;background:linear-gradient(180deg,#191b21,#14151a)}#pop h3{font-size:20px;font-weight:700;color:#fff}#pop p{font-size:14px;color:#b5b6ba}
+#inc{position:fixed;top:56px;left:50%;transform:translateX(-50%);width:260px;padding:26px 24px 22px;display:flex;flex-direction:column;align-items:center;background:#111113;border:1px solid #1e1e1e;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.7);z-index:40}
+#inc .av{width:84px;height:84px;font-size:36px;margin-bottom:14px}#inc b{font-size:20px;color:#fff}#inc small{color:#b5b6ba;font-size:15px;margin-top:4px}
+#inc .ib2{display:flex;gap:12px;margin-top:20px}#inc button{width:92px;height:48px;border:0;border-radius:8px;cursor:pointer;display:grid;place-items:center;color:#fff}#inc .no{background:#da373c}#inc .yes{background:#23a55a}#inc .no:hover{background:#a12828}#inc .yes:hover{background:#1a7f44}#inc svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2}#inc .yes svg{fill:currentColor;stroke:none}
+#pop.nb .bn{display:none}#pop.nb .av{position:static;margin:16px 0 0 10px}#pop.nb .bd{padding-top:8px}
 #pop .mi{margin-top:16px;background:#0f1013;border:1px solid #2a2c33;border-radius:8px;padding:10px 12px;font-size:14px;color:#7a7c82}
 </style></head><body>
 <div id="rail"><div class="srv home" id="homeT" title="Direct Messages"><svg viewBox="0 0 24 24" style="font-size:24px"><path d="M4 5h16v11H11l-4 4v-4H4z"/></svg><span class="bdg" id="hbd"></span></div><div class="sep"></div><div class="srv on" id="srvT">C</div><div class="srv add"><svg viewBox="0 0 24 24" style="font-size:24px"><path d="M12 5v14M5 12h14"/></svg></div></div>
@@ -225,6 +233,7 @@ input[type=checkbox]:checked{background:var(--blurple);border-color:var(--blurpl
 <input type="file" id="fi" multiple hidden>
 <div id="sres"><div class="sh"><span id="sct"></span><svg viewBox="0 0 24 24" id="scl"><path d="M6 6l12 12M18 6L6 18"/></svg></div><div id="sb"></div></div>
 <div id="scp"></div>
+<div id="gpick"><input id="gps" placeholder="Search GIFs" autocomplete="off"><div id="gpb"></div></div>
 <div id="epick"><input id="eps" placeholder="Find the perfect emoji" autocomplete="off"><div id="epb"></div><div id="ept"></div></div>
 <div id="vcard"><span id="vq" class="vok" data-tip="Connected"><svg viewBox="0 0 24 24"><rect x="3" y="14" width="4" height="7" rx="1"/><rect x="10" y="9" width="4" height="12" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg></span><div style="flex:1;min-width:0"><b>Voice Connected</b><small id="vname"></small></div><svg id="vshare" viewBox="0 0 24 24" title="Share Your Screen"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><svg id="vleave" viewBox="0 0 24 24"><path d="M3 15c5-5 13-5 18 0l-3 3-3-2v-3c-2-.7-4-.7-6 0v3l-3 2z"/></svg></div>
 <div id="pop"><div class="bn" id="pbn"></div><div class="av" id="pav"></div><div class="bd"><h3 id="pn"></h3><p>Online</p><div id="pfp" style="color:var(--mute);font-size:11px;margin:4px 0 8px;word-break:break-all"></div><input class="mi" id="pm" autocomplete="off"><div id="pfr" class="btn" style="display:none;margin-top:12px;padding:7px 14px;font-size:13px;text-align:center;cursor:pointer"></div><div id="pblk" class="fh" style="cursor:pointer;color:#f23f42;margin:12px 0 0">Block</div></div></div>
@@ -237,7 +246,12 @@ const ncol=n=>["#2ecc71","#e67e22","#f1c40f","#e91e63","#3498db","#9b59b6","#1ab
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const abg=n=>{const f=((typeof st!="undefined"&&st.avatars)||{})[n.toLowerCase()];return f?`#222 url(/files/${f}/a) center/cover`:col(n)},ini=n=>abg(n)[0]=="#"&&abg(n).length>9?"":esc(n[0].toUpperCase()); // profile picture if they set one, else their coloured initial
 const av=(n,c="")=>`<div class="av ${c}" style="background:${abg(n)}" data-u="${esc(n)}">${ini(n)}</div>`;
-const md=t=>esc(t).replace(/```([\s\S]*?)```/g,"<pre>$1</pre>").replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|\W)\*([^*\n]+)\*/g,"$1<i>$2</i>").replace(/~~(.+?)~~/g,"<s>$1</s>").replace(/@(\w+)/g,'<span class="mention">@$1</span>').replace(/\n?(<pre>)/g,"$1");
+const URLRE=/https?:\/\/[^\s<>"']+/g,IMGRE=/^https:\/\/[^\s?#]+\.(?:gif|png|jpe?g|webp)(?:[?#]\S*)?$|^https:\/\/(?:media\d*\.giphy\.com|i\.giphy\.com|media\.tenor\.com|c\.tenor\.com|media\d*\.klipy\.com|static\.klipy\.com)\//i;
+const md=t=>{const us=[];t=t.replace(URLRE,u=>{const m=u.match(/[.,!?;:)]+$/),l=m?u.slice(0,-m[0].length):u;us.push(l);return "\u0001"+(us.length-1)+"\u0002"+(m?m[0]:"")});
+  return md0(t).replace(/\u0001(\d+)\u0002/g,(_,i)=>`<a href="${esc(us[i])}" target="_blank" rel="noopener noreferrer nofollow">${esc(us[i])}</a>`)};
+const imgOf=u=>{const g=u.match(/^https:\/\/giphy\.com\/gifs\/(?:[^/?#]*-)?([A-Za-z0-9]+)\/?(?:[?#].*)?$/i);return g?`https://media.giphy.com/media/${g[1]}/giphy.gif`:IMGRE.test(u)?u:null}; // a giphy.com page link maps to its media file; other sites' page links (tenor, klipy) stay plain links
+const embs=t=>[...(t||"").matchAll(URLRE)].map(x=>imgOf(x[0].replace(/[.,!?;:)]+$/,""))).filter(Boolean).slice(0,4).map(u=>`<img class="att emb" src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">`).join("");
+const md0=t=>esc(t).replace(/```([\s\S]*?)```/g,"<pre>$1</pre>").replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|\W)\*([^*\n]+)\*/g,"$1<i>$2</i>").replace(/~~(.+?)~~/g,"<s>$1</s>").replace(/@(\w+)/g,'<span class="mention">@$1</span>').replace(/\n?(<pre>)/g,"$1");
 const d2=n=>String(n).padStart(2,"0"),dstr=d=>`${d2(d.getDate())}/${d2(d.getMonth()+1)}/${d.getFullYear()}`,tm=d=>`${d2(d.getHours())}:${d2(d.getMinutes())}`;
 const ic=(p,x="")=>`<svg viewBox="0 0 24 24" ${x}>${p}</svg>`;
 const hashIc=ic('<path d="M9 3L7 21M17 3l-2 18M4 9h17M3 15h17"/>');
@@ -289,7 +303,23 @@ function epDraw(q=""){
   $("epb").innerHTML=h;
   $("ept").innerHTML=Object.keys(CATIC).filter(k=>k!="Recent"||recent().length).map(k=>`<span data-cat="${k}" title="${k}">${CATIC[k]}</span>`).join("");
 }
-function openPicker(anchor,cb){
+function closeGif(){$("gpick").style.display="none"}
+async function gifSearch(q){const k=st.gifkey,b=$("gpb");
+  if(!k){b.innerHTML="<p>GIF search isn't set up on this server yet. The owner needs a free Giphy API key (server setting CHATCORD_GIPHY_KEY). You can still paste any GIF link into the chat.</p>";return}
+  b.innerHTML="<p>Loading\u2026</p>";
+  try{const d=await(await fetch(`https://api.giphy.com/v1/gifs/${q?"search":"trending"}?api_key=${encodeURIComponent(k)}&limit=24&rating=pg-13${q?"&q="+encodeURIComponent(q):""}`)).json();
+    if($("gps").value.trim()!=q)return; // a newer search is already under way
+    b.innerHTML=d.data.map(g=>`<img src="${esc(g.images.fixed_width.url)}" data-g="${esc((g.images.downsized_medium||g.images.original).url)}" alt="${esc(g.title||"GIF")}" referrerpolicy="no-referrer">`).join("")||"<p>No GIFs found.</p>"}
+  catch{b.innerHTML="<p>Couldn't load GIFs.</p>"}}
+function openGif(anchor){const p=$("gpick");if(p.style.display=="flex")return closeGif();closePicker();$("gps").value="";p.style.display="flex";
+  const r=anchor.getBoundingClientRect(),W=352,H=420;p.style.left=Math.max(8,Math.min(innerWidth-W-8,r.right-W))+"px";p.style.top=(r.top-H-8>=8?r.top-H-8:Math.min(innerHeight-H-8,r.bottom+8))+"px";
+  gifSearch("");$("gps").focus()}
+{let gt;$("gps").oninput=e=>{clearTimeout(gt);gt=setTimeout(()=>gifSearch(e.target.value.trim()),300)}}
+$("gpb").onclick=e=>{const g=e.target.closest("[data-g]");if(!g||$("in").disabled)return;const i=$("in");i.value=(i.value.trim()?i.value.trim()+" ":"")+g.dataset.g;closeGif();i.onkeydown({key:"Enter",target:i})};
+document.addEventListener("mousedown",e=>{if($("gpick").style.display=="flex"&&!e.target.closest("#gpick")&&!e.target.closest("#box .r2 svg:first-child"))closeGif()});
+document.addEventListener("keydown",e=>{if(e.key=="Escape")closeGif()});
+$("msgs").addEventListener("error",e=>{const i=e.target;if(i.classList&&i.classList.contains("emb")){const a=document.createElement("a");a.href=a.textContent=i.src;a.target="_blank";a.rel="noopener noreferrer nofollow";i.replaceWith(a)}},true); // a dead image link falls back to a plain link
+function openPicker(anchor,cb){closeGif();
   const p=$("epick");if(p.style.display=="flex"&&epAnchor==anchor){closePicker();return}
   epCb=cb;epAnchor=anchor;$("eps").value="";epDraw();p.style.display="flex";
   const r=anchor.getBoundingClientRect(),W=352,H=420;
@@ -406,7 +436,7 @@ async function upFiles(fs){
       pend.push(pv?{id:j.id,name:f.name,size:f.size,type:f.type||"application/octet-stream",...ek,...kind(f.type),local:URL.createObjectURL(f)}:j);renderAtts()
     }catch(e){modal("Upload failed",[],[{label:"OK",fn:()=>{}}]);$("ov").querySelector("h3").insertAdjacentHTML("afterend",`<p style="color:#b5b6ba">${esc(String(e))}</p>`)}}
 }
-const mbody=m=>editing==m.id?`<input class="medit" value="${esc(draft)}" maxlength="2000"><div class="mhint">escape to <a data-ecancel>cancel</a> • enter to <a data-esave>save</a></div>`:(emoOnly(m.text)?`<span class="jumbo">${esc(m.text)}</span>`:md(m.text))+(m.edited?'<span class="ed">(edited)</span>':"");
+const mbody=m=>editing==m.id?`<input class="medit" value="${esc(draft)}" maxlength="2000"><div class="mhint">escape to <a data-ecancel>cancel</a> • enter to <a data-esave>save</a></div>`:(emoOnly(m.text)?`<span class="jumbo">${esc(m.text)}</span>`:/^\s*https?:\/\/\S+\s*$/.test(m.text)&&imgOf(m.text.trim())?"":md(m.text))+embs(m.text)+(m.edited?'<span class="ed">(edited)</span>':"");
 function startEdit(id){const x=all.find(m=>m.id==id);if(!x||x.user!=me)return;editing=id;draft=x.text;render()}
 function saveEdit(){const x=all.find(m=>m.id==editing),t=draft.trim();
   if(x&&t&&t!=x.text){if(PRIV(x.channel)){if(x.e2e)seal(x.channel,{...x.pl,t},membersOf(x.channel)).then(env=>send({type:"msg_edit",id:x.id,text:env})).catch(e=>alertBox("Edit not saved",String(e)))}
@@ -477,7 +507,7 @@ function groupModal(gid,pre){
     else send({type:"group_new",members:ns})}}]);
   const o=$("ov"),box=document.createElement("div");box.className="ulist";o.querySelector(".mod").insertBefore(box,o.querySelector(".bt"));
   o.querySelector("h3").insertAdjacentHTML("afterend",`<p id="gerr" style="color:#f23f42;font-size:14px;margin:4px 0 0"></p>`);
-  box.innerHTML=fr.friends.filter(u=>!cur.includes(u.toLowerCase())).map(u=>`<label class="ur">${av(u,sc(u))}<span style="flex:1">${esc(u)}</span><input type="checkbox" value="${esc(u)}" ${pre==u?"checked":""}></label>`).join("")||`<p class="none" style="padding:8px">No friends to add.</p>`;
+  box.innerHTML=fr.friends.filter(u=>!cur.includes(u.toLowerCase())).map(u=>`<label class="ur ckr">${av(u,sc(u)).replace(" data-u="," data-x=")}<span style="flex:1">${esc(u)}</span><input type="checkbox" value="${esc(u)}" ${pre==u?"checked":""}></label>`).join("")||`<p class="none" style="padding:8px">No friends to add.</p>`;
 }
 function findModal(){
   modal("Select a user",[{k:"q",label:"Find a user"}],[{label:"Close",cls:"sec",fn:()=>{}}]);
@@ -718,19 +748,19 @@ $("msgs").addEventListener("click",e=>{
 $("mem").addEventListener("click",e=>{const k=e.target.closest("[data-kick]");if(!k)return;e.stopPropagation();const n=k.dataset.kick;
   modal("Remove "+n,[],[cancel,{label:"Remove",cls:"danger",fn:()=>send({type:"group_kick",id:+dmPeer.slice(2),name:n})}]);
   $("ov").querySelector("h3").insertAdjacentHTML("afterend",`<p style="color:#b5b6ba">Remove <b>${esc(n)}</b> from this group?</p>`)},true);
-$("msgs").addEventListener("click",e=>{if(mode=="dm"&&dmPeer&&e.target.closest("[data-call]")){const k=dmKey(me,dmPeer);vc==k?(leaveVoice(),render()):joinVoice(k)}});
+$("msgs").addEventListener("click",e=>{if(mode=="dm"&&dmPeer&&e.target.closest("[data-call]")){const k=dmKey(me,dmPeer);vc==k?(leaveVoice(),render()):startCall(k)}});
 {const d=document.querySelectorAll(".tools.dmt > svg"),t=document.querySelectorAll(".tools.srvt > svg");
  const na=x=>x.forEach(e=>{if(e){e.title="Not available yet";e.classList.add("na")}});
- d[0].title="Start Voice Call";d[0].onclick=()=>{if(!dmPeer||!isG(dmPeer)&&!isFriend(dmPeer))return;const k=dmKey(me,dmPeer);vc==k?(leaveVoice(),render()):joinVoice(k)};
+ d[0].title="Start Voice Call";d[0].onclick=()=>{if(!dmPeer||!isG(dmPeer)&&!isFriend(dmPeer))return;const k=dmKey(me,dmPeer);vc==k?(leaveVoice(),render()):startCall(k)};
  d[3].title=t[3].title="Add Friends to DM";d[3].onclick=()=>{if(dmPeer)isG(dmPeer)?groupModal(dmPeer):groupModal(null,dmPeer)};
- d[4].title=t[3].title="Show Member List";d[4].onclick=t[3].onclick=()=>{memOff=!memOff;render()};
+ d[4].title=t[3].title="Show Member List";d[4].onclick=t[3].onclick=()=>{memOff=!memOff;render()};d[4].style.display="none"; // DMs have no member list
  na([d[1],t[0],t[1],...[...document.querySelectorAll(".r2 svg")].slice(0,1),document.querySelector(".srv.add")]);
  document.querySelectorAll("#me .grp > svg:nth-child(2)").forEach(s=>{s.title="Voice & Audio Settings";s.onclick=e=>{e.stopPropagation();voiceSettings()}})} // the arrows next to mic / headphones open the audio settings
 $("msgs").addEventListener("click",e=>{if(e.target.closest("[data-esave]"))saveEdit();else if(e.target.closest("[data-ecancel]")){editing=null;render()}});
 $("msgs").addEventListener("input",e=>{if(e.target.classList.contains("medit"))draft=e.target.value});
 $("msgs").addEventListener("keydown",e=>{if(!e.target.classList.contains("medit"))return;if(e.key=="Enter")saveEdit();else if(e.key=="Escape"){editing=null;render();$("in").focus()}});
 {const pl=$("box").querySelector("svg");pl.title="Upload a File";pl.onclick=()=>$("fi").click()}
-{document.querySelector(".r2 svg").classList.add("na");
+{const gb=document.querySelector(".r2 svg");gb.classList.remove("na");gb.title="Find a GIF";gb.onclick=()=>openGif(gb);
   const eb=[...document.querySelectorAll(".r2 svg")][1];eb.title="Select emoji";eb.onclick=()=>openPicker(eb,em=>{const i=$("in");i.setRangeText(em,i.selectionStart,i.selectionEnd,"end");i.focus()})}
 {let tm_;document.querySelectorAll(".si").forEach(i=>{
   i.addEventListener("input",()=>{clearTimeout(tm_);tm_=setTimeout(()=>runSearch(i.value),150)});
@@ -769,7 +799,7 @@ $("rx").onclick=()=>{reply=null;render()};
 document.addEventListener("click",e=>{const u=e.target.closest("[data-u]");const pop=$("pop");
   if(u&&!e.composedPath().some(n=>n.id=="pop"||n.id=="stage")){ // composedPath: the tile may already be gone from the page (its own X removes it) but the click did start inside the stream
   const n=u.dataset.u;$("pn").textContent=n;$("pfp").textContent="";if(!E.off&&n!=me)loadPub(n).then(()=>{const k=E.jw[lc(n)];k&&fpr(k).then(f=>{if($("pn").textContent==n)$("pfp").textContent="Encryption key: "+f})});$("pav").style.background=abg(n);$("pav").textContent=ini(n);$("pbn").style.background=col(n);tint(n,$("pbn"));$("pm").placeholder="Message @"+n;$("pm").value="";$("pm").dataset.to=n;$("pblk").dataset.n=n;{const fb=$("pfr"),L=lc(n),out=fr.outgoing.some(x=>lc(x)==L),inc=fr.incoming.some(x=>lc(x)==L);fb.style.display=n==me||isFriend(n)||isBlocked(n)?"none":"";fb.textContent=out?"Friend Request Sent":inc?"Accept Friend Request":"Add Friend";fb.classList.toggle("na",out);fb.dataset.n=n;fb.dataset.k=inc?"friend_accept":"friend_add"}$("pblk").style.display=n==me?"none":"";$("pblk").textContent=isBlocked(n)?"Unblock":"Block";$("pm").style.display=n==me||!isFriend(n)?"none":"";
-    pop.style.display="block";const r=u.getBoundingClientRect();pop.style.left=Math.min(r.right+8,innerWidth-350)+"px";pop.style.top=Math.max(8,Math.min(r.top,innerHeight-pop.offsetHeight-8))+"px"}
+    pop.classList.toggle("nb",mode=="dm");pop.style.display="block";const r=u.getBoundingClientRect();pop.style.left=Math.min(r.right+8,innerWidth-350)+"px";pop.style.top=Math.max(8,Math.min(r.top,innerHeight-pop.offsetHeight-8))+"px"}
   else if(!e.target.closest("#pop"))pop.style.display="none"});
 $("pfr").onclick=e=>{const b=e.currentTarget;if(b.classList.contains("na"))return;send({type:b.dataset.k,name:b.dataset.n});b.textContent="Friend Request Sent";b.classList.add("na")};
 $("pblk").onclick=()=>{const n=$("pblk").dataset.n;$("pop").style.display="none";isBlocked(n)?send({type:"unblock",name:n}):blockAsk(n)};
@@ -822,7 +852,7 @@ const beep=f=>{ac=ac||new AudioContext();ac.resume();rv=rv||mkRv();const t0=ac.c
     [[1,.3,.38],[3.93,.07,.07]].forEach(([k,pk,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=fr*k;env(g,t,pk*v,d);o.connect(g);g.connect(rv.dry);o.start(t);o.stop(t+d+.06)});
     const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=rv.nb;s.loop=true;b.type="bandpass";b.frequency.value=3500;b.Q.value=2;env(g,t,.05*v,.012);s.connect(b);b.connect(g);g.connect(rv.dry);s.start(t);s.stop(t+.03)})};
 const S=(a,gap=.1,v=1)=>(a.gap=gap,a.v=v,a); // gap between notes, strength
-const SND={join:S([67,74]),leave:S([74,67],.1,.8),ujoin:S([72,79]),uleave:S([79,72],.1,.8),sstart:S([57,64,69],.06),sstop:S([69,64,57],.06,.8),watch:S([84,84],.07,.7),unwatch:S([77,77],.07,.7),mute:S([62,55],.09,.9),unmute:S([55,62],.09,.9),deaf:S([64,60,55],.08,.9),undeaf:S([55,60,64],.08,.9)};let prevUs=null; // synthesized, so no audio files to ship
+const SND={join:S([67,74]),leave:S([74,67],.1,.8),ujoin:S([72,79]),uleave:S([79,72],.1,.8),sstart:S([57,64,69],.06),sstop:S([69,64,57],.06,.8),watch:S([84,84],.07,.7),unwatch:S([77,77],.07,.7),mute:S([62,55],.09,.9),unmute:S([55,62],.09,.9),deaf:S([64,60,55],.08,.9),undeaf:S([55,60,64],.08,.9),msg:S([79,76],.09,.85),ment:S([76,81,88],.07,1)};let prevUs=null; // synthesized, so no audio files to ship
 function syncPeers(){
   if(!vc||!joined){prevUs=null;return Object.keys(peers).forEach(closePeer)}
   const us=(st.voice[vc]||[]).filter(u=>u!=me);
@@ -842,6 +872,20 @@ async function onRtc(v){
     else if(d.ice){o.pc.remoteDescription?await o.pc.addIceCandidate(d.ice):o.q.push(d.ice)}
   }catch(e){console.warn("rtc",e)}
 }
+// ---- ringing: calling someone rings them (popup + sound) until they answer, decline, or 45 s pass. Nothing is stored; the server only relays ring / unring
+const RING={out:S([69,72],.2,.5),inc:S([79,83,79,83],.12,1)};let ringO=null,ringI=null;
+function startCall(k){joinVoice(k);ringOut(k)} // rings at once, without waiting for the microphone prompt
+function stopOut(){if(ringO){clearInterval(ringO.iv);ringO=null}}
+function ringOut(k){stopOut();send({type:"ring",channel:k});const t0=Date.now();beep(RING.out);
+  ringO={k,iv:setInterval(()=>{if(vc!=k||(st.voice[k]||[]).some(u=>u!=me))return stopOut(); // answered, or you left
+    if(Date.now()-t0>45000){stopOut();send({type:"unring",channel:k});leaveVoice();render();return}beep(RING.out)},3000)}}
+function closeRing(){if(!ringI)return;clearInterval(ringI.iv);clearTimeout(ringI.to);ringI.el.remove();ringI=null}
+function ringInc(v){if(vc||ringI||isBlocked(v.from))return;
+  const k=v.channel,g=isG(k),nm=g?dname(k):v.from,el=document.createElement("div");el.id="inc";
+  el.innerHTML=`<div class="av" style="background:${abg(nm)}">${ini(nm)}</div><b>${esc(nm)}</b><small>Incoming Call\u2026</small><div class="ib2"><button class="no" title="Decline"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="yes" title="Accept"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg></button></div>`;
+  el.querySelector(".no").onclick=()=>{send({type:"unring",channel:k,decline:true});closeRing()};
+  el.querySelector(".yes").onclick=()=>{closeRing();openDM(g?k:v.from);joinVoice(k)};
+  document.body.appendChild(el);beep(RING.inc);ringI={k,el,iv:setInterval(()=>beep(RING.inc),2600),to:setTimeout(closeRing,45000)}}
 async function joinVoice(id){
   if(vc==id)return;
   if(vc)leaveVoice(true);
@@ -853,6 +897,7 @@ async function joinVoice(id){
   if(listenOnly)modal("Listening only",[],[{label:"OK",fn:()=>{}}]),$("ov").querySelector("h3").insertAdjacentHTML("afterend",`<p style="color:#b5b6ba;font-size:14px">Couldn't access a microphone (it needs permission, and a secure page: localhost or https). You can hear others but they can't hear you.</p>`);
 }
 function leaveVoice(quiet){
+  if(ringO){send({type:"unring",channel:ringO.k});stopOut()} // hung up while it was still ringing
   if(screen){screen.getTracks().forEach(t=>t.stop());screen=null}
   Object.keys(peers).forEach(closePeer);
   stopMic(mic);mic=null;
@@ -1011,7 +1056,10 @@ function connect(){ws=new WebSocket((location.protocol=="https:"?"wss://":"ws://
     if(v.type=="mp"){const m=all.find(x=>x.id==v.id);if(m)m.pinned=v.pinned;render();if(pinMode)showPins();return}
     if(v.type=="mu"){const m=all.find(x=>x.id==v.id);if(m){m.text=v.text;m.edited=true;if((PRIV(m.channel)||chObj(m.channel))&&m.text.startsWith(E2E))dec(m)}render();return}
     if(v.type=="md"){all=all.filter(x=>x.id!=v.id);if(editing==v.id)editing=null;render();return}
-    if(v.type=="cvoice"){v.users.length?cv[v.key]=v.users:delete cv[v.key];mergeCv();if(vc&&joined&&!(st.voice[vc]||[]).includes(me))leaveVoice(true);syncPeers();render();return}
+    if(v.type=="ring"){ringInc(v);return}
+    if(v.type=="unring"){if(v.decline){if(ringO&&ringO.k==v.channel&&!isG(v.channel)){stopOut();leaveVoice(true);send({type:"voice",channel:null,user:me});render()}}else if(ringI&&ringI.k==v.channel)closeRing();return}
+    if(v.type=="cvoice"){if(ringI&&ringI.k==v.key&&!v.users.some(u=>u!=me))closeRing(); // the caller gave up
+      v.users.length?cv[v.key]=v.users:delete cv[v.key];mergeCv();if(vc&&joined&&!(st.voice[vc]||[]).includes(me))leaveVoice(true);syncPeers();render();return}
     if(v.type=="groups"){groups=v.groups;for(const k in cv)if(isG(k)&&!gobj(k))delete cv[k];mergeCv();if(isG(vc)&&!gobj(vc))leaveVoice(true);all=all.filter(m=>!isG(m.channel)||gobj(m.channel));if(isG(dmPeer)&&!gobj(dmPeer))dmPeer=null;render();return}
     if(v.type=="gnew"){openDM("g:"+v.id);return}
     if(v.type=="fok"||v.type=="ferr"){fmsg={ok:v.type=="fok",text:v.msg};if(v.type=="fok")faddVal="";render();return}
@@ -1024,7 +1072,8 @@ function connect(){ws=new WebSocket((location.protocol=="https:"?"wss://":"ws://
     if(v.type=="prefs"){if(v.prefs){Object.assign(VS,v.prefs);localStorage.vs=JSON.stringify(VS)}else vsSave();return} // account settings win; first time, upload the local ones
     if(v.type=="state"){if(!window.__pg){window.__pg=1;send({type:"prefs_get"});send({type:"ck_get"})} st=v;if(me)setMe();mergeCv();if(vc&&joined&&!(st.voice[vc]||[]).includes(me))leaveVoice(true);syncPeers()}
     else if(v.type=="rx"){const m=all.find(m=>m.id==v.id);if(m)m.reactions=v.reactions}
-    else if(!seen.has(v.id)){seen.add(v.id);all.push(v);if((PRIV(v.channel)||chObj(v.channel))&&!v.sys&&v.text.startsWith(E2E))dec(v);
+    else if(!seen.has(v.id)){seen.add(v.id);all.push(v);const dp=(PRIV(v.channel)||chObj(v.channel))&&!v.sys&&v.text.startsWith(E2E)?dec(v):null;
+      Promise.resolve(dp).then(()=>pingMsg(v));
       if(live&&(v.channel.startsWith("dm:")||isG(v.channel))&&v.user!=me&&!v.sys){const p=peerOf(v);if(!(mode=="dm"&&dmPeer==p))unread[p]=(unread[p]||0)+1}}
     else return;
     render()};
@@ -1097,6 +1146,12 @@ async function openMsg(m){
   const cek=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"]);
   return JSON.parse(td.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(env.iv),additionalData:aad(m.channel,m.user)},cek,unb64(env.ct))))}
 let rq=0;const later=()=>rq||(rq=requestAnimationFrame(()=>{rq=0;render()}));
+// sound for new direct messages and for @mentions, unless you are looking at that chat right now
+function pingMsg(m){if(!live||m.sys||m.user==me)return;
+  const priv=m.channel.startsWith("dm:")||isG(m.channel),men=new RegExp("@"+me.replace(/\W/g,"\\$&")+"(?!\\w)","i").test(m.text||"");
+  if(!priv&&!men)return;
+  const here=document.hasFocus()&&(priv?mode=="dm"&&dmPeer==peerOf(m):mode!="dm"&&cur==m.channel);
+  if(!here)beep(men?SND.ment:SND.msg)}
 async function dec(m){ // decrypt a server message in place; the rest of the app then just sees normal text / files / reply
   m.raw=m.text;m.err=0;m.text="\u{1F512} Decrypting\u2026";m.files=[];
   try{const pl=await openMsg(m);m.pl=pl;m.text=pl.t||"";m.reply=pl.r||null;m.e2e=1;
