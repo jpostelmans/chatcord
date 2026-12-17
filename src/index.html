@@ -144,6 +144,7 @@ body.dmmode:not(.gmem) #mem{display:none}body.nomem #mem{display:none}#head .too
 .cpv .tile{flex:none;width:232px;height:130px;max-width:100%;border:0;border-radius:8px}.cpv .tile video{width:100%;height:100%;max-height:none}
 .live{display:none}.cpv .live{position:absolute;top:10px;right:10px;display:flex;gap:6px;font-size:13px;font-weight:700;pointer-events:none}.live i{font-style:normal;background:rgba(0,0,0,.6);padding:4px 10px;border-radius:8px;color:#fff}.live i:empty{display:none}.live b{background:#da373c;color:#fff;padding:4px 10px;border-radius:8px}
 .cpv .tile .tl{background:none;padding:10px;gap:6px}.cpv .tile .tl b{flex:none;font-size:14px;background:rgba(0,0,0,.6);padding:6px 12px;border-radius:8px;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cpv .tile .tl span{background:rgba(0,0,0,.6);width:32px;height:32px;display:grid;place-items:center;border-radius:50%;padding:0}.cpv .tile .tl b+span{margin-left:auto}
+.ws{position:absolute;top:10px;right:10px;border:0;border-radius:8px;background:#5865f2;color:#fff;font-weight:600;font-size:13px;padding:7px 12px;cursor:pointer}.ws:hover{background:#4752c4}
 .cpm .nm,.cpm .mt{display:none}.cfs{display:none}#cpanel{position:relative}
 /* while someone streams the call row becomes big tiles (the stream next to the people), like Discord's call view */
 #cpanel:has(#cps .tile){padding:10px 12px 14px}#cpanel:has(#cps .tile) .cpv{flex-wrap:nowrap}#cpanel:has(#cps .tile) .cpv{justify-content:center}#cpanel:has(#cps .tile) .cpm,#cpanel:has(#cps .tile) .tile{flex:1 1 0;width:auto;min-width:0;height:auto;aspect-ratio:16/9;max-width:calc(min(34vh,320px)*16/9);border-radius:12px;border:0}
@@ -627,7 +628,7 @@ function renderSide(){
   const row=c=>{
     if(c.kind=="text")return `<div class="row ${view=="chat"&&c.id==cur?"on":""}" data-ch="${esc(c.id)}">${hashIc}<span class="nm">${esc(c.name)}</span>${act(c.id)}</div>`;
     const us=st.voice[c.id]||[];
-    return `<div class="row ${vc==c.id?"on":""}" data-vc="${esc(c.id)}">${spkIc}<span class="nm">${esc(c.name)}</span>${act(c.id)}</div>`+us.map(u=>`<div class="vu" data-u="${esc(u)}">${av(u,speaking[u]&&speaking[u].on?"speak":"")}<span>${esc(u)}</span>${(u==me?screen:peers[u]&&peers[u].sharing)?`<span class="live">LIVE</span>`:""}${vflag(u)}</div>`).join("");
+    return `<div class="row ${vc==c.id?"on":""}" data-vc="${esc(c.id)}">${spkIc}<span class="nm">${esc(c.name)}</span>${act(c.id)}</div>`+us.map(u=>`<div class="vu" data-u="${esc(u)}">${av(u,speaking[u]&&speaking[u].on?"speak":"")}<span>${esc(u)}</span>${(u==me?screen:peers[u]&&peers[u].sharing)?`<span class="live" ${u!=me&&hid.has(u)?`data-w="${esc(u)}" title="Watch Stream" style="cursor:pointer"`:""}>${u!=me&&hid.has(u)?"WATCH":"LIVE"}</span>`:""}${vflag(u)}</div>`).join("");
   };
   $("chans").innerHTML=st.channels.filter(c=>c.kind=="text").map(row).join("");
   $("voice").innerHTML=st.channels.filter(c=>c.kind=="voice").map(row).join("");
@@ -809,6 +810,7 @@ $("msgs").addEventListener("click",e=>{
 $("msgs").addEventListener("keydown",e=>{if(e.target.id=="fadd"&&e.key=="Enter")sendAdd()});
 $("msgs").addEventListener("input",e=>{if(e.target.id=="fadd")faddVal=e.target.value});
 $("rx").onclick=()=>{reply=null;render()};
+document.addEventListener("click",e=>{const w=e.target.closest("[data-w]");if(w){e.stopImmediatePropagation();hid.delete(w.dataset.w);drawCall();render()}},true); // "Watch Stream" brings a hidden stream back
 document.addEventListener("click",e=>{const u=e.target.closest("[data-u]");const pop=$("pop");
   if(u&&!e.composedPath().some(n=>n.id=="pop"||n.id=="stage"||n.classList&&n.classList.contains("tile"))){ // composedPath: the tile may already be gone from the page (its own X removes it) but the click did start inside the stream
   const n=u.dataset.u;$("pn").textContent=n;$("pfp").textContent="";if(!E.off&&n!=me)loadPub(n).then(()=>{const k=E.jw[lc(n)];k&&fpr(k).then(f=>{if($("pn").textContent==n)$("pfp").textContent="Encryption key: "+f})});$("pav").style.background=abg(n);$("pav").textContent=ini(n);$("pbn").style.background=col(n);tint(n,$("pbn"));$("pm").placeholder="Message @"+n;$("pm").value="";$("pm").dataset.to=n;$("pblk").dataset.n=n;{const fb=$("pfr"),L=lc(n),out=fr.outgoing.some(x=>lc(x)==L),inc=fr.incoming.some(x=>lc(x)==L);fb.style.display=n==me||isFriend(n)||isBlocked(n)?"none":"";fb.textContent=out?"Friend Request Sent":inc?"Accept Friend Request":"Add Friend";fb.classList.toggle("na",out);fb.dataset.n=n;fb.dataset.k=inc?"friend_accept":"friend_add"}$("pblk").style.display=n==me?"none":"";$("pblk").textContent=isBlocked(n)?"Unblock":"Block";$("pm").style.display=n==me||!isFriend(n)?"none":"";
@@ -974,7 +976,7 @@ const streamers=()=>{const a=[];if(screen)a.push(me);for(const[u,o]of Object.ent
 function drawCall(){const p=$("cpanel"),key=mode=="dm"&&dmPeer?dmKey(me,dmPeer):null,cu=key?st.voice[key]||[]:[];
   if(!key||!(cu.length||vc==key)){p.style.display="none";$("cpp").innerHTML=$("cpcc").innerHTML="";drawStage();return}
   const ringing=ringO&&ringO.k==key,all_=isG(dmPeer)?gobj(dmPeer).members:[me,dmPeer],sk=vc==key?streamers().map(lc):[],shown=all_.filter(u=>!sk.includes(lc(u))&&(cu.some(c=>lc(c)==lc(u))||ringing&&lc(u)!=lc(me))); // someone who is streaming shows as their stream, not as a second tile
-  $("cpp").innerHTML=shown.map(u=>{const on=cu.some(c=>lc(c)==lc(u));return `<div class="cpm ${on?"":"ring"}" data-u="${esc(u)}" style="background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),${col(u)}">${av(u,"")}<small>${on?"":"Ringing\u2026"}</small><span class="nm">${esc(u)}</span>${(u==me?muted:(st.flags||{})[u]&&st.flags[u].m)?`<span class="mt">${MT}</span>`:""}</div>`}).join("");
+  $("cpp").innerHTML=shown.map(u=>{const on=cu.some(c=>lc(c)==lc(u));return `<div class="cpm ${on?"":"ring"}" data-u="${esc(u)}" style="background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),${col(u)}">${av(u,"")}<small>${on?"":"Ringing\u2026"}</small><span class="nm">${esc(u)}</span>${u!=me&&hid.has(u)&&peers[u]&&peers[u].sharing?`<button class="ws" data-w="${esc(u)}">Watch Stream</button>`:""}${(u==me?muted:(st.flags||{})[u]&&st.flags[u].m)?`<span class="mt">${MT}</span>`:""}</div>`}).join("");
   $("cpcc").innerHTML=vc==key?`<button class="cb ${screen?"on":""}" data-cp="sh" title="${screen?"Stop Sharing":"Share Your Screen"}">${CI.sh}</button><button class="cb cmic ${muted?"off":""}" data-cp="mic" title="${muted?"Unmute":"Mute"}">${CI.mic}</button><button class="cb end" data-cp="end" title="Leave Call">${CI.end}</button><button class="cb cfs" data-cp="fs" title="Full Screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>`:`<button class="btn jn" data-cp="join">Join Call</button>`;
   p.style.display="block";
   for(const[u,s_]of Object.entries(speaking))if(s_.on)p.querySelectorAll(`.cpm[data-u="${CSS.escape(u)}"] .av`).forEach(e=>e.classList.add("speak"));
@@ -996,12 +998,18 @@ const tfs=c=>document.fullscreenElement?document.exitFullscreen():c.requestFulls
 $("stage").onclick=$("cps").onclick=e=>{const c=e.target.closest(".tile");if(!c)return;
   if(e.target.closest("[data-fs]"))tfs(c);
   else if(e.target.closest("[data-x]")){c.dataset.u==me?stopShare():(hid.add(c.dataset.u),drawCall())}};
+// what the stream is really doing (size, frame rate, codec, who is the bottleneck): shown at the top of the right-click menu
+async function streamInfo(u){try{const own=u==me,o=own?Object.values(peers).find(p=>p.vs):peers[u];if(!o)return"";
+  const rep=await(own?o.vs:o.pc.getReceivers().find(r=>r.track&&r.track.kind=="video")).getStats();let x;rep.forEach(v=>{if(v.type==(own?"outbound-rtp":"inbound-rtp")&&v.kind=="video")x=v});if(!x)return"no data yet";
+  const cd=(rep.get(x.codecId)||{}).mimeType||"?";
+  return`${x.frameWidth||"?"}\u00d7${x.frameHeight||"?"} \u00b7 ${Math.round(x.framesPerSecond||0)} fps \u00b7 ${cd.replace("video/","")}<br>`+(own?`encoder: ${x.encoderImplementation||"?"}<br>limited by: ${x.qualityLimitationReason||"?"}`:`decoder: ${x.decoderImplementation||"?"}<br>packets lost: ${x.packetsLost||0} \u00b7 buffer: ${Math.round((x.jitterBufferDelay/(x.jitterBufferEmittedCount||1))*1000)||0} ms`)}catch{return""}}
 // right click a stream: mute / volume (if it has sound), full screen, picture-in-picture, hide / stop
 function tileMenu(e){const c=e.target.closest(".tile");if(!c)return;e.preventDefault();document.getElementById("cm")?.remove();
   const own=c.dataset.u==me,v=c.querySelector("video"),m=document.createElement("div");m.id="cm";
   const o=peers[c.dataset.u],snd=!own&&o&&o.sa,items=[...snd?[[o.smute?"unmute":"mute",o.smute?"Unmute Stream":"Mute Stream",1]]:[],["fs","Full Screen",1],["pip","Picture in Picture",document.pictureInPictureEnabled&&v.readyState>0],[own?"stop":"hide",own?"Stop Streaming":"Stop Watching",1]];
   m.innerHTML=items.map(([a,t,on])=>`<div class="ci ${on?"":"na"} ${a=="stop"||a=="hide"?"dng":""}" data-a="${a}">${t}</div>`).join("");
   if(snd){const vr=document.createElement("input");vr.type="range";vr.min=0;vr.max=100;vr.value=(o.svol??1)*100;vr.style.cssText="width:100%;margin:6px 0 2px;accent-color:#5865f2";vr.title="Stream Volume";vr.oninput=()=>{o.svol=vr.value/100;o.sa.volume=o.svol};m.insertBefore(vr,m.children[1])}
+  m.insertAdjacentHTML("afterbegin",`<div class="ci na" style="font-size:12px;line-height:1.5;opacity:.75">Reading stream info\u2026</div>`);streamInfo(c.dataset.u).then(h=>{const f=m.firstElementChild;if(f&&m.isConnected)f.innerHTML=h||"no stream info"});
   document.body.appendChild(m);m.style.left=Math.min(e.clientX,innerWidth-m.offsetWidth-8)+"px";m.style.top=Math.min(e.clientY,innerHeight-m.offsetHeight-8)+"px";
   const close=()=>{m.remove();removeEventListener("mousedown",away,true);removeEventListener("keydown",esc,true);removeEventListener("blur",close)},away=ev=>{if(!m.contains(ev.target))close()},esc=ev=>{if(ev.key=="Escape")close()};
   m.onclick=ev=>{const i=ev.target.closest(".ci");if(!i||i.classList.contains("na"))return;close();const a=i.dataset.a;
