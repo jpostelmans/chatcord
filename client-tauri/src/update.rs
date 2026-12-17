@@ -11,7 +11,7 @@ pub struct Found { ver: String, url: String, sig: String, size: u64 }
 
 fn curl(args: &[&str]) -> std::process::Command {
     let mut c = Command::new("curl.exe");
-    c.args(["-fsSL"]).args(args).creation_flags(0x0800_0000); // no console window
+    c.args(["-fsSL", "--ssl-no-revoke", "--retry", "2"]).args(args).creation_flags(0x0800_0000); // no console window. ponytail: --ssl-no-revoke because schannel revocation lookups can stall for minutes on some networks; safe here, the exe is ed25519-verified anyway
     c
 }
 fn newer(a: &str, b: &str) -> bool { let p = |s: &str| s.split('.').map(|x| x.parse::<u64>().unwrap_or(0)).collect::<Vec<_>>(); p(a) > p(b) }
