@@ -70,6 +70,10 @@ pg.send({ type: "hist", channel: "dm:smokebob:smokeowner", before: 99999 }); awa
 ok(pg.msgs.filter(m => m.type == "hist").length == 2 || pg.msgs.at(-1).msgs?.length == 0, "hist cannot read someone else's chat");
 pg.close();
 
+// --- latency ping: only a timestamped ping is answered, and only to its owner
+o.send({ type: "ping", t: 12345 }); b.send({ type: "ping" }); await sleep(300);
+ok(o.msgs.some(m => m.type == "pong" && m.t == 12345) && !b.msgs.some(m => m.type == "pong"), "timestamped ping gets a pong, plain heartbeat doesn't");
+
 // --- DMs are ciphertext-only (and friends-only)
 b.send({ channel: "dm:smokebob:smokeowner", text: "e2e1:{}" }); await sleep(300);
 ok(!o.msgs.some(m => m.channel == "dm:smokebob:smokeowner" && m.type != "hist"), "DM between non-friends refused");

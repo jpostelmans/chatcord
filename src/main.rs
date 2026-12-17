@@ -723,7 +723,7 @@ fn handle(a: &App, vu: &Mutex<Vec<String>>, user: &str, v: Value) -> Option<Out>
             if !s.voice.values().any(|l| l.iter().any(|u| u == user) && l.iter().any(|u| u.eq_ignore_ascii_case(&to))) { return None; }
             Some(Out::only(vec![to.to_lowercase()], json!({"type": "rtc", "from": user, "to": to, "data": v["data"]}).to_string()))
         }
-        "ping" => None, // client heartbeat: keeps idle websockets (and your voice call) alive through proxies
+        "ping" => v["t"].as_u64().map(|t| Out::only(vec![user.to_lowercase()], json!({"type": "pong", "t": t}).to_string())), // heartbeat; with a timestamp it is also answered so the page can show its latency to the server
         _ => add_msg(&mut s, user, v),
     }
 }

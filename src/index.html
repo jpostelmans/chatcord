@@ -175,8 +175,8 @@ img.sth{display:block;aspect-ratio:auto;width:auto;height:auto;max-width:100%;ma
 .ckw{width:min(520px,92vw)}.ckr{display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:6px}.ckr:hover{background:#151517}.ckr>div:nth-child(2){flex:1;min-width:0}.cka{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:62%}.cks{max-height:300px;overflow:auto}label.ckr{cursor:pointer}label.ckr input{flex:none}label.ckr .av{width:24px;height:24px;font-size:11px}.ckr small{display:block;color:#80848e;font-size:12px}.ckh{color:#80848e;font-size:20px;width:20px;text-align:center}.btn.sm{padding:6px 12px;font-size:13px}
 #um .sub::before{content:"";position:absolute;left:-22px;top:0;bottom:0;width:22px} /* invisible bridge so the mouse can cross the gap without the flyout closing */
 #um .sub .r2 small{margin-top:2px;word-break:normal;font-size:12px}#um .sub .r2{padding:8px 12px;align-items:flex-start}#um .sub .sd{margin-top:3px}
-#vcard{position:absolute;left:8px;bottom:72px;width:364px;height:52px;padding:0 12px;display:none;align-items:center;background:#0a0a0b;border:1px solid #1e1e1e;border-radius:8px;z-index:5}
-#vq{flex:none;margin-right:10px;display:grid}#vcard #vq svg{color:inherit;fill:currentColor;stroke:none;width:22px;height:22px;padding:0;cursor:default}#vcard #vq svg:hover{background:none}#vq.vok{color:#23a55a}#vq.vwarn{color:#f0b232}#vq.vbad{color:#f23f42}#vq.vwarn rect:nth-child(3),#vq.vbad rect:nth-child(n+2){opacity:.3}#vcard.vwarn b{color:#f0b232}#vcard.vbad b{color:#f23f42}
+#vcard{position:absolute;left:8px;bottom:66px;width:364px;height:52px;padding:0 12px;display:none;align-items:center;background:#0a0a0b;border:1px solid #1e1e1e;border-bottom:0;border-radius:8px 8px 0 0;z-index:5}body.invc #me{border-top-left-radius:0;border-top-right-radius:0} /* in a call the voice card and the user bar are one panel, like Discord */
+#vq{flex:none;margin-right:10px;display:grid;position:relative}#vq::after{content:attr(data-tip);display:none;position:absolute;left:-8px;bottom:calc(100% + 14px);background:#0a0a0b;border:1px solid #1e1e1e;color:#dbdee1;font:600 14px/1 system-ui,sans-serif;padding:9px 12px;border-radius:6px;white-space:nowrap;z-index:50;box-shadow:0 4px 12px rgba(0,0,0,.5)}#vq::before{content:"";display:none;position:absolute;left:7px;bottom:calc(100% + 10px);width:9px;height:9px;background:#0a0a0b;border:1px solid #1e1e1e;border-top:0;border-left:0;transform:rotate(45deg);z-index:50} /* same colours as the panel it belongs to */#vq:hover::after,#vq:hover::before{display:block}#vcard #vq svg{color:inherit;fill:currentColor;stroke:none;width:22px;height:22px;padding:0;cursor:default}#vcard #vq svg:hover{background:none}#vq.vok{color:#23a55a}#vq.vwarn{color:#f0b232}#vq.vbad{color:#f23f42}#vq.vwarn rect:nth-child(3),#vq.vbad rect:nth-child(n+2){opacity:.3}#vcard.vwarn b{color:#f0b232}#vcard.vbad b{color:#f23f42}
 #vcard b{display:block;color:#23a55a;font-size:14px}#vcard small{color:#a0a1a5;font-size:12px;display:block}#vcard svg{font-size:22px;color:#b5b6ba;cursor:pointer;padding:3px;border-radius:4px;width:30px;height:30px}#vcard svg:hover{background:#151517}
 #ov{position:fixed;inset:0;background:rgba(0,0,0,.75);display:grid;place-items:center;z-index:20}
 .mod{width:440px;background:#111113;border:1px solid #1e1e1e;border-radius:8px;padding:20px;box-shadow:0 8px 24px rgba(0,0,0,.6)}
@@ -226,7 +226,7 @@ input[type=checkbox]:checked{background:var(--blurple);border-color:var(--blurpl
 <div id="sres"><div class="sh"><span id="sct"></span><svg viewBox="0 0 24 24" id="scl"><path d="M6 6l12 12M18 6L6 18"/></svg></div><div id="sb"></div></div>
 <div id="scp"></div>
 <div id="epick"><input id="eps" placeholder="Find the perfect emoji" autocomplete="off"><div id="epb"></div><div id="ept"></div></div>
-<div id="vcard"><span id="vq" class="vok" title="Voice connected"><svg viewBox="0 0 24 24"><rect x="3" y="14" width="4" height="7" rx="1"/><rect x="10" y="9" width="4" height="12" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg></span><div style="flex:1;min-width:0"><b>Voice Connected</b><small id="vname"></small></div><svg id="vshare" viewBox="0 0 24 24" title="Share Your Screen"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><svg id="vleave" viewBox="0 0 24 24"><path d="M3 15c5-5 13-5 18 0l-3 3-3-2v-3c-2-.7-4-.7-6 0v3l-3 2z"/></svg></div>
+<div id="vcard"><span id="vq" class="vok" data-tip="Connected"><svg viewBox="0 0 24 24"><rect x="3" y="14" width="4" height="7" rx="1"/><rect x="10" y="9" width="4" height="12" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg></span><div style="flex:1;min-width:0"><b>Voice Connected</b><small id="vname"></small></div><svg id="vshare" viewBox="0 0 24 24" title="Share Your Screen"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><svg id="vleave" viewBox="0 0 24 24"><path d="M3 15c5-5 13-5 18 0l-3 3-3-2v-3c-2-.7-4-.7-6 0v3l-3 2z"/></svg></div>
 <div id="pop"><div class="bn" id="pbn"></div><div class="av" id="pav"></div><div class="bd"><h3 id="pn"></h3><p>Online</p><div id="pfp" style="color:var(--mute);font-size:11px;margin:4px 0 8px;word-break:break-all"></div><input class="mi" id="pm" autocomplete="off"><div id="pfr" class="btn" style="display:none;margin-top:12px;padding:7px 14px;font-size:13px;text-align:center;cursor:pointer"></div><div id="pblk" class="fh" style="cursor:pointer;color:#f23f42;margin:12px 0 0">Block</div></div></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -587,7 +587,7 @@ function renderSide(){
   $("voice").innerHTML=st.channels.filter(c=>c.kind=="voice").map(row).join("");
   $("evrow").classList.toggle("on",view=="events");
   const ck=vc&&(isG(vc)||vc.startsWith("dm:")),v=st.channels.find(c=>c.id==vc)||(ck&&{name:callName(vc)});
-  $("vcard").style.display=v?"flex":"none";if(v)$("vname").textContent=v.name+(ck?"":" / Chatcord")+(listenOnly?" · listening only":"");
+  $("vcard").style.display=v?"flex":"none";document.body.classList.toggle("invc",!!v);if(v)$("vname").textContent=v.name+(ck?"":" / Chatcord")+(listenOnly?" · listening only":"");
 }
 function renderEvents(){
   const ev=[...st.events].sort((a,b)=>a.when<b.when?-1:1);
@@ -774,16 +774,18 @@ $("pblk").onclick=()=>{const n=$("pblk").dataset.n;$("pop").style.display="none"
 $("pm").onkeydown=e=>{if(e.key=="Enter"&&e.target.value.trim()){const n=e.target.dataset.to;sendPriv(dmKey(me,n),e.target.value,[],null);e.target.value="";$("pop").style.display="none";openDM(n)}};
 // ---- voice: webrtc mesh, signalling relayed through the server
 // connection quality in the voice card: green = good, yellow = laggy / lossy / still connecting, red = no connection (server link down or every call peer failed)
+let vms=0,pingAt=0; // round trip to the server, from a timestamped ping the server echoes back
 async function voiceQ(){
   if(!vc||!joined)return;
+  pingAt=Date.now();send({type:"ping",t:pingAt});
   const ps=Object.values(peers).filter(o=>o.pc.connectionState!="closed");let rtt=0,loss=0,dead=0,wait=0;
   for(const o of ps){const cs=o.pc.connectionState;if(cs=="failed"||cs=="disconnected")dead++;else if(cs!="connected")wait++;else try{
     (await o.pc.getStats()).forEach(s=>{if(s.type=="candidate-pair"&&s.nominated&&s.state=="succeeded"&&s.currentRoundTripTime!=null)rtt=Math.max(rtt,s.currentRoundTripTime*1000);
       if(s.type=="inbound-rtp"&&s.kind=="audio"){const k=o.lq||(o.lq={}),dl=s.packetsLost-(k.l||0),dr=s.packetsReceived-(k.r||0);k.l=s.packetsLost;k.r=s.packetsReceived;if(dl+dr>0)loss=Math.max(loss,dl/(dl+dr))}})}catch{}}
-  let c="vok",tip="Voice connected"+(rtt?" \u00b7 "+Math.round(rtt)+" ms":"");
+  const m=(rtt||vms)?Math.round(rtt||vms)+" ms":"";let c="vok",tip=m||"Connected";
   if(!ws||ws.readyState!=1||(ps.length&&dead==ps.length)){c="vbad";tip="No connection"}
-  else if(dead||wait||rtt>250||loss>.08){c="vwarn";tip=dead||wait?"Connection unstable":"Poor connection \u00b7 "+Math.round(rtt)+" ms, "+Math.round(loss*100)+"% packet loss"}
-  $("vq").className=c;$("vcard").classList.toggle("vwarn",c=="vwarn");$("vcard").classList.toggle("vbad",c=="vbad");$("vq").title=tip;
+  else if(dead||wait||rtt>250||loss>.08){c="vwarn";tip=dead||wait?"Connection unstable":"Poor connection \u00b7 "+m+(loss>.08?", "+Math.round(loss*100)+"% packet loss":"")}
+  $("vq").className=c;$("vcard").classList.toggle("vwarn",c=="vwarn");$("vcard").classList.toggle("vbad",c=="vbad");$("vq").dataset.tip=tip;
 }
 setInterval(voiceQ,2000);
 let screen=null,hid=new Set(),local=null,joined=false,listenOnly=false,muted=false,deaf=false,peers={},speaking={},ac;
@@ -1015,6 +1017,7 @@ function connect(){ws=new WebSocket((location.protocol=="https:"?"wss://":"ws://
     if(v.type=="hist"){if(!loadingH.has(v.channel))return; // replies go to all of your open tabs; only the tab that asked uses it
       for(const m of v.msgs)if(!seen.has(m.id)){seen.add(m.id);all.push(m);if((PRIV(m.channel)||chObj(m.channel))&&!m.sys&&m.text.startsWith(E2E))dec(m)}
       all.sort((a,b)=>a.id-b.id);v.lo?lo[v.channel]=v.lo:delete lo[v.channel];anchor=true;done(v.channel);render();return}
+    if(v.type=="pong"){if(v.t==pingAt)vms=Date.now()-v.t;return}
     if(v.type=="ck"){ckImport(v.list);return}
     if(v.type=="prefs"){if(v.prefs){Object.assign(VS,v.prefs);localStorage.vs=JSON.stringify(VS)}else vsSave();return} // account settings win; first time, upload the local ones
     if(v.type=="state"){if(!window.__pg){window.__pg=1;send({type:"prefs_get"});send({type:"ck_get"})} st=v;if(me)setMe();mergeCv();if(vc&&joined&&!(st.voice[vc]||[]).includes(me))leaveVoice(true);syncPeers()}
