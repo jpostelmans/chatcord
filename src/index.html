@@ -34,12 +34,12 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-lin
 .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;flex:none;position:relative}
 .av.s::after{content:"";position:absolute;right:-3px;bottom:-3px;width:10px;height:10px;border-radius:50%;background:#23a55a;border:3px solid #000;box-sizing:content-box}#me .av.s::after{display:none}
 #me .av{width:36px;height:36px;font-size:15px}
-#main{flex:1;display:flex;flex-direction:column;min-width:0}
-#head{height:49px;padding:0 16px;display:flex;align-items:center;gap:8px;font-weight:600;color:var(--head);border-bottom:1px solid var(--line);flex:none}
+#main{flex:1;display:flex;flex-direction:column;min-width:0;border-left:1px solid var(--line)} /* runs the full height, header included; the sidebar's own right line is this one */
+#head{height:49px;border-top:1px solid var(--line);padding:0 16px;display:flex;align-items:center;gap:8px;font-weight:600;color:var(--head);border-bottom:1px solid var(--line);flex:none}
 #head svg{font-size:24px;color:#6a6b6e}#head .dot{width:4px;height:4px;border-radius:50%;background:#3a3a3d;margin:0 6px}#head .top{font-weight:400;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #head .tools svg.on{color:#fff}#head .tools{margin-left:auto;display:flex;align-items:center;gap:16px;color:#b0b1b5;font-size:24px;flex:none}
 #srch{width:144px;height:28px;background:#0d0d10;border-radius:4px;color:#7d7e82;font-size:14px;font-weight:400;display:flex;align-items:center;padding:0 8px;justify-content:space-between}#srch svg{font-size:16px;color:#b0b1b5}
-#body{flex:1;display:flex;min-height:0;border-left:1px solid var(--line)}#chat{flex:1;display:flex;flex-direction:column;min-width:0}
+#body{flex:1;display:flex;min-height:0}#chat{flex:1;display:flex;flex-direction:column;min-width:0}
 #mem{width:257px;border-left:1px solid var(--line);padding:24px 8px 0;flex:none;overflow:auto}#mem::-webkit-scrollbar{width:0}
 #mem .cat{padding:0 8px 4px;font-size:14px;margin-top:6px}.mm{display:flex;align-items:center;gap:12px;height:42px;padding:0 8px;border-radius:6px;font-weight:500;cursor:pointer}.mm:hover{background:#0f0f10}
 .mm .av{width:32px;height:32px;font-size:14px}
@@ -68,7 +68,7 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-lin
 .m:hover .tb{display:flex}.tb span{width:32px;height:28px;display:grid;place-items:center;border-radius:4px;cursor:pointer;font-size:18px}.tb span:hover{background:#1c1c1f}
 .tb i{width:1px;height:20px;background:#1e1e1e;margin:0 2px}
 code{background:#0f0f11;border:1px solid #1e1e1e;border-radius:4px;padding:1px 4px;font:85% Consolas,monospace}pre{background:#0f0f11;border:1px solid #1e1e1e;border-radius:4px;padding:8px;margin:4px 0;font:14px Consolas,monospace;white-space:pre-wrap}
-#bar{padding:0 16px 24px;flex:none}#rbar{display:none;align-items:center;justify-content:space-between;background:var(--inp);border:1px solid #232326;border-radius:8px 8px 0 0;padding:10px 16px;font-size:14px;color:#b5b6ba} /* one rounded box with the input below, like Discord */
+#bar{padding:0 16px 8px;flex:none}#rbar{display:none;align-items:center;justify-content:space-between;background:var(--inp);border:1px solid #232326;border-radius:8px 8px 0 0;padding:10px 16px;font-size:14px;color:#b5b6ba} /* one rounded box with the input below, like Discord */
 #rbar b{font-weight:600}#rbar svg{cursor:pointer;width:20px;height:20px;flex:none;fill:currentColor;stroke:none;color:#b5b6ba}#rbar svg:hover{color:#fff}
 #atts{display:none;gap:12px;flex-wrap:wrap;background:var(--inp);border-radius:8px 8px 0 0;padding:12px 16px 0;border-bottom:1px solid #1e1e1e}.ach{position:relative;width:150px;background:#0a0a0b;border:1px solid #1e1e1e;border-radius:8px;padding:8px;margin-bottom:12px}
 .ach img,.ach video{width:100%;height:90px;object-fit:cover;border-radius:4px;display:block}.ach .fi{height:90px;display:grid;place-items:center;color:#b5b6ba}.ach .fi svg{width:40px;height:40px;fill:currentColor;stroke:none}.ach span{display:block;margin-top:6px;font-size:12px;color:#dbdbdb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -79,7 +79,7 @@ code{background:#0f0f11;border:1px solid #1e1e1e;border-radius:4px;padding:1px 4
 .vp .bar{flex:1;height:14px;display:flex;align-items:center;cursor:pointer;position:relative}.vp .bar::before{content:"";position:absolute;left:0;right:0;height:4px;border-radius:2px;background:rgba(255,255,255,.3)}.vp .bar i{position:relative;height:4px;border-radius:2px;background:#fff;width:0}
 .vp .vb{cursor:pointer;display:grid;place-items:center;width:24px;height:24px}.vp svg{width:22px;height:22px;fill:#fff}.vp .ir{display:none}.vp.en .ir{display:block}.vp.en .ib,.vp.en .bp{display:none}.vp .ip,.vp.pl .ib{display:none}.vp.pl .ip{display:block}.vp .sl2{display:none}.vp.mu .sl2{display:inline}
 .fcard{display:flex;align-items:center;gap:12px;background:#0a0a0b;border:1px solid #1e1e1e;border-radius:8px;padding:10px 14px;margin:4px 0;max-width:400px}.fcard svg{width:32px;height:32px;fill:#b5b6ba;stroke:none;flex:none}.fcard a{color:#00a8fc;text-decoration:none;display:block;word-break:break-all}.fcard a:hover{text-decoration:underline}.fcard small{color:var(--mute);font-size:12px}
-#box{display:flex;align-items:center;background:var(--inp);border:1px solid #232326;border-radius:8px;min-height:44px;padding:0 15px;gap:16px;color:#b5b6ba}
+#box{display:flex;align-items:center;background:var(--inp);border:1px solid #232326;border-radius:8px;min-height:58px;padding:0 15px;gap:16px;color:#b5b6ba}
 #box.r{border-radius:0 0 8px 8px}#box.rr{border-top-color:transparent} /* the reply bar's bottom line is the divider; the box keeps its 1px so nothing moves */
 #box svg{padding:4px;margin:-4px;box-sizing:content-box;border-radius:6px}#box svg:hover{background:rgba(255,255,255,.07);color:#fff}.na{opacity:.35!important;cursor:not-allowed!important}.na:not(.btn):hover{background:none!important;color:inherit!important}.btn.na:hover{background:var(--blurple)!important}#box>svg{font-size:24px;cursor:pointer}#in{flex:1;background:0;border:0;padding:11px 0;color:var(--txt);font:inherit;outline:0}#in::placeholder{color:#747476}
 #box .r2{display:flex;gap:16px;font-size:24px}
@@ -176,6 +176,7 @@ img.sth{display:block;aspect-ratio:auto;width:auto;height:auto;max-width:100%;ma
 #um .sub::before{content:"";position:absolute;left:-22px;top:0;bottom:0;width:22px} /* invisible bridge so the mouse can cross the gap without the flyout closing */
 #um .sub .r2 small{margin-top:2px;word-break:normal;font-size:12px}#um .sub .r2{padding:8px 12px;align-items:flex-start}#um .sub .sd{margin-top:3px}
 #vcard{position:absolute;left:8px;bottom:72px;width:364px;height:52px;padding:0 12px;display:none;align-items:center;background:#0a0a0b;border:1px solid #1e1e1e;border-radius:8px;z-index:5}
+#vq{flex:none;margin-right:10px;display:grid}#vcard #vq svg{color:inherit;fill:currentColor;stroke:none;width:22px;height:22px;padding:0;cursor:default}#vcard #vq svg:hover{background:none}#vq.vok{color:#23a55a}#vq.vwarn{color:#f0b232}#vq.vbad{color:#f23f42}#vq.vwarn rect:nth-child(3),#vq.vbad rect:nth-child(n+2){opacity:.3}#vcard.vwarn b{color:#f0b232}#vcard.vbad b{color:#f23f42}
 #vcard b{display:block;color:#23a55a;font-size:14px}#vcard small{color:#a0a1a5;font-size:12px;display:block}#vcard svg{font-size:22px;color:#b5b6ba;cursor:pointer;padding:3px;border-radius:4px;width:30px;height:30px}#vcard svg:hover{background:#151517}
 #ov{position:fixed;inset:0;background:rgba(0,0,0,.75);display:grid;place-items:center;z-index:20}
 .mod{width:440px;background:#111113;border:1px solid #1e1e1e;border-radius:8px;padding:20px;box-shadow:0 8px 24px rgba(0,0,0,.6)}
@@ -225,7 +226,7 @@ input[type=checkbox]:checked{background:var(--blurple);border-color:var(--blurpl
 <div id="sres"><div class="sh"><span id="sct"></span><svg viewBox="0 0 24 24" id="scl"><path d="M6 6l12 12M18 6L6 18"/></svg></div><div id="sb"></div></div>
 <div id="scp"></div>
 <div id="epick"><input id="eps" placeholder="Find the perfect emoji" autocomplete="off"><div id="epb"></div><div id="ept"></div></div>
-<div id="vcard"><div style="flex:1;min-width:0"><b>Voice Connected</b><small id="vname"></small></div><svg id="vshare" viewBox="0 0 24 24" title="Share Your Screen"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><svg id="vleave" viewBox="0 0 24 24"><path d="M3 15c5-5 13-5 18 0l-3 3-3-2v-3c-2-.7-4-.7-6 0v3l-3 2z"/></svg></div>
+<div id="vcard"><span id="vq" class="vok" title="Voice connected"><svg viewBox="0 0 24 24"><rect x="3" y="14" width="4" height="7" rx="1"/><rect x="10" y="9" width="4" height="12" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg></span><div style="flex:1;min-width:0"><b>Voice Connected</b><small id="vname"></small></div><svg id="vshare" viewBox="0 0 24 24" title="Share Your Screen"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><svg id="vleave" viewBox="0 0 24 24"><path d="M3 15c5-5 13-5 18 0l-3 3-3-2v-3c-2-.7-4-.7-6 0v3l-3 2z"/></svg></div>
 <div id="pop"><div class="bn" id="pbn"></div><div class="av" id="pav"></div><div class="bd"><h3 id="pn"></h3><p>Online</p><div id="pfp" style="color:var(--mute);font-size:11px;margin:4px 0 8px;word-break:break-all"></div><input class="mi" id="pm" autocomplete="off"><div id="pfr" class="btn" style="display:none;margin-top:12px;padding:7px 14px;font-size:13px;text-align:center;cursor:pointer"></div><div id="pblk" class="fh" style="cursor:pointer;color:#f23f42;margin:12px 0 0">Block</div></div></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -772,6 +773,19 @@ $("pfr").onclick=e=>{const b=e.currentTarget;if(b.classList.contains("na"))retur
 $("pblk").onclick=()=>{const n=$("pblk").dataset.n;$("pop").style.display="none";isBlocked(n)?send({type:"unblock",name:n}):blockAsk(n)};
 $("pm").onkeydown=e=>{if(e.key=="Enter"&&e.target.value.trim()){const n=e.target.dataset.to;sendPriv(dmKey(me,n),e.target.value,[],null);e.target.value="";$("pop").style.display="none";openDM(n)}};
 // ---- voice: webrtc mesh, signalling relayed through the server
+// connection quality in the voice card: green = good, yellow = laggy / lossy / still connecting, red = no connection (server link down or every call peer failed)
+async function voiceQ(){
+  if(!vc||!joined)return;
+  const ps=Object.values(peers).filter(o=>o.pc.connectionState!="closed");let rtt=0,loss=0,dead=0,wait=0;
+  for(const o of ps){const cs=o.pc.connectionState;if(cs=="failed"||cs=="disconnected")dead++;else if(cs!="connected")wait++;else try{
+    (await o.pc.getStats()).forEach(s=>{if(s.type=="candidate-pair"&&s.nominated&&s.state=="succeeded"&&s.currentRoundTripTime!=null)rtt=Math.max(rtt,s.currentRoundTripTime*1000);
+      if(s.type=="inbound-rtp"&&s.kind=="audio"){const k=o.lq||(o.lq={}),dl=s.packetsLost-(k.l||0),dr=s.packetsReceived-(k.r||0);k.l=s.packetsLost;k.r=s.packetsReceived;if(dl+dr>0)loss=Math.max(loss,dl/(dl+dr))}})}catch{}}
+  let c="vok",tip="Voice connected"+(rtt?" \u00b7 "+Math.round(rtt)+" ms":"");
+  if(!ws||ws.readyState!=1||(ps.length&&dead==ps.length)){c="vbad";tip="No connection"}
+  else if(dead||wait||rtt>250||loss>.08){c="vwarn";tip=dead||wait?"Connection unstable":"Poor connection \u00b7 "+Math.round(rtt)+" ms, "+Math.round(loss*100)+"% packet loss"}
+  $("vq").className=c;$("vcard").classList.toggle("vwarn",c=="vwarn");$("vcard").classList.toggle("vbad",c=="vbad");$("vq").title=tip;
+}
+setInterval(voiceQ,2000);
 let screen=null,hid=new Set(),local=null,joined=false,listenOnly=false,muted=false,deaf=false,peers={},speaking={},ac;
 function watch(u,stream){ac=ac||new AudioContext();ac.resume();const an=ac.createAnalyser();an.fftSize=256;ac.createMediaStreamSource(stream).connect(an);speaking[u]={an,buf:new Uint8Array(an.frequencyBinCount),on:false}}
 setInterval(()=>{for(const[u,s]of Object.entries(speaking)){s.an.getByteFrequencyData(s.buf);const on=s.buf.reduce((a,b)=>a+b,0)/s.buf.length>12&&!(u==me&&muted);
