@@ -628,7 +628,7 @@ function renderSide(){
   const row=c=>{
     if(c.kind=="text")return `<div class="row ${view=="chat"&&c.id==cur?"on":""}" data-ch="${esc(c.id)}">${hashIc}<span class="nm">${esc(c.name)}</span>${act(c.id)}</div>`;
     const us=st.voice[c.id]||[];
-    return `<div class="row ${vc==c.id?"on":""}" data-vc="${esc(c.id)}">${spkIc}<span class="nm">${esc(c.name)}</span>${act(c.id)}</div>`+us.map(u=>`<div class="vu" data-u="${esc(u)}">${av(u,speaking[u]&&speaking[u].on?"speak":"")}<span>${esc(u)}</span>${(u==me?screen:peers[u]&&peers[u].sharing)?`<span class="live" ${u!=me&&hid.has(u)?`data-w="${esc(u)}" title="Watch Stream" style="cursor:pointer"`:""}>${u!=me&&hid.has(u)?"WATCH":"LIVE"}</span>`:""}${vflag(u)}</div>`).join("");
+    return `<div class="row ${vc==c.id?"on":""}" data-vc="${esc(c.id)}">${spkIc}<span class="nm">${esc(c.name)}</span>${act(c.id)}</div>`+us.map(u=>`<div class="vu" data-u="${esc(u)}">${av(u,speaking[u]&&speaking[u].on?"speak":"")}<span>${esc(u)}</span>${(u==me?screen:peers[u]&&peers[u].sharing)?`<span class="live" ${u!=me&&hid.has(u)?`data-watch="${esc(u)}" title="Watch Stream" style="cursor:pointer"`:""}>${u!=me&&hid.has(u)?"WATCH":"LIVE"}</span>`:""}${vflag(u)}</div>`).join("");
   };
   $("chans").innerHTML=st.channels.filter(c=>c.kind=="text").map(row).join("");
   $("voice").innerHTML=st.channels.filter(c=>c.kind=="voice").map(row).join("");
@@ -810,7 +810,7 @@ $("msgs").addEventListener("click",e=>{
 $("msgs").addEventListener("keydown",e=>{if(e.target.id=="fadd"&&e.key=="Enter")sendAdd()});
 $("msgs").addEventListener("input",e=>{if(e.target.id=="fadd")faddVal=e.target.value});
 $("rx").onclick=()=>{reply=null;render()};
-document.addEventListener("click",e=>{const w=e.target.closest("[data-w]");if(w){e.stopImmediatePropagation();hid.delete(w.dataset.w);drawCall();render()}},true); // "Watch Stream" brings a hidden stream back
+document.addEventListener("click",e=>{const w=e.target.closest("[data-watch]");if(w){e.stopImmediatePropagation();hid.delete(w.dataset.watch);drawCall();render()}},true); // "Watch Stream" brings a hidden stream back
 document.addEventListener("click",e=>{const u=e.target.closest("[data-u]");const pop=$("pop");
   if(u&&!e.composedPath().some(n=>n.id=="pop"||n.id=="stage"||n.classList&&n.classList.contains("tile"))){ // composedPath: the tile may already be gone from the page (its own X removes it) but the click did start inside the stream
   const n=u.dataset.u;$("pn").textContent=n;$("pfp").textContent="";if(!E.off&&n!=me)loadPub(n).then(()=>{const k=E.jw[lc(n)];k&&fpr(k).then(f=>{if($("pn").textContent==n)$("pfp").textContent="Encryption key: "+f})});$("pav").style.background=abg(n);$("pav").textContent=ini(n);$("pbn").style.background=col(n);tint(n,$("pbn"));$("pm").placeholder="Message @"+n;$("pm").value="";$("pm").dataset.to=n;$("pblk").dataset.n=n;{const fb=$("pfr"),L=lc(n),out=fr.outgoing.some(x=>lc(x)==L),inc=fr.incoming.some(x=>lc(x)==L);fb.style.display=n==me||isFriend(n)||isBlocked(n)?"none":"";fb.textContent=out?"Friend Request Sent":inc?"Accept Friend Request":"Add Friend";fb.classList.toggle("na",out);fb.dataset.n=n;fb.dataset.k=inc?"friend_accept":"friend_add"}$("pblk").style.display=n==me?"none":"";$("pblk").textContent=isBlocked(n)?"Unblock":"Block";$("pm").style.display=n==me||!isFriend(n)?"none":"";
@@ -855,8 +855,8 @@ function closePeer(u){const o=peers[u];if(!o)return;if(o.watching&&screen)beep(S
 async function offer(u){const o=peer(u);o.pend=false;try{o.making=true;await o.pc.setLocalDescription(await o.pc.createOffer());send({type:"rtc",from:me,to:u,data:{sdp:o.pc.localDescription}})}catch(e){console.warn("offer",e)}finally{o.making=false}}
 const sendView=(u,on)=>send({type:"rtc",from:me,to:u,data:{view:on}}); // tells the sharer you started / stopped watching
 const sendShare=(u,on)=>send({type:"rtc",from:me,to:u,data:{share:on,sid:screen&&screen.id}}); // sid: the share's stream id, so the receiver can tell its sound from the voice
-// prefer H.264 for the stream: Windows encodes it on the graphics card, VP8 would eat the CPU a game needs (the likely cause of a laggy stream). Falls back silently.
-const h264=o=>{try{const t=o.pc.getTransceivers().find(x=>x.sender===o.vs),c=RTCRtpSender.getCapabilities("video").codecs;t.setCodecPreferences([...c.filter(x=>/h264/i.test(x.mimeType)),...c.filter(x=>!/h264/i.test(x.mimeType))])}catch{}};
+// optional (Settings > Stream codec): H.264 is encoded on the graphics card. Off by default: it was laggy and blocky for some, the standard codec was not.
+const h264=o=>{if(!VS.shH)return;try{const t=o.pc.getTransceivers().find(x=>x.sender===o.vs),c=RTCRtpSender.getCapabilities("video").codecs;t.setCodecPreferences([...c.filter(x=>/h264/i.test(x.mimeType)),...c.filter(x=>!/h264/i.test(x.mimeType))])}catch{}};
 const addShare=(o,u)=>{const a=screen.getAudioTracks()[0];o.vs=o.pc.addTrack(screen.getVideoTracks()[0],screen);h264(o);o.as=a?o.pc.addTrack(a,screen):null};
 // every sound is a marimba: a sine plus a short inharmonic overtone and a tiny mallet tick, through a small room. Notes are MIDI numbers; each play varies a little in timing, pitch and strength.
 let rv;const R=()=>Math.random()-.5;
@@ -960,7 +960,7 @@ async function startShare(){
   if(!joined||screen)return;
   try{const d=window.__TAURI__?await desktopShare():undefined;if(d===null){screen=null;return}screen=d||await navigator.mediaDevices.getDisplayMedia({video:shapeC(),audio:true})}catch(e){screen=null;return} // the browser's own picker offers screen / window / tab (and a "share audio" tick)
   if(!joined){screen.getTracks().forEach(t=>t.stop());screen=null;return}
-  const t=screen.getVideoTracks()[0];t.onended=stopShare;t.contentHint="motion";beep(SND.sstart);
+  const t=screen.getVideoTracks()[0];t.onended=stopShare;beep(SND.sstart);
   for(const[u,o]of Object.entries(peers)){addShare(o,u);sendShare(u,true);offer(u);setTimeout(()=>tune(o),800)}
   drawStage();render()
 }
@@ -976,8 +976,8 @@ const streamers=()=>{const a=[];if(screen)a.push(me);for(const[u,o]of Object.ent
 function drawCall(){const p=$("cpanel"),key=mode=="dm"&&dmPeer?dmKey(me,dmPeer):null,cu=key?st.voice[key]||[]:[];
   if(!key||!(cu.length||vc==key)){p.style.display="none";$("cpp").innerHTML=$("cpcc").innerHTML="";drawStage();return}
   const ringing=ringO&&ringO.k==key,all_=isG(dmPeer)?gobj(dmPeer).members:[me,dmPeer],sk=vc==key?streamers().map(lc):[],shown=all_.filter(u=>!sk.includes(lc(u))&&(cu.some(c=>lc(c)==lc(u))||ringing&&lc(u)!=lc(me))); // someone who is streaming shows as their stream, not as a second tile
-  $("cpp").innerHTML=shown.map(u=>{const on=cu.some(c=>lc(c)==lc(u));return `<div class="cpm ${on?"":"ring"}" data-u="${esc(u)}" style="background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),${col(u)}">${av(u,"")}<small>${on?"":"Ringing\u2026"}</small><span class="nm">${esc(u)}</span>${u!=me&&hid.has(u)&&peers[u]&&peers[u].sharing?`<button class="ws" data-w="${esc(u)}">Watch Stream</button>`:""}${(u==me?muted:(st.flags||{})[u]&&st.flags[u].m)?`<span class="mt">${MT}</span>`:""}</div>`}).join("");
-  $("cpcc").innerHTML=vc==key?`<button class="cb ${screen?"on":""}" data-cp="sh" title="${screen?"Stop Sharing":"Share Your Screen"}">${CI.sh}</button><button class="cb cmic ${muted?"off":""}" data-cp="mic" title="${muted?"Unmute":"Mute"}">${CI.mic}</button><button class="cb end" data-cp="end" title="Leave Call">${CI.end}</button><button class="cb cfs" data-cp="fs" title="Full Screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>`:`<button class="btn jn" data-cp="join">Join Call</button>`;
+  $("cpp").innerHTML=shown.map(u=>{const on=cu.some(c=>lc(c)==lc(u));return `<div class="cpm ${on?"":"ring"}" data-u="${esc(u)}" style="background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),${col(u)}">${av(u,"")}<small>${on?"":"Ringing\u2026"}</small><span class="nm">${esc(u)}</span>${u!=me&&hid.has(u)&&peers[u]&&peers[u].sharing?`<button class="ws" data-watch="${esc(u)}">Watch Stream</button>`:""}${(u==me?muted:(st.flags||{})[u]&&st.flags[u].m)?`<span class="mt">${MT}</span>`:""}</div>`}).join("");
+  $("cpcc").innerHTML=vc==key?`<button class="cb ${screen?"on":""}" data-cp="sh" title="${screen?"Stop Sharing":"Share Your Screen"}">${CI.sh}</button><button class="cb cmic ${muted?"off":""}" data-cp="mic" title="${muted?"Unmute":"Mute"}">${CI.mic}</button><button class="cb end" data-cp="end" title="Leave Call">${CI.end}</button>`:`<button class="btn jn" data-cp="join">Join Call</button>`;
   p.style.display="block";
   for(const[u,s_]of Object.entries(speaking))if(s_.on)p.querySelectorAll(`.cpm[data-u="${CSS.escape(u)}"] .av`).forEach(e=>e.classList.add("speak"));
   drawStage()}
@@ -1019,7 +1019,7 @@ $("stage").oncontextmenu=$("cps").oncontextmenu=tileMenu;
 $("stage").ondblclick=$("cps").ondblclick=e=>{const c=e.target.closest("video")&&e.target.closest(".tile");c&&tfs(c)};
 $("vshare").onclick=()=>screen?stopShare():startShare();
 // ---- voice settings (cogwheel): kept in this browser. Mic -> input volume -> noise gate -> what peers hear
-const VS=Object.assign({inId:"",outId:"",inVol:100,outVol:100,echo:true,noise:true,agc:true,gate:false,thr:-50,shRes:720,shFps:30,shBr:3000,voBr:32},JSON.parse(localStorage.vs||"{}"));
+const VS=Object.assign({inId:"",outId:"",inVol:100,outVol:100,echo:true,noise:true,agc:true,gate:false,thr:-50,shRes:720,shFps:30,shBr:1500,shH:0,voBr:32},JSON.parse(localStorage.vs||"{}"));
 let vsT;const vsSave=()=>{localStorage.vs=JSON.stringify(VS);clearTimeout(vsT);vsT=setTimeout(()=>send({type:"prefs_set",prefs:VS}),400)}; // saved in the browser and on the account
 let mic=null;
 function micChain(raw){
@@ -1046,7 +1046,7 @@ async function reMic(){ // swap the live mic without leaving the call
   delete speaking[me];watch(me,local)}
 const RES={480:[854,480],720:[1280,720],1080:[1920,1080]};
 const shapeC=()=>{const[w,h]=RES[VS.shRes]||RES[720];return{width:{max:w},height:{max:h},frameRate:{max:VS.shFps}}}; // caps only; ponytail: no per-viewer quality
-function tune(o){o.pc.getSenders().forEach(s=>{if(!s.track)return;const p=s.getParameters();if(!p.encodings||!p.encodings.length)p.encodings=[{}];p.encodings[0].maxBitrate=(s.track.kind=="video"?Math.max(VS.shBr,{480:1000,720:2500,1080:4500}[VS.shRes]||2500):VS.voBr)*1000; // too little bitrate for the resolution makes the encoder shrink the picture (that was the 360p): floor per resolution, the setting can only raise it
+function tune(o){o.pc.getSenders().forEach(s=>{if(!s.track)return;const p=s.getParameters();if(!p.encodings||!p.encodings.length)p.encodings=[{}];p.encodings[0].maxBitrate=(s.track.kind=="video"?VS.shBr:VS.voBr)*1000; // the cap is exactly what the user picked: a cap above what the connection can carry makes the sender overshoot, lose packets and stutter (seen: "limited by bandwidth")
       s.setParameters(p).catch(()=>{})})}
 function tuneAll(){Object.values(peers).forEach(tune);if(screen)screen.getVideoTracks()[0].applyConstraints(shapeC()).catch(()=>{})}
 function applyOut(o){o.audio.volume=Math.min(1,VS.outVol/100);if(VS.outId&&o.audio.setSinkId)o.audio.setSinkId(VS.outId).catch(()=>{})}
@@ -1066,7 +1066,7 @@ async function voiceSettings(){
   ${sw("gate","Noise gate","Only sends audio louder than the sensitivity line below.")}
   <div id="vsg"><label>Gate sensitivity <span id="vstv"></span></label><input type="range" id="vsth" min="-100" max="0"></div>
   <h3 style="margin-top:22px;font-size:16px">Data usage</h3>
-  ${[["voBr","Voice quality",[[16,"Low (16 kbps, about 7 MB/hour)"],[32,"Normal (32 kbps, about 14 MB/hour)"],[64,"High (64 kbps, about 29 MB/hour)"]]],["shRes","Stream resolution",[[480,"480p"],[720,"720p"],[1080,"1080p (maximum)"]]],["shFps","Stream frame rate",[[15,"15 fps"],[30,"30 fps"]]],["shBr","Stream bitrate (per viewer)",[[800,"Low (0.8 Mbps, about 0.35 GB/hour)"],[1500,"Normal (1.5 Mbps, about 0.65 GB/hour)"],[3000,"High (3 Mbps, about 1.3 GB/hour)"],[5000,"Max (5 Mbps, about 2.2 GB/hour)"]]]].map(([k,l,o])=>`<label>${l}</label><select data-s="${k}">${o.map(([v,t])=>`<option value="${v}" ${VS[k]==v?"selected":""}>${t}</option>`).join("")}</select>`).join("")}
+  ${[["voBr","Voice quality",[[16,"Low (16 kbps, about 7 MB/hour)"],[32,"Normal (32 kbps, about 14 MB/hour)"],[64,"High (64 kbps, about 29 MB/hour)"]]],["shRes","Stream resolution",[[480,"480p"],[720,"720p"],[1080,"1080p (maximum)"]]],["shFps","Stream frame rate",[[15,"15 fps"],[30,"30 fps"]]],["shH","Stream codec (takes effect next time you share)",[[0,"Standard (recommended)"],[1,"Hardware (H.264), try if the standard one is slow"]]],["shBr","Stream bitrate (per viewer)",[[800,"Low (0.8 Mbps, about 0.35 GB/hour)"],[1500,"Normal (1.5 Mbps, about 0.65 GB/hour)"],[3000,"High (3 Mbps, about 1.3 GB/hour)"],[5000,"Max (5 Mbps, about 2.2 GB/hour)"]]]].map(([k,l,o])=>`<label>${l}</label><select data-s="${k}">${o.map(([v,t])=>`<option value="${v}" ${VS[k]==v?"selected":""}>${t}</option>`).join("")}</select>`).join("")}
   <h3 style="margin-top:22px;font-size:16px">Account</h3>
   <div class="vsr" style="margin-top:0"><div><b>Privacy notice</b><small>What is stored about you and who can see it.</small></div><button class="btn sec" id="vspn">Read</button></div>
   <div class="vsr"><div><b style="color:#f23f42">Delete account</b><small>Permanently erases your account, keys, uploads and messages.</small></div><button class="btn danger" id="vsdel">Delete</button></div>
