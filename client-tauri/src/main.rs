@@ -5,9 +5,8 @@ mod share;
 mod update;
 fn main() {
     if let Ok(log) = std::env::var("CHATCORD_SELFTEST") { return share::selftest(&log); }
-    update::run();
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![share::share_sources, share::share_start, share::share_stop])
+        .invoke_handler(tauri::generate_handler![share::share_sources, share::share_start, share::share_stop, update_restart])
         // the page polls https://ccshare.localhost/f for the newest captured frame (JPEG); x-closed means the shared window went away
         .register_uri_scheme_protocol("ccshare", |_ctx, _req| {
             let mut b = tauri::http::Response::builder().header("Access-Control-Allow-Origin", "*").header("Access-Control-Allow-Private-Network", "true")
@@ -20,6 +19,26 @@ fn main() {
             b.status(200).body(body).unwrap()
         })
         .setup(|app| {
+            let h = app.handle().clone();
+            match update::find() { // a newer release exists: show the splash, install it, restart into it (like Discord); otherwise straight to the app
+                Some(f) => {
+                    let splash = tauri::WebviewWindowBuilder::new(app, "splash", tauri::WebviewUrl::App("splash.html".into())).title("Chatcord")
+                        .inner_size(300.0, 340.0).resizable(false).decorations(false).center().always_on_top(true).build()?;
+                    std::thread::spawn(move || {
+                        let sp = splash.clone();
+                        if update::download(&f, move |p| { let _ = sp.eval(&format!("setP({p})")); }) { update::relaunch(); h.exit(0); }
+                        else { let _ = open_main(&h); let _ = splash.close(); watch_updates(h); } // main first: closing the last window would quit the app // couldn't update: carry on with the old version, try again later
+                    });
+                }
+                None => { open_main(&h)?; watch_updates(h); }
+            }
+            Ok(())
+        })
+        .run(tauri::generate_context!())
+        .expect("failed to start Chatcord");
+}
+
+fn open_main(app: &tauri::AppHandle) -> tauri::Result<()> {
             tauri::WebviewWindowBuilder::new(app, "main", tauri::WebviewUrl::External(std::env::var("CHATCORD_URL").unwrap_or("https://chat.jordypostelmans.com".into()).parse().unwrap()))
                 .title("Chatcord").inner_size(1280.0, 800.0).min_inner_size(600.0, 500.0)
                 .use_https_scheme(true).decorations(false).initialization_script(include_str!("titlebar.js")).build()?
@@ -35,8 +54,20 @@ fn main() {
                         Ok(())
                     })), &mut tok);
                 })?;
-            Ok(())
-        })
-        .run(tauri::generate_context!())
-        .expect("failed to start Chatcord");
+    Ok(())
 }
+// While the app runs: look for a release every 30 min and install it in the background; the page shows a green arrow (titlebar.js) until you restart.
+fn watch_updates(app: tauri::AppHandle) {
+    use tauri::Manager;
+    let every = std::env::var("CHATCORD_UPDATE_EVERY").ok().and_then(|v| v.parse::<u32>().ok()).unwrap_or(1800) / 5; // seconds; the tests shorten it
+    std::thread::spawn(move || {
+        for tick in 0u32.. {
+            std::thread::sleep(std::time::Duration::from_secs(5));
+            let ready = update::READY.load(std::sync::atomic::Ordering::Relaxed);
+            if !ready && tick % every.max(1) == every.max(1) - 1 { if let Some(f) = update::find() { if update::download(&f, |_| {}) { update::READY.store(true, std::sync::atomic::Ordering::Relaxed); } } }
+            if ready || update::READY.load(std::sync::atomic::Ordering::Relaxed) { if let Some(w) = app.get_webview_window("main") { let _ = w.eval("window.ccUpdate&&ccUpdate()"); } } // re-sent because a page reload forgets it
+        }
+    });
+}
+#[tauri::command]
+fn update_restart(app: tauri::AppHandle) { update::relaunch(); app.exit(0); }

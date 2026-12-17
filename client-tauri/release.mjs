@@ -18,6 +18,6 @@ if (cmd == "keygen") {
   const sig = sign(null, Buffer.concat([Buffer.from(`chatcord-update\n${version}\n`), bytes]), key).toString("base64"); // the version is signed too, so an old exe can't be replayed as "new"
   if (createPublicKey(key).export({ type: "spki", format: "der" }).subarray(-32).toString("hex") != readFileSync(join(here, "updater.pub"), "utf8").trim()) throw "updater.pub doesn't match the signing key: this exe would refuse its own updates";
   mkdirSync(out, { recursive: true }); copyFileSync(exe, join(out, "Chatcord.exe"));
-  writeFileSync(join(out, "latest.json"), JSON.stringify({ version, url: `https://github.com/${repo}/releases/download/v${version}/Chatcord.exe`, sig }, null, 2));
+  writeFileSync(join(out, "latest.json"), JSON.stringify({ version, size: bytes.length, url: `https://github.com/${repo}/releases/download/v${version}/Chatcord.exe`, sig }, null, 2));
   console.log(`signed v${version} -> ${out}/ . Create a GitHub release tagged v${version} and attach both files.`);
 } else console.log("usage: node release.mjs keygen | sign <exe> [outdir]");

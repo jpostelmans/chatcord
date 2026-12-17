@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>Chatcord</title>
+<style>
+html,body{margin:0;height:100%;background:#111113;color:#f2f3f5;font:15px/1.4 system-ui,"Segoe UI",sans-serif;user-select:none;overflow:hidden}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;border:1px solid #1e1e1e;box-sizing:border-box}
+.lg{width:96px;height:96px;border-radius:50%;background:#5865f2;display:grid;place-items:center;font:700 48px system-ui,"Segoe UI",sans-serif;color:#fff;animation:s 1.6s ease-in-out infinite}@keyframes s{50%{transform:scale(1.08) rotate(6deg)}}
+#t{font-weight:600}.bar{width:180px;height:6px;border-radius:3px;background:#2b2d31;overflow:hidden}
+#b{height:100%;width:0;background:#5865f2;border-radius:3px;transition:width .15s}#b.ind{width:40%;animation:i 1.1s ease-in-out infinite}@keyframes i{0%{margin-left:-40%}100%{margin-left:100%}}
+</style>
+<div class="lg">C</div><div id="t">Checking for updates\u2026</div><div class="bar"><div id="b" class="ind"></div></div>
+<script>
+// called from the app: setP(0..1) = download progress, setP(-1) = size unknown, setT("text") = just the label
+function setP(p){const b=document.getElementById("b"),t=document.getElementById("t");b.classList.toggle("ind",p<0);
+  if(p>=0){b.style.width=Math.round(p*100)+"%";t.textContent=p>=1?"Installing update\u2026":"Downloading update\u2026 "+Math.round(p*100)+"%"}else t.textContent="Downloading update\u2026"}
+function setT(x){document.getElementById("t").textContent=x}
+</script>

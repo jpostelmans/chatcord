@@ -141,6 +141,12 @@
           "markdownDescription": "Enables the share_stop command without any pre-configured scope."
         },
         {
+          "description": "Enables the update_restart command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-update-restart",
+          "markdownDescription": "Enables the update_restart command without any pre-configured scope."
+        },
+        {
           "description": "Denies the share_sources command without any pre-configured scope.",
           "type": "string",
           "const": "deny-share-sources",
@@ -157,6 +163,12 @@
           "type": "string",
           "const": "deny-share-stop",
           "markdownDescription": "Denies the share_stop command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the update_restart command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-update-restart",
+          "markdownDescription": "Denies the update_restart command without any pre-configured scope."
         },
         {
           "description": "Default core plugins set.\n#### This default permission set includes:\n\n- `core:path:default`\n- `core:event:default`\n- `core:window:default`\n- `core:webview:default`\n- `core:app:default`\n- `core:image:default`\n- `core:resources:default`\n- `core:menu:default`\n- `core:tray:default`",

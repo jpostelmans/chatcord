@@ -1,11 +1,12 @@
 # One command to ship: tests -> bundle -> push to GitHub -> update the Proxmox container -> wait until it's done.
 #   .\deploy.ps1 -Message "what changed"        everything
 #   .\deploy.ps1 -SkipTests                      skip cargo test + smoke test
-#   .\deploy.ps1 -NoPush / -NoDeploy             only one half
+#   .\deploy.ps1 -NoPush / -NoDeploy / -NoExe   leave a part out
+# Desktop exe: raise "version" in client-tauri\Cargo.toml and run this. A version with no GitHub release yet gets built, signed and published (needs `gh auth login` once); installed apps update themselves.
 # Needs: git, OpenSSH (ssh/scp, built into Windows), tar, and for the tests cargo + node. First run asks once for your GitHub login and once for the Proxmox root password (then an ssh key is installed).
 param(
   [string]$Message = "",
-  [switch]$SkipTests, [switch]$NoPush, [switch]$NoDeploy,
+  [switch]$SkipTests, [switch]$NoPush, [switch]$NoDeploy, [switch]$NoExe,
   [string]$Server = "root@192.168.0.102", [int]$CT = 113,
   [string]$Repo = "https://github.com/jpostelmans/chatcord.git",
   [string]$Site = "https://chat.jordypostelmans.com/"
@@ -48,6 +49,23 @@ if (-not $NoPush) {
   if (git status --porcelain) { git commit -q -m $(if ($Message) { $Message } else { "Deploy " + (Get-Date -Format "yyyy-MM-dd HH:mm") }); Must "git commit" }
   git push origin HEAD:main; Must "git push"
   Write-Host "Pushed to $Repo" -ForegroundColor Green
+}
+
+# 3b. desktop exe: a version number in client-tauri\Cargo.toml without a GitHub release yet = build it, sign it, publish it
+if (-not $NoPush -and -not $NoExe) {
+  $ver = (Select-String -Path client-tauri\Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1).Matches[0].Groups[1].Value
+  $slug = $Repo -replace '^https://github.com/', '' -replace '\.git$', ''
+  if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { Write-Warning "GitHub CLI (gh) not installed, so the exe release check is skipped. Install: winget install --id GitHub.cli -e, then: gh auth login" }
+  elseif (Quiet { gh release view "v$ver" --repo $slug }) { Write-Host "Desktop exe v$ver is already released." }
+  else {
+    Write-Host "Building desktop exe v$ver (first time takes a few minutes)..." -ForegroundColor Cyan
+    Push-Location client-tauri; try { cargo build --release; Must "exe build" } finally { Pop-Location }
+    $exe = Join-Path ($(if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { "client-tauri\target" })) "release\chatcord-client.exe"
+    $out = "client-tauri\release-out"; Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
+    node client-tauri\release.mjs sign $exe $out; Must "signing (run: node client-tauri\release.mjs keygen once, if you have no key)"
+    gh release create "v$ver" "$out\Chatcord.exe" "$out\latest.json" --repo $slug --target main --title "v$ver" --notes $(if ($Message) { $Message } else { "Desktop client v$ver" }); Must "gh release create"
+    Write-Host "Published desktop exe v$ver" -ForegroundColor Green
+  }
 }
 
 # 4. Proxmox container
