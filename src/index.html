@@ -496,9 +496,9 @@ function modal(title,fields,btns){
   o.innerHTML=`<div class="mod"><h3>${esc(title)}</h3>${fields.map(f=>`<label>${esc(f.label)}</label>`+(f.type=="textarea"?`<textarea id="f_${f.k}">${esc(f.value||"")}</textarea>`:`<input id="f_${f.k}" type="${f.type||"text"}" value="${esc(f.value||"")}" ${f.ro?"readonly":""}>`)).join("")}<div class="bt"></div></div>`;
   const close=()=>{o.remove();document.removeEventListener("keydown",esc_)},esc_=e=>{if(e.key=="Escape")close()};
   btns.forEach(b=>{const x=document.createElement("button");x.className="btn "+(b.cls||"");x.textContent=b.label;
-    x.onclick=()=>{const v={};fields.forEach(f=>v[f.k]=$("f_"+f.k).value);if(b.fn(v,x)!==false)close()};o.querySelector(".bt").appendChild(x)});
+    x.onclick=()=>{const v={};fields.forEach(f=>v[f.k]=$("f_"+f.k).value);if(b.fn(v,x)!==false)setTimeout(close,0)};o.querySelector(".bt").appendChild(x)});
   o.onmousedown=e=>{if(e.target==o)close()};document.addEventListener("keydown",esc_);
-  document.body.appendChild(o);const f=o.querySelector("input,textarea");if(f)f.focus();
+  document.querySelectorAll("#ov").forEach(x=>x.remove());document.body.appendChild(o);const f=o.querySelector("input,textarea");if(f)f.focus();
 }
 const cancel={label:"Cancel",cls:"sec",fn:()=>{}};
 // Discord-style permission prompt shown before the browser's own: ask once, remember "Allow" on this device
@@ -518,7 +518,7 @@ function editModal(id){const c=st.channels.find(c=>c.id==id);if(!c)return;
 // ---- server menu (the arrow next to the server name) and the Encryption Keys dialogs
 const cname=id=>(chObj(id)||{}).name;
 function showKey(id){modal("Encryption keys for #"+cname(id),[{k:"k",label:"Channel keys (oldest first)",value:ckHeld(id).join("\n"),ro:1,type:"textarea"}],[
-  {label:"Copy",fn:()=>{navigator.clipboard&&navigator.clipboard.writeText(ckHeld(id).join("\n"));note("Copied.");return false}},...(st.owner==me?[{label:"Share…",fn:()=>setTimeout(()=>shareDlg(id,false),0)}]:[]),{label:"Done",cls:"sec",fn:()=>setTimeout(ckModal,0)}]);
+  {label:"Copy",fn:()=>{navigator.clipboard&&navigator.clipboard.writeText(ckHeld(id).join("\n"));note("Copied.");return false}},{label:"Done",cls:"sec",fn:()=>setTimeout(ckModal,0)}]);
   note("Anyone with these keys can read this channel. Hand them out privately, or use Share to send them locked to each person's own encryption key. They are also saved in your key backup.")}
 function enterKey(id){const c=chObj(id);modal("Enter key for #"+c.name,[{k:"k",label:"Channel key (paste every key you were given)",type:"textarea"}],[{label:"Cancel",cls:"sec",fn:()=>setTimeout(ckModal,0)},
   {label:"Unlock",fn:(v,b)=>{const ks=v.k.split(/\s+/).filter(Boolean);if(!ks.length||ks.some(k=>!ckOk(k))){note("That doesn't look like a channel key. Keys start with cck1-.");return false}
@@ -531,7 +531,7 @@ function rotateEnc(id){const c=chObj(id);modal("Rotate the key for #"+c.name+"?"
 function disableEnc(id){const c=chObj(id);modal("Turn off encryption for #"+c.name+"?",[],[cancel,{label:"Turn Off",cls:"danger",fn:()=>send({type:"chan_enc",id,on:false})}]);
   note("New messages will be sent unencrypted. Messages that are already encrypted stay readable to people who have the key.")}
 // one-click sharing: the keys are locked to each person's own encryption key (the same ECDH keys direct messages use) and wait on the server until they log in
-function shareDlg(id,pre){const o=document.createElement("div");o.id="ov";o.className="ckm";const us=(st.users||[]).filter(u=>lc(u)!=lc(me));
+function shareDlg(id,pre){document.querySelectorAll("#ov").forEach(x=>x.remove());const o=document.createElement("div");o.id="ov";o.className="ckm";const us=(st.users||[]).filter(u=>lc(u)!=lc(me));
   o.innerHTML=`<div class="mod ckw"><h3>Share the key for #${esc(cname(id))}</h3><p style="color:#b5b6ba;font-size:14px;margin:0 0 10px">Tick the people who should be able to read this channel${ckHeld(id).length>1?", including its older messages":""}. Each person gets the key locked to their own encryption key and it unlocks the channel for them automatically.</p>
     <div class="cks">${us.map(u=>`<label class="ckr"><input type="checkbox" value="${esc(u)}" ${pre?"checked":""}>${av(u)}<b>${esc(u)}</b></label>`).join("")||"<p style='color:#80848e'>There is nobody else on this server yet.</p>"}</div><div class="bt"><button class="btn sec">Cancel</button><button class="btn">Send Key</button></div></div>`;
   const close=()=>{o.remove();document.removeEventListener("keydown",k,true)},k=e=>{if(e.key=="Escape"){e.stopPropagation();close()}},bs=o.querySelectorAll(".bt .btn");
@@ -547,7 +547,7 @@ async function ckImport(list){await E.ready;if(E.off||!E.priv)return;let any=0;
     o=JSON.parse(td.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(w.iv),additionalData:aad(x.channel,x.from)},await pairKey(x.from),unb64(w.ct))));
     if(o.c!=x.channel)continue;for(const k of o.k||[]){if(!ckOk(k))continue;const i=c.kh.indexOf(await ckVf(k));if(i>=0&&ckGet(x.channel,i+1)!=k){localStorage[ckK(x.channel,i+1)]=k;any=1}}}catch{}} // a key only counts if its hash matches the channel's, so a wrong or forged one is ignored
   if(any){retryFailed();render()}}
-function ckModal(){document.querySelector(".ckm")?.remove();const o=document.createElement("div");o.id="ov";o.className="ckm";
+function ckModal(){document.querySelectorAll("#ov").forEach(x=>x.remove());const o=document.createElement("div");o.id="ov";o.className="ckm";
   const IB={show:["Show keys","M15 5a4 4 0 100 8 4 4 0 000-8zM12 12L4 20M7 17l2 2M9.5 14.5l2 2"],rot:["Rotate key (new key; old messages stay readable)","M20 12a8 8 0 11-2.3-5.7M20 4v5h-5"],off:["Turn encryption off","M6 11h12v9H6zM8 11V8a4 4 0 017.5-2"]};
   const rows=(st.channels||[]).filter(c=>c.kind=="text").map(c=>{const e=!!c.enc,own=st.owner==me,cur_=!!ckGet(c.id,ckVer(c.id)),any=ckHas(c.id);
     const B=(a,t)=>`<button class="btn sm" data-a="${a}" data-c="${esc(c.id)}">${t}</button>`,I=a=>`<button class="ib ${a=="off"?"dng":""}" data-a="${a}" data-c="${esc(c.id)}" title="${IB[a][0]}"><svg viewBox="0 0 24 24"><path d="${IB[a][1]}"/></svg></button>`;
