@@ -15,7 +15,11 @@ fn main() {
                 .header("Access-Control-Allow-Headers", "*").header("Access-Control-Expose-Headers", "x-seq, x-closed").header("Cache-Control", "no-store");
             let mut body = vec![];
             match share::current() {
-                Some(sh) => { body = sh.jpeg.lock().unwrap().clone(); b = b.header("Content-Type", "image/jpeg").header("x-seq", sh.seq.load(std::sync::atomic::Ordering::Relaxed).to_string()).header("x-closed", if sh.closed.load(std::sync::atomic::Ordering::Relaxed) { "1" } else { "0" }); }
+                Some(sh) => { let seq = sh.seq.load(std::sync::atomic::Ordering::Relaxed);
+                    // ?s=<last frame the page has>: nothing new yet, so send no picture (saves copying ~100 KB per poll)
+                    let seen = req.uri().query().and_then(|q| q.strip_prefix("s=")).and_then(|v| v.parse::<u64>().ok()) == Some(seq);
+                    if !seen { body = sh.jpeg.lock().unwrap().clone(); b = b.header("Content-Type", "image/jpeg"); }
+                    b = b.header("x-seq", seq.to_string()).header("x-closed", if sh.closed.load(std::sync::atomic::Ordering::Relaxed) { "1" } else { "0" }); }
                 None => { b = b.header("x-closed", "1"); }
             }
             b.status(200).body(body).unwrap()

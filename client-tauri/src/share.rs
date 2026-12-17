@@ -30,18 +30,17 @@ pub fn current() -> Option<Arc<Shared>> { CUR.lock().unwrap().as_ref().map(|c| c
 // average 2x2 taps per output pixel: keeps text readable when scaling a 4K screen down to 720p
 fn scale(src: &[u8], w: u32, h: u32, dw: u32, dh: u32, dst: &mut Vec<u8>) {
     dst.resize((dw * dh * 4) as usize, 0);
-    let (sx, sy) = (w as f32 / dw as f32, h as f32 / dh as f32);
-    for y in 0..dh { for x in 0..dw {
-        let mut acc = [0u32; 3];
-        for (ox, oy) in [(0.25, 0.25), (0.75, 0.25), (0.25, 0.75), (0.75, 0.75)] {
-            let px = (((x as f32 + ox) * sx) as u32).min(w - 1); let py = (((y as f32 + oy) * sy) as u32).min(h - 1);
-            let i = ((py * w + px) * 4) as usize;
-            for c in 0..3 { acc[c] += src[i + c] as u32; }
+    // source column / row of each tap, worked out once per frame (it was per pixel: the slowest part of the capture)
+    let xs: Vec<[usize; 2]> = (0..dw).map(|x| [0.25f32, 0.75].map(|o| ((((x as f32 + o) * w as f32 / dw as f32) as u32).min(w - 1) * 4) as usize)).collect();
+    for y in 0..dh {
+        let rows = [0.25f32, 0.75].map(|o| ((((y as f32 + o) * h as f32 / dh as f32) as u32).min(h - 1) * w * 4) as usize);
+        let line = &mut dst[(y * dw * 4) as usize..((y + 1) * dw * 4) as usize];
+        for (x, o) in line.chunks_exact_mut(4).enumerate() {
+            let mut acc = [0u32; 3];
+            for r in rows { for cx in xs[x] { let i = r + cx; acc[0] += src[i] as u32; acc[1] += src[i + 1] as u32; acc[2] += src[i + 2] as u32; } }
+            o[0] = (acc[0] / 4) as u8; o[1] = (acc[1] / 4) as u8; o[2] = (acc[2] / 4) as u8; o[3] = 255;
         }
-        let o = ((y * dw + x) * 4) as usize;
-        for c in 0..3 { dst[o + c] = (acc[c] / 4) as u8; }
-        dst[o + 3] = 255;
-    } }
+    }
 }
 
 fn jpeg(rgba: &[u8], w: u32, h: u32, q: u8, out: &mut Vec<u8>) {
@@ -57,7 +56,7 @@ impl GraphicsCaptureApiHandler for Grab {
         Ok(Grab { sh, width, every: Duration::from_millis(1000 / fps.clamp(1, 60) as u64), last: Instant::now() - Duration::from_secs(1), raw: vec![], small: vec![], out: vec![] })
     }
     fn on_frame_arrived(&mut self, frame: &mut Frame, _c: InternalCaptureControl) -> Result<(), Err> {
-        if self.last.elapsed() < self.every { return Ok(()); }
+        if self.last.elapsed() < self.every.mul_f32(0.7) { return Ok(()); } // not the full interval: a 60 fps source with a 30 fps target must take every 2nd frame even when one arrives a hair early, otherwise the pace turns uneven (33 / 50 ms)
         self.last = Instant::now();
         let fb = frame.buffer()?;
         let (w, h) = (fb.width(), fb.height());
@@ -155,6 +154,8 @@ pub fn share_start(id: String, width: u32, fps: u32) -> Result<(), String> {
 pub fn selftest(log: &str) {
     let t = Instant::now(); let src = share_sources();
     let mut rep = format!("sources: {} in {:?}\n", src.len(), t.elapsed());
+    { let (w, h) = (2560u32, 1440u32); let px: Vec<u8> = (0..w * h * 4).map(|i| (i.wrapping_mul(2654435761) >> 13) as u8).collect(); let (mut sm, mut out) = (vec![], vec![]);
+      let t = Instant::now(); for _ in 0..10 { scale(&px, w, h, 1280, 720, &mut sm); jpeg(&sm, 1280, 720, 82, &mut out); } rep += &format!("scale+jpeg 1440p->720p: {:?} per frame\n", t.elapsed() / 10); }
     for s in &src { rep += &format!("  {} {} thumb={}B\n", s.kind, s.title, s.thumb.len()); }
     if let Some(m) = src.iter().find(|s| s.kind == "screen") {
         match share_start(m.id.clone(), 1280, 30) {

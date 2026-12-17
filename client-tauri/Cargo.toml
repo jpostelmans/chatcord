@@ -1,6 +1,6 @@
 ﻿[package]
 name = "chatcord-client"
-version = "1.0.8"
+version = "1.0.9"
 edition = "2021"
 
 [build-dependencies]
@@ -19,7 +19,7 @@ serde_json = "1"
 webview2-com = "0.39" # same version tauri uses: lets us pre-approve mic/camera so only the page's own Discord-style prompt shows
 
 [profile.release]
-opt-level = "s"
+opt-level = 3 # speed: the frame scaling and JPEG encoding of a screen share are hot loops
 lto = true
 codegen-units = 1
 panic = "abort"

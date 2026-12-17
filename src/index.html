@@ -941,10 +941,10 @@ async function desktopShare(){ // a MediaStream, null if cancelled, undefined if
   const inv=window.__TAURI__.core.invoke;let list;try{list=await inv("share_sources")}catch{return undefined}
   const pick=await sourcePicker(list);if(!pick)return null;
   await inv("share_start",{id:pick.id,width:(RES[SQ().res]||RES[720])[0],fps:SQ().fps});
-  const cv=document.createElement("canvas"),g=cv.getContext("2d");let run=true,fails=0,tr;
+  const cv=document.createElement("canvas"),g=cv.getContext("2d");let run=true,fails=0,tr,last="";
   const end=()=>{if(!run)return;run=false;inv("share_stop").catch(()=>{});tr&&tr.dispatchEvent(new Event("ended"))};
   (async()=>{while(run){const t0=performance.now();
-    try{const r=await fetch("https://ccshare.localhost/f",{cache:"no-store"});fails=0;
+    try{const r=await fetch("https://ccshare.localhost/f?s="+last,{cache:"no-store"});fails=0;last=r.headers.get("x-seq")||"";
       if(r.headers.get("content-type")=="image/jpeg"){const bm=await createImageBitmap(await r.blob());if(cv.width!=bm.width||cv.height!=bm.height){cv.width=bm.width;cv.height=bm.height}g.drawImage(bm,0,0);bm.close()}
       if(r.headers.get("x-closed")=="1"&&cv.width)end()}catch{if(++fails>30)end()}
     await new Promise(r=>setTimeout(r,Math.max(4,1000/SQ().fps-(performance.now()-t0))))}})();
