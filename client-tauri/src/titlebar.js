@@ -3,8 +3,8 @@
   if(window.top!==window)return;
   const css=`#tb{position:fixed;top:0;left:0;right:0;height:32px;background:#000;z-index:2147483647;display:flex;align-items:center;color:#b5b6ba;font:13px system-ui,"Segoe UI",sans-serif;user-select:none;-webkit-user-select:none}
 #tb *{pointer-events:auto}#tb .sp{flex:1;height:100%;display:flex;align-items:center;justify-content:center;min-width:0}#tb .ti{display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;color:#dbdee1;pointer-events:none}#tb .ti span{overflow:hidden;text-overflow:ellipsis}#tb .ti i{flex:none;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;font:700 10px system-ui,sans-serif;font-style:normal;color:#fff}#tb .ti svg{flex:none;width:16px;height:16px;fill:currentColor;stroke:none}
-#tb .nv{display:flex;padding-left:12px;width:140px}#tb .b{width:46px;height:32px;display:grid;place-items:center;cursor:default;color:#b5b6ba}#tb .b:hover{background:#2b2d31;color:#fff}#tb .b.x:hover{background:#e81123}#tb .b.up{color:#23a55a;display:none}#tb .b.up:hover{color:#2dc770}#tb .b.up svg{width:16px;height:16px;stroke-width:2}
-#tb .nv .b{width:32px;border-radius:4px}#tb svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.4}
+#tb .nv{display:flex;padding-left:0;width:140px}#tb .b{width:46px;height:32px;display:grid;place-items:center;cursor:default;color:#b5b6ba}#tb .b:hover{background:#2b2d31;color:#fff}#tb .b.x:hover{background:#e81123}#tb .b.up{color:#23a55a;display:none}#tb .b.up:hover{color:#2dc770}#tb .b.up svg{width:16px;height:16px;stroke-width:2}
+#tb .nv .b{width:36px;border-radius:4px}#tb svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.4}
 #sres{top:81px!important}body{margin-top:32px!important;height:calc(100vh - 32px)!important}`;
   const ic={back:'<path d="M9 2L4 7l5 5M4 7h8"/>',fwd:'<path d="M5 2l5 5-5 5M10 7H2"/>',min:'<path d="M2 7h10"/>',max:'<rect x="2.5" y="2.5" width="9" height="9"/>',x:'<path d="M2 2l10 10M12 2L2 12"/>',upd:'<path d="M7 12V2M2.5 6.5L7 2l4.5 4.5"/>'};
   const b=(k,c="")=>`<div class="b ${c}" data-w="${k}"><svg viewBox="0 0 14 14">${ic[k]}</svg></div>`;
