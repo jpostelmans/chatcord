@@ -59,7 +59,7 @@ impl GraphicsCaptureApiHandler for Grab {
     fn on_frame_arrived(&mut self, frame: &mut Frame, _c: InternalCaptureControl) -> Result<(), Err> {
         if self.last.elapsed() < self.every { return Ok(()); }
         self.last = Instant::now();
-        let mut fb = frame.buffer()?;
+        let fb = frame.buffer()?;
         let (w, h) = (fb.width(), fb.height());
         if w < 2 || h < 2 { return Ok(()); }
         let raw = fb.as_nopadding_buffer(&mut self.raw);
