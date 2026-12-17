@@ -1,0 +1,42 @@
+// Chatcord desktop client: a native window around the web app, with our own slim title bar (src/titlebar.js).
+// ponytail: the address is hardcoded here and in capabilities/default.json; change both for another server
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod share;
+mod update;
+fn main() {
+    if let Ok(log) = std::env::var("CHATCORD_SELFTEST") { return share::selftest(&log); }
+    update::run();
+    tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![share::share_sources, share::share_start, share::share_stop])
+        // the page polls https://ccshare.localhost/f for the newest captured frame (JPEG); x-closed means the shared window went away
+        .register_uri_scheme_protocol("ccshare", |_ctx, _req| {
+            let mut b = tauri::http::Response::builder().header("Access-Control-Allow-Origin", "*").header("Access-Control-Allow-Private-Network", "true")
+                .header("Access-Control-Allow-Headers", "*").header("Access-Control-Expose-Headers", "x-seq, x-closed").header("Cache-Control", "no-store");
+            let mut body = vec![];
+            match share::current() {
+                Some(sh) => { body = sh.jpeg.lock().unwrap().clone(); b = b.header("Content-Type", "image/jpeg").header("x-seq", sh.seq.load(std::sync::atomic::Ordering::Relaxed).to_string()).header("x-closed", if sh.closed.load(std::sync::atomic::Ordering::Relaxed) { "1" } else { "0" }); }
+                None => { b = b.header("x-closed", "1"); }
+            }
+            b.status(200).body(body).unwrap()
+        })
+        .setup(|app| {
+            tauri::WebviewWindowBuilder::new(app, "main", tauri::WebviewUrl::External(std::env::var("CHATCORD_URL").unwrap_or("https://chat.jordypostelmans.com".into()).parse().unwrap()))
+                .title("Chatcord").inner_size(1280.0, 800.0).min_inner_size(600.0, 500.0)
+                .use_https_scheme(true).decorations(false).initialization_script(include_str!("titlebar.js")).build()?
+                .with_webview(|wv| unsafe { // microphone/camera: the page asks first in its own dialog, so skip WebView2's native popup
+                    use webview2_com::{Microsoft::Web::WebView2::Win32::*, PermissionRequestedEventHandler};
+                    let mut tok = Default::default();
+                    let _ = wv.controller().CoreWebView2().unwrap().add_PermissionRequested(&PermissionRequestedEventHandler::create(Box::new(|_, a| {
+                        if let Some(a) = a {
+                            let mut k = COREWEBVIEW2_PERMISSION_KIND::default();
+                            a.PermissionKind(&mut k)?;
+                            if k == COREWEBVIEW2_PERMISSION_KIND_MICROPHONE || k == COREWEBVIEW2_PERMISSION_KIND_CAMERA { a.SetState(COREWEBVIEW2_PERMISSION_STATE_ALLOW)?; }
+                        }
+                        Ok(())
+                    })), &mut tok);
+                })?;
+            Ok(())
+        })
+        .run(tauri::generate_context!())
+        .expect("failed to start Chatcord");
+}

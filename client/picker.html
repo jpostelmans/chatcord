@@ -1,0 +1,9 @@
+<!DOCTYPE html><meta charset="utf-8"><style>
+body{margin:0;background:#111113;color:#dbdee1;font:14px system-ui}h2{margin:16px;color:#f2f3f5}
+#g{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;padding:0 16px 16px}
+.c{background:#1e1f22;border:2px solid transparent;border-radius:8px;padding:8px;cursor:pointer}.c:hover{border-color:#5865f2}
+.c img{width:100%;border-radius:4px;display:block}.c div{margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style>
+<h2>Choose what to share</h2><div id="g"></div>
+<script>const{ipcRenderer:r}=require("electron"),g=document.getElementById("g");
+r.on("sources",(_,l)=>{l.sort((a,b)=>b.screen-a.screen);g.innerHTML="";for(const s of l){const d=document.createElement("div");d.className="c";
+d.innerHTML='<img><div></div>';d.firstChild.src=s.img;d.lastChild.textContent=(s.screen?"🖥 ":"")+s.name;d.onclick=()=>r.send("picked",s.id);g.appendChild(d)}});</script>

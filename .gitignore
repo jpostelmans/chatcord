@@ -1,0 +1,12 @@
+target/
+node_modules/
+*.db
+*.db-*
+backups/
+cert.pem
+cert.names
+key.pem
+*.key
+release-out*/
+deploy/chatcord-src.tar.gz
+

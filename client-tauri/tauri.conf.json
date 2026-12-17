@@ -1,0 +1,8 @@
+{
+  "productName": "Chatcord",
+  "version": "1.0.1",
+  "identifier": "app.chatcord.client",
+  "build": { "frontendDist": "dist" },
+  "app": { "withGlobalTauri": true, "windows": [], "security": { "csp": null } },
+  "bundle": { "active": false, "icon": ["icons/icon.ico"] }
+}
