@@ -1,6 +1,7 @@
 // Chatcord desktop client: a native window around the web app, with our own slim title bar (src/titlebar.js).
 // ponytail: the address is hardcoded here and in capabilities/default.json; change both for another server
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod audio;
 mod share;
 mod update;
 fn main() {
@@ -8,7 +9,8 @@ fn main() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![share::share_sources, share::share_start, share::share_stop, update_restart])
         // the page polls https://ccshare.localhost/f for the newest captured frame (JPEG); x-closed means the shared window went away
-        .register_uri_scheme_protocol("ccshare", |_ctx, _req| {
+        .register_uri_scheme_protocol("ccshare", |_ctx, req| {
+            if req.uri().path() == "/a" { return tauri::http::Response::builder().header("Access-Control-Allow-Origin", "*").header("Cache-Control", "no-store").header("Content-Type", "application/octet-stream").status(200).body(audio::drain()).unwrap(); }
             let mut b = tauri::http::Response::builder().header("Access-Control-Allow-Origin", "*").header("Access-Control-Allow-Private-Network", "true")
                 .header("Access-Control-Allow-Headers", "*").header("Access-Control-Expose-Headers", "x-seq, x-closed").header("Cache-Control", "no-store");
             let mut body = vec![];

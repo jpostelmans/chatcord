@@ -1,6 +1,6 @@
 {
   "productName": "Chatcord",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "identifier": "app.chatcord.client",
   "build": { "frontendDist": "dist" },
   "app": { "withGlobalTauri": true, "windows": [], "security": { "csp": null } },

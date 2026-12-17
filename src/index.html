@@ -130,8 +130,8 @@ body.dmmode:not(.gmem) #mem{display:none}body.nomem #mem{display:none}#head .too
 #sb{flex:1;overflow:auto;padding:8px}.sr{background:#000;border:1px solid #1e1e1e;border-radius:8px;padding:8px 12px;margin-bottom:8px;cursor:pointer}.sr:hover{border-color:#3a3a3e}
 .sr .sm{display:flex;align-items:center;gap:8px;font-size:14px}.sr .sm .t{color:var(--mute);font-size:12px}.sr .sm .ch{color:#b5b6ba;font-size:12px;margin-left:auto}.sr .sx{color:#dbdbdb;font-size:15px;margin-top:4px;word-break:break-word}.sr mark{background:#5a4a00;color:#fff;border-radius:2px}.sr .sf{color:#00a8fc;font-size:13px;margin-top:2px}
 .sn{padding:24px;text-align:center;color:var(--mute);font-size:14px}.sn code{color:#b5b6ba}
-.sth{display:block;max-width:100%;max-height:220px;border-radius:6px;margin-top:6px;background:#000}.pnd{display:flex;align-items:center;gap:4px;color:var(--mute);font-size:12px;margin-bottom:2px}.pnd svg{width:12px;height:12px;stroke:currentColor;fill:none}.unp{cursor:pointer;padding:0 4px}.unp:hover{color:#fff}#stage{display:none;flex:0 1 auto;min-height:0;gap:8px;padding:8px 16px;background:#000;border-bottom:1px solid #1e1e1e;flex-wrap:wrap;justify-content:center;overflow:auto;max-height:45%}
-.tile{position:relative;flex:1 1 360px;max-width:100%;background:#000;border:1px solid #1e1e1e;border-radius:8px;overflow:hidden;display:flex}.tile:fullscreen{border:0;border-radius:0}.tile:fullscreen video{max-height:none;height:100%}.tile video{width:100%;max-height:36vh;object-fit:contain;background:#000;display:block}
+.sth{display:block;max-width:100%;max-height:220px;border-radius:6px;margin-top:6px;background:#000}.pnd{display:flex;align-items:center;gap:4px;color:var(--mute);font-size:12px;margin-bottom:2px}.pnd svg{width:12px;height:12px;stroke:currentColor;fill:none}.unp{cursor:pointer;padding:0 4px}.unp:hover{color:#fff}#stage{display:none;flex:0 1 auto;min-height:0;gap:8px;padding:8px 16px;background:#000;border-bottom:1px solid #1e1e1e;flex-wrap:wrap;justify-content:center;overflow:auto;max-height:30%}
+.tile{position:relative;flex:1 1 360px;max-width:100%;background:#000;border:1px solid #1e1e1e;border-radius:8px;overflow:hidden;display:flex}.tile:fullscreen{border:0;border-radius:0}.tile:fullscreen video{max-height:none;height:100%}.tile video{width:100%;max-height:26vh;object-fit:contain;background:#000;display:block}
 .tl{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:18px 12px 8px;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff;font-size:14px}.tl b{flex:1}.tl span{cursor:pointer;padding:2px 8px;border-radius:4px}.tl span:hover{background:rgba(255,255,255,.18)}
 .live{background:#ed4245;color:#fff;font-size:10px;font-weight:700;border-radius:4px;padding:0 4px;margin-left:auto;line-height:16px}
 #vshare.on{color:#23a55a}
@@ -141,9 +141,17 @@ body.dmmode:not(.gmem) #mem{display:none}body.nomem #mem{display:none}#head .too
 .m.flash{background:rgba(88,101,242,.22)!important}.fcard.aud{display:block;max-width:400px}.fcard.aud .an{color:#dbdbdb;word-break:break-all}.fcard.aud small{color:var(--mute);font-size:12px;margin-left:6px}.fcard audio{width:100%;height:36px;margin-top:6px;display:block}
 .medit{width:100%;background:#101012;border:0;border-radius:8px;padding:10px 12px;color:var(--txt);font:inherit;outline:0;user-select:text}.mhint{font-size:12px;color:var(--mute);margin-top:4px}.mhint a{color:#00a8fc;cursor:pointer}.ed{font-size:10px;color:var(--mute);margin-left:4px}
 .sysm{color:#a0a1a5;font-size:14px;padding:8px 16px 8px 72px;position:relative}.sysm:before{content:"\2192";position:absolute;left:34px;color:#23a55a;font-weight:700}
-#chat:has(#stage[style*="flex"]) #cpanel{padding:12px 16px 10px}#chat:has(#stage[style*="flex"]) .cpm .av{width:52px;height:52px;font-size:22px}#chat:has(#stage[style*="flex"]) .cpm small{display:none}#chat:has(#stage[style*="flex"]) .cpc{margin-top:10px}#chat:has(#stage[style*="flex"]) .cb{width:42px;height:42px} /* while sharing, the call panel shrinks so the messages stay visible */
-#cpanel{display:none;background:#050506;border-bottom:1px solid var(--line);padding:30px 16px 22px;text-align:center;flex:none}
-.cpv{display:flex;justify-content:center;gap:18px;flex-wrap:wrap}.cpm .av{width:92px;height:92px;font-size:38px;margin:0 auto;box-shadow:0 0 0 3px transparent;transition:box-shadow .1s}.cpm .av.speak{box-shadow:0 0 0 3px #23a55a}.cpm.ring .av{opacity:.45;animation:rg 1.4s ease-in-out infinite}.cpm small{display:block;margin-top:8px;color:#b5b6ba;font-size:13px;min-height:16px}
+.cpv .tile{flex:none;width:232px;height:130px;max-width:100%;border:0;border-radius:8px}.cpv .tile video{width:100%;height:100%;max-height:none}
+.live{display:none}.cpv .live{position:absolute;top:10px;right:10px;display:flex;gap:6px;font-size:13px;font-weight:700;pointer-events:none}.live i{font-style:normal;background:rgba(0,0,0,.6);padding:4px 10px;border-radius:8px;color:#fff}.live i:empty{display:none}.live b{background:#da373c;color:#fff;padding:4px 10px;border-radius:8px}
+.cpv .tile .tl{background:none;padding:10px;gap:6px}.cpv .tile .tl b{flex:none;font-size:14px;background:rgba(0,0,0,.6);padding:6px 12px;border-radius:8px;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cpv .tile .tl span{background:rgba(0,0,0,.6);width:32px;height:32px;display:grid;place-items:center;border-radius:50%;padding:0}.cpv .tile .tl b+span{margin-left:auto}
+.cpm .nm,.cpm .mt{display:none}.cfs{display:none}#cpanel{position:relative}
+/* while someone streams the call row becomes big tiles (the stream next to the people), like Discord's call view */
+#cpanel:has(#cps .tile){padding:10px 12px 14px}#cpanel:has(#cps .tile) .cpv{flex-wrap:nowrap}#cpanel:has(#cps .tile) .cpv{justify-content:center}#cpanel:has(#cps .tile) .cpm,#cpanel:has(#cps .tile) .tile{flex:1 1 0;width:auto;min-width:0;height:auto;aspect-ratio:16/9;max-width:calc(min(34vh,320px)*16/9);border-radius:12px;border:0}
+#cpanel:has(#cps .tile) .cpm .nm{display:block;position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;font-weight:600;font-size:14px;padding:6px 12px;border-radius:8px}
+#cpanel:has(#cps .tile) .cpm .mt{display:grid;position:absolute;right:10px;bottom:10px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.6);place-items:center}.mt svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2}
+#cpanel:has(#cps .tile) .cb{width:56px;height:56px}#cpanel:has(#cps .tile) .cpc{margin-top:14px}#cpanel:has(#cps .tile) .cfs{display:grid;position:absolute;right:18px;bottom:16px;width:44px;height:44px;background:none}
+#cpanel{display:none;background:#050506;border-bottom:1px solid var(--line);padding:40px 16px 18px;text-align:center;flex:none}
+.cpv{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.cpm{position:relative;width:232px;height:130px;border-radius:8px;display:grid;place-items:center;box-shadow:inset 0 0 0 2px transparent;transition:box-shadow .1s}.cpm:has(.av.speak){box-shadow:inset 0 0 0 3px #23a55a}.cpm .av{width:78px;height:78px;font-size:32px;margin:0;box-shadow:none!important}.cpm.ring .av{opacity:.5;animation:rg 1.4s ease-in-out infinite}.cpm small{position:absolute;left:0;right:0;bottom:8px;color:#fff;font-size:13px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 @keyframes rg{50%{opacity:.8}}
 .cpc{display:flex;justify-content:center;gap:12px;margin-top:18px}.cb{width:52px;height:52px;border:0;border-radius:50%;background:#1a1a1d;color:#dbdee1;cursor:pointer;display:grid;place-items:center}.cb:hover{background:#26262a}.cb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}.cb.on{background:#fff;color:#111}.cb .sl{display:none}.cb.off{color:#f23f42}.cb.off .sl{display:block}.cb.end{background:#da373c;color:#fff}.cb.end:hover{background:#a12828}.cpc .jn{background:#23a55a;padding:10px 22px;font-size:15px}.cpc .jn:hover{background:#1a7f44}
 .callbar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;background:#0a0a0b;border:1px solid #1e1e1e;border-radius:8px;margin:8px 16px;padding:10px 14px}.callbar b{color:#23a55a;font-size:14px}.callbar span{flex:1;color:#b5b6ba;font-size:14px;min-width:0}
@@ -178,6 +186,7 @@ body.dmmode:not(.gmem) #mem{display:none}body.nomem #mem{display:none}#head .too
 img.sth{display:block;aspect-ratio:auto;width:auto;height:auto;max-width:100%;max-height:220px;object-fit:contain;background:#000;border-radius:6px}
 .sth{position:relative;aspect-ratio:16/9;background:#050506;border-radius:6px;overflow:hidden;display:grid;place-items:center}.sth img{width:100%;height:100%;object-fit:contain}.sth span{position:absolute;background:#fff;color:#111;font-weight:600;font-size:14px;padding:8px 16px;border-radius:6px;opacity:0;transition:opacity .12s}.scard:hover .sth span{opacity:1}
 .stt{margin-top:8px;font-size:14px;color:#dbdee1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spk .sq{margin-right:auto;color:#b5b6ba;font-size:13px}
+#cm{position:fixed;min-width:190px;background:#111113;border:1px solid #1e1e1e;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.6);z-index:45;padding:6px}#cm .ci{padding:8px 10px;border-radius:4px;font-size:14px;color:#dbdee1;cursor:pointer}#cm .ci:hover{background:#232327}#cm .ci.dng{color:#f23f42}#cm .ci.dng:hover{background:#da373c;color:#fff}#cm .ci.na{opacity:.4;cursor:default}#cm .ci.na:hover{background:none}
 #sm{position:fixed;background:#111113;border:1px solid #1e1e1e;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.6);z-index:25;padding:6px}
 #sm .r2{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 8px;min-height:36px;color:#dbdee1;font-size:14px;cursor:pointer;border-radius:4px}#sm .r2:hover{background:#232327}#sm .r2.na:hover{background:none}#sm .r2 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;color:#b5b6ba}
 #sm .red,#sm .red svg{color:#f23f42}#sm hr{border:0;border-top:1px solid #1e1e1e;margin:6px 2px}#sm .cb{width:18px;height:18px;border:1px solid #4e5058;border-radius:4px;margin-left:auto;margin-right:-4px}
@@ -215,7 +224,7 @@ input[type=checkbox]:checked{background:var(--blurple);border-color:var(--blurpl
 #inc{position:fixed;top:56px;left:50%;transform:translateX(-50%);width:260px;padding:26px 24px 22px;display:flex;flex-direction:column;align-items:center;background:#111113;border:1px solid #1e1e1e;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.7);z-index:40}
 #inc .av{width:84px;height:84px;font-size:36px;margin-bottom:14px}#inc b{font-size:20px;color:#fff}#inc small{color:#b5b6ba;font-size:15px;margin-top:4px}
 #inc .ib2{display:flex;gap:12px;margin-top:20px}#inc button{width:92px;height:48px;border:0;border-radius:8px;cursor:pointer;display:grid;place-items:center;color:#fff}#inc .no{background:#da373c}#inc .yes{background:#23a55a}#inc .no:hover{background:#a12828}#inc .yes:hover{background:#1a7f44}#inc svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2}#inc .yes svg{fill:currentColor;stroke:none}
-#pop.nb .bn{display:none}#pop.nb .av{position:static;margin:16px 0 0 10px}#pop.nb .bd{padding-top:8px}
+#pop.nb .bn{display:none}#pop.nb .av{position:static;width:56px;height:56px;font-size:24px;margin:16px 0 0 10px;border-width:0}#pop.nb .bd{padding-top:8px}
 #pop .mi{margin-top:16px;background:#0f1013;border:1px solid #2a2c33;border-radius:8px;padding:10px 12px;font-size:14px;color:#7a7c82}
 </style></head><body>
 <div id="rail"><div class="srv home" id="homeT" title="Direct Messages"><svg viewBox="0 0 24 24" style="font-size:24px"><path d="M4 5h16v11H11l-4 4v-4H4z"/></svg><span class="bdg" id="hbd"></span></div><div class="sep"></div><div class="srv on" id="srvT">C</div><div class="srv add"><svg viewBox="0 0 24 24" style="font-size:24px"><path d="M12 5v14M5 12h14"/></svg></div></div>
@@ -230,7 +239,7 @@ input[type=checkbox]:checked{background:var(--blurple);border-color:var(--blurpl
 <div id="srch"><input class="si" placeholder="Search Chatcord" autocomplete="off"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg></div></div>
 <div class="tools dmt"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3"/></svg><svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z"/></svg><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/></svg>
 <div id="srch" class="dsrch"><input class="si" id="dsi" placeholder="Search" autocomplete="off"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg></div></div></div>
-<div id="body"><div id="chat"><div id="kwarn"></div><div id="cpanel"></div><div id="stage"></div><div id="msgs"></div>
+<div id="body"><div id="chat"><div id="kwarn"></div><div id="cpanel"><div class="cpv"><span id="cpp" style="display:contents"></span><span id="cps" style="display:contents"></span></div><div class="cpc" id="cpcc"></div></div><div id="stage"></div><div id="msgs"></div>
 <div id="bar"><div id="rbar"><span id="rtxt"></span><svg viewBox="0 0 24 24" id="rx"><path fill-rule="evenodd" d="M12 2a10 10 0 100 20 10 10 0 000-20zm3.7 12.3a1 1 0 01-1.4 1.4L12 13.4l-2.3 2.3a1 1 0 01-1.4-1.4l2.3-2.3-2.3-2.3a1 1 0 011.4-1.4l2.3 2.3 2.3-2.3a1 1 0 011.4 1.4L13.4 12l2.3 2.3z"/></svg></div>
 <div id="atts"></div><div id="box"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><input id="in" autocomplete="off">
 <div class="r2"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M8 10H6v4h2v-2M11 10v4M14 14v-4h3M14 12h2"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 3 4 3 4-3 4-3M9 9.5v.5M15 9.5v.5"/></svg></div></div></div></div>
@@ -801,9 +810,9 @@ $("msgs").addEventListener("keydown",e=>{if(e.target.id=="fadd"&&e.key=="Enter")
 $("msgs").addEventListener("input",e=>{if(e.target.id=="fadd")faddVal=e.target.value});
 $("rx").onclick=()=>{reply=null;render()};
 document.addEventListener("click",e=>{const u=e.target.closest("[data-u]");const pop=$("pop");
-  if(u&&!e.composedPath().some(n=>n.id=="pop"||n.id=="stage")){ // composedPath: the tile may already be gone from the page (its own X removes it) but the click did start inside the stream
+  if(u&&!e.composedPath().some(n=>n.id=="pop"||n.id=="stage"||n.classList&&n.classList.contains("tile"))){ // composedPath: the tile may already be gone from the page (its own X removes it) but the click did start inside the stream
   const n=u.dataset.u;$("pn").textContent=n;$("pfp").textContent="";if(!E.off&&n!=me)loadPub(n).then(()=>{const k=E.jw[lc(n)];k&&fpr(k).then(f=>{if($("pn").textContent==n)$("pfp").textContent="Encryption key: "+f})});$("pav").style.background=abg(n);$("pav").textContent=ini(n);$("pbn").style.background=col(n);tint(n,$("pbn"));$("pm").placeholder="Message @"+n;$("pm").value="";$("pm").dataset.to=n;$("pblk").dataset.n=n;{const fb=$("pfr"),L=lc(n),out=fr.outgoing.some(x=>lc(x)==L),inc=fr.incoming.some(x=>lc(x)==L);fb.style.display=n==me||isFriend(n)||isBlocked(n)?"none":"";fb.textContent=out?"Friend Request Sent":inc?"Accept Friend Request":"Add Friend";fb.classList.toggle("na",out);fb.dataset.n=n;fb.dataset.k=inc?"friend_accept":"friend_add"}$("pblk").style.display=n==me?"none":"";$("pblk").textContent=isBlocked(n)?"Unblock":"Block";$("pm").style.display=n==me||!isFriend(n)?"none":"";
-    pop.classList.toggle("nb",mode=="dm");pop.style.display="block";const r=u.getBoundingClientRect();pop.style.left=Math.min(r.right+8,innerWidth-350)+"px";pop.style.top=Math.max(8,Math.min(r.top,innerHeight-pop.offsetHeight-8))+"px"}
+    pop.classList.toggle("nb",mode=="dm");pop.style.display="block";const r=u.getBoundingClientRect();pop.style.left=Math.min(r.right+8,innerWidth-350)+"px";pop.style.top=Math.max(44,Math.min(r.top,innerHeight-pop.offsetHeight-8))+"px"}
   else if(!e.target.closest("#pop"))pop.style.display="none"});
 $("pfr").onclick=e=>{const b=e.currentTarget;if(b.classList.contains("na"))return;send({type:b.dataset.k,name:b.dataset.n});b.textContent="Friend Request Sent";b.classList.add("na")};
 $("pblk").onclick=()=>{const n=$("pblk").dataset.n;$("pop").style.display="none";isBlocked(n)?send({type:"unblock",name:n}):blockAsk(n)};
@@ -837,13 +846,14 @@ function peer(u){
   if(local)local.getTracks().forEach(t=>pc.addTrack(t,local));else pc.addTransceiver("audio",{direction:"recvonly"});
   pc.onconnectionstatechange=()=>pc.connectionState=="connected"&&tune(o);
   pc.onicecandidate=e=>e.candidate&&send({type:"rtc",from:me,to:u,data:{ice:e.candidate}});
-  if(screen){o.vs=pc.addTrack(screen.getVideoTracks()[0],screen);o.pend=true;sendShare(u,true)}
-  pc.ontrack=e=>{if(e.track.kind=="video"){o.vstream=e.streams[0];drawStage()}else{o.audio.srcObject=e.streams[0];watch(u,e.streams[0])}};
+  if(screen){addShare(o,u);o.pend=true;sendShare(u,true)}
+  pc.ontrack=e=>{if(e.track.kind=="video"){o.vstream=e.streams[0];drawStage()}else if(o.sid&&e.streams[0].id==o.sid){o.sa=o.sa||Object.assign(document.createElement("audio"),{autoplay:true});o.sa.srcObject=e.streams[0];o.sa.muted=!!o.smute;o.sa.volume=o.svol??1;document.body.appendChild(o.sa)}else{o.audio.srcObject=e.streams[0];watch(u,e.streams[0])}};
   return o}
-function closePeer(u){const o=peers[u];if(!o)return;if(o.watching&&screen)beep(SND.unwatch);o.pc.close();o.audio.remove();delete peers[u];delete speaking[u];drawStage()}
+function closePeer(u){const o=peers[u];if(!o)return;if(o.watching&&screen)beep(SND.unwatch);o.pc.close();o.audio.remove();o.sa&&o.sa.remove();delete peers[u];delete speaking[u];drawStage()}
 async function offer(u){const o=peer(u);o.pend=false;try{o.making=true;await o.pc.setLocalDescription(await o.pc.createOffer());send({type:"rtc",from:me,to:u,data:{sdp:o.pc.localDescription}})}catch(e){console.warn("offer",e)}finally{o.making=false}}
 const sendView=(u,on)=>send({type:"rtc",from:me,to:u,data:{view:on}}); // tells the sharer you started / stopped watching
-const sendShare=(u,on)=>send({type:"rtc",from:me,to:u,data:{share:on}});
+const sendShare=(u,on)=>send({type:"rtc",from:me,to:u,data:{share:on,sid:screen&&screen.id}}); // sid: the share's stream id, so the receiver can tell its sound from the voice
+const addShare=(o,u)=>{const a=screen.getAudioTracks()[0];o.vs=o.pc.addTrack(screen.getVideoTracks()[0],screen);o.as=a?o.pc.addTrack(a,screen):null};
 // every sound is a marimba: a sine plus a short inharmonic overtone and a tiny mallet tick, through a small room. Notes are MIDI numbers; each play varies a little in timing, pitch and strength.
 let rv;const R=()=>Math.random()-.5;
 const mkRv=()=>{const m=ac.createGain();m.gain.value=.6;m.connect(ac.destination);const n=ac.sampleRate*1.3,ir=ac.createBuffer(2,n,ac.sampleRate);
@@ -871,7 +881,7 @@ async function onRtc(v){
   const o=peer(v.from),d=v.data;
   try{
     if(d.view!==undefined){if(screen&&!!o.watching!=d.view)beep(d.view?SND.watch:SND.unwatch);o.watching=d.view;return}
-    if(d.share!==undefined){o.sharing=d.share;if(!d.share)o.vstream=null;hid.delete(v.from);drawStage();return render()}
+    if(d.share!==undefined){o.sharing=d.share;if(d.sid)o.sid=d.sid;if(!d.share)o.vstream=null;hid.delete(v.from);drawStage();return render()}
     if(d.sdp){if(d.sdp.type=="offer"&&(o.making||o.pc.signalingState!="stable")&&!o.polite)return; // glare: the impolite side ignores the other's offer
       await o.pc.setRemoteDescription(d.sdp);for(const c of o.q.splice(0))await o.pc.addIceCandidate(c);
       if(d.sdp.type=="offer"){const a=await o.pc.createAnswer();await o.pc.setLocalDescription(a);send({type:"rtc",from:me,to:v.from,data:{sdp:o.pc.localDescription}});if(o.pend)offer(v.from)}}
@@ -935,46 +945,68 @@ async function desktopShare(){ // a MediaStream, null if cancelled, undefined if
     await new Promise(r=>setTimeout(r,Math.max(4,1000/VS.shFps-(performance.now()-t0))))}})();
   for(let i=0;i<60&&!cv.width;i++)await new Promise(r=>setTimeout(r,50));
   if(!cv.width){run=false;inv("share_stop").catch(()=>{});return undefined}
-  const st=cv.captureStream(VS.shFps);tr=st.getVideoTracks()[0];const stop=tr.stop.bind(tr);tr.stop=()=>{run=false;inv("share_stop").catch(()=>{});stop()};return st}
+  const st=cv.captureStream(VS.shFps);tr=st.getVideoTracks()[0];const stop=tr.stop.bind(tr);tr.stop=()=>{run=false;inv("share_stop").catch(()=>{});stop();actx&&actx.close()};
+  let actx;try{actx=new AudioContext({sampleRate:48000});const dst=actx.createMediaStreamDestination();st.addTrack(dst.stream.getAudioTracks()[0]);let nt=0; // native side sends 48 kHz stereo 16-bit PCM
+    (async()=>{while(run){try{const b=new Int16Array(await(await fetch("https://ccshare.localhost/a",{cache:"no-store"})).arrayBuffer()),n=b.length>>1;
+      if(n){const ab=actx.createBuffer(2,n,48000),l=ab.getChannelData(0),r=ab.getChannelData(1);for(let i=0;i<n;i++){l[i]=b[2*i]/32768;r[i]=b[2*i+1]/32768}
+        if(nt<actx.currentTime+.03||nt>actx.currentTime+.5)nt=actx.currentTime+.08;const sr=actx.createBufferSource();sr.buffer=ab;sr.connect(dst);sr.start(nt);nt+=n/48000}}catch{}
+      await new Promise(r=>setTimeout(r,30))}})()}catch{}
+  return st}
 async function startShare(){
   if(!joined||screen)return;
-  try{const d=window.__TAURI__?await desktopShare():undefined;if(d===null){screen=null;return}screen=d||await navigator.mediaDevices.getDisplayMedia({video:shapeC(),audio:false})}catch(e){screen=null;return} // the browser's own picker offers screen / window / tab. ponytail: video only, no system audio
+  try{const d=window.__TAURI__?await desktopShare():undefined;if(d===null){screen=null;return}screen=d||await navigator.mediaDevices.getDisplayMedia({video:shapeC(),audio:true})}catch(e){screen=null;return} // the browser's own picker offers screen / window / tab (and a "share audio" tick)
   if(!joined){screen.getTracks().forEach(t=>t.stop());screen=null;return}
-  const t=screen.getVideoTracks()[0];t.onended=stopShare;beep(SND.sstart);
-  for(const[u,o]of Object.entries(peers)){o.vs=o.pc.addTrack(t,screen);sendShare(u,true);offer(u);setTimeout(()=>tune(o),800)}
+  const t=screen.getVideoTracks()[0];t.onended=stopShare;t.contentHint="motion";beep(SND.sstart);
+  for(const[u,o]of Object.entries(peers)){addShare(o,u);sendShare(u,true);offer(u);setTimeout(()=>tune(o),800)}
   drawStage();render()
 }
 function stopShare(){
   if(!screen)return;screen.getTracks().forEach(t=>t.stop());screen=null;beep(SND.sstop);
-  for(const[u,o]of Object.entries(peers))if(o.vs){try{o.pc.removeTrack(o.vs)}catch{}o.vs=null;sendShare(u,false);offer(u)}
+  for(const[u,o]of Object.entries(peers))if(o.vs){try{o.pc.removeTrack(o.vs);o.as&&o.pc.removeTrack(o.as)}catch{}o.vs=o.as=null;sendShare(u,false);offer(u)}
   drawStage();render()
 }
 // the call panel above a DM / group chat, like Discord: everyone in the call as a circle (green ring while talking), then screen share, mic and hang up
+const MT='<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M4 4l16 16"/></svg>';
 const CI={sh:'<svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',mic:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/><path class="sl" d="M4 4l16 16"/></svg>',end:'<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M3 15c5-5 13-5 18 0l-3 3-3-2v-3c-2-.7-4-.7-6 0v3l-3 2z"/></svg>'};
+const streamers=()=>{const a=[];if(screen)a.push(me);for(const[u,o]of Object.entries(peers))if(o.sharing&&o.vstream&&!hid.has(u))a.push(u);return a};
 function drawCall(){const p=$("cpanel"),key=mode=="dm"&&dmPeer?dmKey(me,dmPeer):null,cu=key?st.voice[key]||[]:[];
-  if(!key||!(cu.length||vc==key)){p.style.display="none";p.innerHTML="";return}
-  const ringing=ringO&&ringO.k==key,all_=isG(dmPeer)?gobj(dmPeer).members:[me,dmPeer],shown=all_.filter(u=>cu.some(c=>lc(c)==lc(u))||ringing&&lc(u)!=lc(me));
-  p.innerHTML=`<div class="cpv">${shown.map(u=>{const on=cu.some(c=>lc(c)==lc(u));return `<div class="cpm ${on?"":"ring"}" data-u="${esc(u)}">${av(u,"")}<small>${on?"":"Ringing\u2026"}</small></div>`}).join("")}</div>
-  <div class="cpc">${vc==key?`<button class="cb ${screen?"on":""}" data-cp="sh" title="${screen?"Stop Sharing":"Share Your Screen"}">${CI.sh}</button><button class="cb cmic ${muted?"off":""}" data-cp="mic" title="${muted?"Unmute":"Mute"}">${CI.mic}</button><button class="cb end" data-cp="end" title="Leave Call">${CI.end}</button>`:`<button class="btn jn" data-cp="join">Join Call</button>`}</div>`;
+  if(!key||!(cu.length||vc==key)){p.style.display="none";$("cpp").innerHTML=$("cpcc").innerHTML="";drawStage();return}
+  const ringing=ringO&&ringO.k==key,all_=isG(dmPeer)?gobj(dmPeer).members:[me,dmPeer],sk=vc==key?streamers().map(lc):[],shown=all_.filter(u=>!sk.includes(lc(u))&&(cu.some(c=>lc(c)==lc(u))||ringing&&lc(u)!=lc(me))); // someone who is streaming shows as their stream, not as a second tile
+  $("cpp").innerHTML=shown.map(u=>{const on=cu.some(c=>lc(c)==lc(u));return `<div class="cpm ${on?"":"ring"}" data-u="${esc(u)}" style="background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),${abg(u)}">${av(u,"")}<small>${on?"":"Ringing\u2026"}</small><span class="nm">${esc(u)}</span>${(u==me?muted:(st.flags||{})[u]&&st.flags[u].m)?`<span class="mt">${MT}</span>`:""}</div>`}).join("");
+  $("cpcc").innerHTML=vc==key?`<button class="cb ${screen?"on":""}" data-cp="sh" title="${screen?"Stop Sharing":"Share Your Screen"}">${CI.sh}</button><button class="cb cmic ${muted?"off":""}" data-cp="mic" title="${muted?"Unmute":"Mute"}">${CI.mic}</button><button class="cb end" data-cp="end" title="Leave Call">${CI.end}</button><button class="cb cfs" data-cp="fs" title="Full Screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>`:`<button class="btn jn" data-cp="join">Join Call</button>`;
   p.style.display="block";
-  for(const[u,s_]of Object.entries(speaking))if(s_.on)p.querySelectorAll(`.cpm[data-u="${CSS.escape(u)}"] .av`).forEach(e=>e.classList.add("speak"))}
+  for(const[u,s_]of Object.entries(speaking))if(s_.on)p.querySelectorAll(`.cpm[data-u="${CSS.escape(u)}"] .av`).forEach(e=>e.classList.add("speak"));
+  drawStage()}
 $("cpanel").onclick=e=>{const b=e.target.closest("[data-cp]");if(!b)return;const k=dmKey(me,dmPeer),a=b.dataset.cp;
-  if(a=="sh")screen?stopShare():startShare();else if(a=="mic")$("mic").click();else if(a=="end"){leaveVoice();render()}else if(a=="join")startCall(k)};
+  if(a=="sh")screen?stopShare():startShare();else if(a=="mic")$("mic").click();else if(a=="fs"){const t=document.querySelector("#cps .tile");t&&tfs(t)}else if(a=="end"){leaveVoice();render()}else if(a=="join")startCall(k)};
 function drawStage(){
-  const st_=$("stage"),t=[];if(screen)t.push([me,screen]);
+  const st_=$("stage"),ps=$("cps"),host=$("cpanel").style.display=="block"&&mode=="dm"&&dmPeer&&dmKey(me,dmPeer)==vc?ps:st_,t=[];if(screen)t.push([me,screen]); // streams sit in the call panel's row when that chat is open, else in the strip
   for(const[u,o]of Object.entries(peers))if(o.sharing&&o.vstream&&!hid.has(u))t.push([u,o.vstream]);
-  const keep=new Set(t.map(x=>x[0]));[...st_.children].forEach(c=>{if(!keep.has(c.dataset.u)){if(c.dataset.u!=me&&peers[c.dataset.u])sendView(c.dataset.u,false);c.remove()}});
-  for(const[u,s]of t){let c=[...st_.children].find(x=>x.dataset.u==u);
-    if(!c){if(u!=me)sendView(u,true);c=document.createElement("div");c.className="tile";c.dataset.u=u;c.innerHTML=`<video autoplay playsinline muted></video><div class="tl"><b></b><span data-fs title="Full Screen">\u26f6</span><span data-x title="${u==me?"Stop Sharing":"Hide"}">\u2715</span></div>`;st_.appendChild(c)}
+  {const sig=t.map(x=>x[0]).join()+"|"+(host===ps);if(sig!==window.__ssig&&!window.__inDC){window.__ssig=sig;window.__inDC=1;try{drawCall()}finally{window.__inDC=0}return}}
+  const have=[...st_.children,...ps.children],keep=new Set(t.map(x=>x[0]));have.forEach(c=>{if(!keep.has(c.dataset.u)){if(c.dataset.u!=me&&peers[c.dataset.u])sendView(c.dataset.u,false);c.remove()}else if(c.parentNode!==host)host.appendChild(c)});
+  for(const[u,s]of t){let c=have.find(x=>x.dataset.u==u);
+    if(!c){if(u!=me)sendView(u,true);c=document.createElement("div");c.className="tile";c.dataset.u=u;c.innerHTML=`<video autoplay playsinline muted></video><div class="tl"><b></b><span data-fs title="Full Screen">\u26f6</span>${u==me?`<span data-x title="Stop Sharing">\u2715</span>`:""}</div><div class="live"><i></i><b>LIVE</b></div>`;host.appendChild(c);{const v=c.querySelector("video"),q=c.querySelector(".live i"),up=()=>{q.textContent=(v.videoHeight?v.videoHeight+"P":"")+(u==me?" "+VS.shFps+"FPS":"")};v.onloadedmetadata=v.onresize=up;up()}}
     c.querySelector("b").textContent=u==me?"You're sharing your screen":u+"'s screen";const v=c.querySelector("video");if(v.srcObject!==s)v.srcObject=s}
-  st_.style.display=t.length?"flex":"none";$("vshare").classList.toggle("on",!!screen);$("vshare").title=screen?"Stop Sharing":"Share Your Screen"
+  st_.style.display=st_.children.length?"flex":"none";$("vshare").classList.toggle("on",!!screen);$("vshare").title=screen?"Stop Sharing":"Share Your Screen"
 }
 // fullscreen the tile, not the <video>: a fullscreen <video> gets the browser's own controls (pause, seek) which make no sense for a live stream
 const tfs=c=>document.fullscreenElement?document.exitFullscreen():c.requestFullscreen?.();
-$("stage").onclick=e=>{const c=e.target.closest(".tile");if(!c)return;
+$("stage").onclick=$("cps").onclick=e=>{const c=e.target.closest(".tile");if(!c)return;
   if(e.target.closest("[data-fs]"))tfs(c);
-  else if(e.target.closest("[data-x]")){c.dataset.u==me?stopShare():(hid.add(c.dataset.u),drawStage())}};
-$("stage").ondblclick=e=>{const c=e.target.closest("video")&&e.target.closest(".tile");c&&tfs(c)};
+  else if(e.target.closest("[data-x]")){c.dataset.u==me?stopShare():(hid.add(c.dataset.u),drawCall())}};
+// right click a stream: mute / volume (if it has sound), full screen, picture-in-picture, hide / stop
+function tileMenu(e){const c=e.target.closest(".tile");if(!c)return;e.preventDefault();document.getElementById("cm")?.remove();
+  const own=c.dataset.u==me,v=c.querySelector("video"),m=document.createElement("div");m.id="cm";
+  const o=peers[c.dataset.u],snd=!own&&o&&o.sa,items=[...snd?[[o.smute?"unmute":"mute",o.smute?"Unmute Stream":"Mute Stream",1]]:[],["fs","Full Screen",1],["pip","Picture in Picture",document.pictureInPictureEnabled&&v.readyState>0],[own?"stop":"hide",own?"Stop Streaming":"Stop Watching",1]];
+  m.innerHTML=items.map(([a,t,on])=>`<div class="ci ${on?"":"na"} ${a=="stop"||a=="hide"?"dng":""}" data-a="${a}">${t}</div>`).join("");
+  if(snd){const vr=document.createElement("input");vr.type="range";vr.min=0;vr.max=100;vr.value=(o.svol??1)*100;vr.style.cssText="width:100%;margin:6px 0 2px;accent-color:#5865f2";vr.title="Stream Volume";vr.oninput=()=>{o.svol=vr.value/100;o.sa.volume=o.svol};m.insertBefore(vr,m.children[1])}
+  document.body.appendChild(m);m.style.left=Math.min(e.clientX,innerWidth-m.offsetWidth-8)+"px";m.style.top=Math.min(e.clientY,innerHeight-m.offsetHeight-8)+"px";
+  const close=()=>{m.remove();removeEventListener("mousedown",away,true);removeEventListener("keydown",esc,true);removeEventListener("blur",close)},away=ev=>{if(!m.contains(ev.target))close()},esc=ev=>{if(ev.key=="Escape")close()};
+  m.onclick=ev=>{const i=ev.target.closest(".ci");if(!i||i.classList.contains("na"))return;close();const a=i.dataset.a;
+    if(a=="mute"||a=="unmute"){o.smute=a=="mute";o.sa.muted=o.smute}else if(a=="fs")tfs(c);else if(a=="pip")v.requestPictureInPicture().catch(()=>{});else if(a=="stop")stopShare();else{hid.add(c.dataset.u);drawCall()}};
+  addEventListener("mousedown",away,true);addEventListener("keydown",esc,true);addEventListener("blur",close)}
+$("stage").oncontextmenu=$("cps").oncontextmenu=tileMenu;
+$("stage").ondblclick=$("cps").ondblclick=e=>{const c=e.target.closest("video")&&e.target.closest(".tile");c&&tfs(c)};
 $("vshare").onclick=()=>screen?stopShare():startShare();
 // ---- voice settings (cogwheel): kept in this browser. Mic -> input volume -> noise gate -> what peers hear
 const VS=Object.assign({inId:"",outId:"",inVol:100,outVol:100,echo:true,noise:true,agc:true,gate:false,thr:-50,shRes:720,shFps:30,shBr:1500,voBr:32},JSON.parse(localStorage.vs||"{}"));
@@ -1001,7 +1033,8 @@ async function reMic(){ // swap the live mic without leaving the call
   delete speaking[me];watch(me,local)}
 const RES={480:[854,480],720:[1280,720],1080:[1920,1080]};
 const shapeC=()=>{const[w,h]=RES[VS.shRes]||RES[720];return{width:{max:w},height:{max:h},frameRate:{max:VS.shFps}}}; // caps only; ponytail: no per-viewer quality
-function tune(o){o.pc.getSenders().forEach(s=>{if(!s.track)return;const p=s.getParameters();if(!p.encodings||!p.encodings.length)p.encodings=[{}];p.encodings[0].maxBitrate=(s.track.kind=="video"?VS.shBr:VS.voBr)*1000;s.setParameters(p).catch(()=>{})})}
+function tune(o){o.pc.getSenders().forEach(s=>{if(!s.track)return;const p=s.getParameters();if(!p.encodings||!p.encodings.length)p.encodings=[{}];p.encodings[0].maxBitrate=(s.track.kind=="video"?VS.shBr:VS.voBr)*1000;if(s.track.kind=="video")p.degradationPreference="maintain-framerate"; // when the link is tight, drop resolution before frames: smoother, not stuttery
+      s.setParameters(p).catch(()=>{})})}
 function tuneAll(){Object.values(peers).forEach(tune);if(screen)screen.getVideoTracks()[0].applyConstraints(shapeC()).catch(()=>{})}
 function applyOut(o){o.audio.volume=Math.min(1,VS.outVol/100);if(VS.outId&&o.audio.setSinkId)o.audio.setSinkId(VS.outId).catch(()=>{})}
 async function voiceSettings(){

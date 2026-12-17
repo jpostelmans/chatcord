@@ -1,6 +1,6 @@
-[package]
+﻿[package]
 name = "chatcord-client"
-version = "1.0.7"
+version = "1.0.8"
 edition = "2021"
 
 [build-dependencies]
@@ -11,8 +11,9 @@ tauri = { version = "2", features = [] }
 windows-capture = "2.0.1" # screen/window capture for our own share picker
 jpeg-encoder = "0.7"
 serde = { version = "1", features = ["derive"] }
-windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_Storage_Xps", "Win32_UI_WindowsAndMessaging"] }
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_Storage_Xps", "Win32_UI_WindowsAndMessaging", "Win32_Media_Audio", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_Variant", "Win32_UI_Shell_PropertiesSystem"] }
 base64 = "0.22"
+windows-core = "0.62" # the #[implement] macro for the audio-capture callback
 ed25519-dalek = "2" # checks the signature on self-updates
 serde_json = "1"
 webview2-com = "0.39" # same version tauri uses: lets us pre-approve mic/camera so only the page's own Discord-style prompt shows

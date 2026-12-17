@@ -10,7 +10,7 @@ use windows::Win32::Foundation::{HWND, RECT};
 use windows::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_CLOAKED};
 use windows::Win32::Graphics::Gdi::*;
 use windows::Win32::Storage::Xps::{PrintWindow, PRINT_WINDOW_FLAGS};
-use windows::Win32::UI::WindowsAndMessaging::GetWindowRect;
+use windows::Win32::UI::WindowsAndMessaging::{GetWindowRect, GetWindowThreadProcessId};
 use windows_capture::capture::{CaptureControl, Context, GraphicsCaptureApiHandler};
 use windows_capture::frame::Frame;
 use windows_capture::graphics_capture_api::InternalCaptureControl;
@@ -128,7 +128,7 @@ pub fn share_sources() -> Vec<Src> {
 }
 
 #[tauri::command]
-pub fn share_stop() { if let Some((_, c)) = CUR.lock().unwrap().take() { let _ = c.stop(); } }
+pub fn share_stop() { crate::audio::stop(); if let Some((_, c)) = CUR.lock().unwrap().take() { let _ = c.stop(); } }
 
 #[tauri::command]
 pub fn share_start(id: String, width: u32, fps: u32) -> Result<(), String> {
@@ -147,6 +147,7 @@ pub fn share_start(id: String, width: u32, fps: u32) -> Result<(), String> {
         go!(Window::from_raw_hwnd(n as *mut _), DrawBorderSettings::WithoutBorder).or_else(|_| go!(Window::from_raw_hwnd(n as *mut _), DrawBorderSettings::Default))
     }.map_err(|e| e.to_string())?;
     *CUR.lock().unwrap() = Some((sh, ctl));
+    if id.starts_with("w:") { let mut pid = 0u32; unsafe { GetWindowThreadProcessId(HWND(n as *mut _), Some(&mut pid)); } crate::audio::start(pid, true) } else { crate::audio::start(std::process::id(), false) }
     Ok(())
 }
 
@@ -158,7 +159,7 @@ pub fn selftest(log: &str) {
     if let Some(m) = src.iter().find(|s| s.kind == "screen") {
         match share_start(m.id.clone(), 1280, 30) {
             Ok(()) => { std::thread::sleep(Duration::from_secs(3)); let sh = current().unwrap();
-                rep += &format!("frames in 3s: {}  last jpeg: {}B\n", sh.seq.load(Ordering::Relaxed), sh.jpeg.lock().unwrap().len()); share_stop(); }
+                rep += &format!("frames in 3s: {}  last jpeg: {}B\n", sh.seq.load(Ordering::Relaxed), sh.jpeg.lock().unwrap().len()); let a = crate::audio::drain(); rep += &format!("audio bytes: {}  peak: {}\n", a.len(), a.chunks_exact(2).map(|c| i16::from_le_bytes([c[0], c[1]]).unsigned_abs()).max().unwrap_or(0)); share_stop(); }
             Err(e) => rep += &format!("start failed: {e}\n"),
         }
     }
