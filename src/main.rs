@@ -572,6 +572,8 @@ fn handle(a: &App, vu: &Mutex<Vec<String>>, user: &str, v: Value) -> Option<Out>
         "react" => react(&mut s, &v, user),
         "pubkey_set" => { // public half of the user's end-to-end identity key; the private half never leaves their browser
             let k = pubkey_norm(&v["jwk"])?;
+            let old: Option<String> = s.db.query_row("SELECT jwk FROM keys WHERE name=?1", [user.to_lowercase()], |r| r.get(0)).ok();
+            if old.as_deref().is_some_and(|o| o != k) { eprintln!("KEYCHANGE {user} replaced their encryption key (set from a client that chose New Key or had no key)"); } // so "why did X's key change" can be answered from the journal
             s.exec("INSERT INTO keys(name, jwk) VALUES(?1, ?2) ON CONFLICT(name) DO UPDATE SET jwk=?2", rusqlite::params![user.to_lowercase(), k]);
             None
         }
