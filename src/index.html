@@ -1218,6 +1218,10 @@ function connect(){ws=new WebSocket((location.protocol=="https:"?"wss://":"ws://
   ws.onclose=()=>{all=[];lo={};Object.keys(hw).forEach(done);cv={};seen=new Set();live=false;leaveVoice(true);if(authed)setTimeout(connect,1000)}}
 // names you have typed after "@" turn into a blue pill, like Discord: the input's own text is see-through and this layer underneath draws the same text with the pills
 let hlK="";
+// like Discord, Backspace/Delete next to a name pill removes the whole pill in one go
+$("in").addEventListener("keydown",e=>{const i=e.target;if((e.key!="Backspace"&&e.key!="Delete")||i.selectionStart!=i.selectionEnd||e.ctrlKey)return;const p=i.selectionStart,v=i.value,b=e.key=="Backspace";
+  const m=b?v.slice(0,p).match(/@(\w+)$/):v.slice(p).match(/^@(\w+)/);if(!m)return;const n=m[1].toLowerCase();if(!(n=="everyone"||n=="here"||(st.users||[]).some(u=>lc(u)==n)||(mode=="dm"&&dmPeer&&lc(dmPeer)==n)))return;
+  e.preventDefault();const a=b?p-m[0].length:p;i.setRangeText("",a,a+m[0].length,"end");i.dispatchEvent(new Event("input",{bubbles:true}))});
 setInterval(()=>{const i=$("in"),k=i.value+"|"+i.scrollLeft;if(k==hlK)return;hlK=k;const known=new Set(["everyone","here",...(st.users||[]).map(lc),...(mode=="dm"&&dmPeer&&!isG(dmPeer)?[lc(dmPeer)]:[])]);
   $("hl").innerHTML='<span style="display:inline-block;transform:translateX('+-i.scrollLeft+'px)">'+esc(i.value).replace(/@(\w+)/g,(m,n)=>known.has(n.toLowerCase())?'<span class="mention">'+m+"</span>":m)+"</span>"},50);
 // Discord-style tooltips for everything that has a title (the browser's own slow grey one is switched off): dark bubble with an arrow, above the button, below for the top bar
