@@ -62,7 +62,7 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-lin
 .rp::before{content:"";position:absolute;left:-52px;top:9px;width:33px;height:12px;border-left:2px solid #2e2e30;border-top:2px solid #2e2e30;border-top-left-radius:6px}
 .rp .av{position:static;width:16px;height:16px;font-size:9px;border-radius:50%}.rp .u{font-size:14px;margin:0 2px}
 .rp span.q{overflow:hidden;text-overflow:ellipsis;color:#c9c9cc}
-.mention{background:rgba(88,101,242,.3);color:#c9cdfb;border-radius:3px;padding:0 2px;font-weight:500;cursor:pointer;transition:background .1s,color .1s}.mention:hover{background:#5865f2;color:#fff}
+.mention{background:rgba(88,101,242,.26);color:#9ea5f9;border-radius:3px;padding:0 2px;font-weight:500;cursor:pointer;transition:background .1s,color .1s}.mention:hover{background:#5865f2;color:#fff}
 .rx{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 2px}
 .pill{display:flex;align-items:center;gap:6px;height:32px;padding:0 8px;border-radius:8px;background:#131313;border:1px solid #131313;font-size:14px;font-weight:500;color:#b5b6ba;cursor:pointer}
 .pill:hover{border-color:#333}.pill.me{background:#10143a;border-color:#5865f2;color:#c8cdfa}.pill em{font-style:normal;font-size:18px}
@@ -116,7 +116,10 @@ body.dmmode:not(.gmem) #mem{display:none}body.nomem #mem{display:none}#head .too
 #epick{position:fixed;display:none;width:352px;height:420px;flex-direction:column;background:#0a0a0b;border:1px solid #1e1e1e;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.7);z-index:30}
 .x a{color:#00a8fc;text-decoration:none}.x a:hover{text-decoration:underline}
 #gpick{position:fixed;display:none;width:352px;height:420px;flex-direction:column;background:#0a0a0b;border:1px solid #1e1e1e;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.7);z-index:30}
-#gpick input{margin:12px;background:#000;border:1px solid #1e1e1e;border-radius:4px;padding:8px 10px;color:var(--txt);font:inherit;outline:0}#gpick input:focus{border-color:var(--blurple)}
+#gpick .gtabs{padding:12px 12px 4px}#gpick .gtabs span{display:inline-block;background:#1e1f22;color:#f2f3f5;font-size:14px;font-weight:600;padding:6px 12px;border-radius:6px}
+.gsw{display:flex;align-items:center;gap:8px;margin:8px 12px 12px;background:#000;border:1px solid #1e1e1e;border-radius:6px;padding:0 10px;color:#80848e}.gsw:focus-within{border-color:var(--blurple)}.gsw svg{width:18px;height:18px;flex:none;cursor:pointer}.gsw input{flex:1;min-width:0;background:0;border:0;padding:9px 0;color:var(--txt);font:inherit;outline:0}
+#gpb .gt{position:relative;height:110px;border-radius:6px;overflow:hidden;cursor:pointer;background:#1e1f22 center/cover;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;text-align:center}#gpb .gt::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.55)}#gpb .gt.fav::before{background:rgba(88,101,242,.75)}#gpb .gt:hover::before{background:rgba(0,0,0,.4)}#gpb .gt.fav:hover::before{background:rgba(88,101,242,.6)}#gpb .gt span{position:relative;display:flex;align-items:center;gap:6px}#gpb .gt svg{width:16px;height:16px}
+#gpb .gi{position:relative}#gpb .gi .st{position:absolute;top:6px;right:6px;width:26px;height:26px;padding:5px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;display:none;cursor:pointer}#gpb .gi:hover .st{display:block}#gpb .gi .st.on{display:block;color:#f0b232}
 #gpb{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 12px 12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}#gpb img{width:100%;height:110px;object-fit:cover;display:block;border-radius:6px;cursor:pointer;background:#151517}#gpb p{grid-column:1/-1;color:#80848e;font-size:14px;line-height:1.4}
 #epick input{margin:12px 12px 8px;background:#000;border:1px solid #1e1e1e;border-radius:4px;padding:8px 10px;color:var(--txt);font:inherit;outline:0}#epick input:focus{border-color:var(--blurple)}
 #epb{flex:1;overflow:auto;padding:0 8px 8px}#epb h6{font-size:12px;font-weight:700;text-transform:uppercase;color:#b5b6ba;margin:8px 4px 4px;position:sticky;top:0;background:#0a0a0b;padding:2px 0}
@@ -252,7 +255,7 @@ input[type=checkbox]:checked{background:var(--blurple);border-color:var(--blurpl
 <input type="file" id="fi" multiple hidden>
 <div id="sres"><div class="sh"><span id="sct"></span><svg viewBox="0 0 24 24" id="scl"><path d="M6 6l12 12M18 6L6 18"/></svg></div><div id="sb"></div></div>
 <div id="scp"></div>
-<div id="gpick"><input id="gps" placeholder="Search GIFs" autocomplete="off"><div id="gpb"></div></div>
+<div id="gpick"><div class="gtabs"><span>GIFs</span></div><div class="gsw"><svg id="gsi" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="gps" placeholder="Search GIPHY" autocomplete="off"></div><div id="gpb"></div></div>
 <div id="epick"><input id="eps" placeholder="Find the perfect emoji" autocomplete="off"><div id="epb"></div><div id="ept"></div></div>
 <div id="vcard"><span id="vq" class="vok" data-tip="Connected"><svg viewBox="0 0 24 24"><rect x="3" y="14" width="4" height="7" rx="1"/><rect x="10" y="9" width="4" height="12" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg></span><div style="flex:1;min-width:0"><b>Voice Connected</b><small id="vname"></small></div><svg id="vshare" viewBox="0 0 24 24" title="Share Your Screen"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><svg id="vleave" viewBox="0 0 24 24"><path d="M3 15c5-5 13-5 18 0l-3 3-3-2v-3c-2-.7-4-.7-6 0v3l-3 2z"/></svg></div>
 <div id="pop"><div class="bn" id="pbn"></div><div class="av" id="pav"></div><div class="bd"><h3 id="pn"></h3><p>Online</p><div id="pfp" style="color:var(--mute);font-size:11px;margin:4px 0 8px;word-break:break-all"></div><input class="mi" id="pm" autocomplete="off"><div id="pfr" class="btn" style="display:none;margin-top:12px;padding:7px 14px;font-size:13px;text-align:center;cursor:pointer"></div><div id="pblk" class="fh" style="cursor:pointer;color:#f23f42;margin:12px 0 0">Block</div></div></div>
@@ -332,18 +335,32 @@ function epDraw(q=""){
   $("ept").innerHTML=Object.keys(CATIC).filter(k=>k!="Recent"||recent().length).map(k=>`<span data-cat="${k}" title="${k}">${CATIC[k]}</span>`).join("");
 }
 function closeGif(){$("gpick").style.display="none"}
-async function gifSearch(q){const k=st.gifkey,b=$("gpb");
+const GCATS=["hello","lol","love","happy birthday","sad","yes","no","thank you"],gfav=()=>JSON.parse(localStorage.gfav||"[]"),gprev={}; // favourites stay in this browser (the account settings store is too small for them)
+const gapi=(k,q,n)=>fetch(`https://api.giphy.com/v1/gifs/${q?"search":"trending"}?api_key=${encodeURIComponent(k)}&limit=${n}&rating=pg-13${q?"&q="+encodeURIComponent(q):""}`).then(r=>r.json()).then(d=>d.data||[]);
+const STAR='<svg class="st%C" viewBox="0 0 24 24" data-star><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="currentColor" stroke="none"/></svg>';
+const gimg=(p,u,t,f)=>`<div class="gi"><img src="${esc(p)}" data-g="${esc(u)}" alt="${esc(t||"GIF")}" referrerpolicy="no-referrer">${STAR.replace("%C",f?" on":"")}</div>`;
+let gmode="home"; // home = category tiles; anything else = a list of GIFs
+function gifHome(){const b=$("gpb"),fv=gfav();gmode="home";$("gsi").innerHTML='<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>';$("gps").value="";
+  const tile=(label,key,img,cls,ic)=>`<div class="gt ${cls||""}" data-cat="${esc(key)}" ${img?`style="background-image:url(${esc(img)})"`:""}><span>${ic||""}${esc(label)}</span></div>`;
+  b.innerHTML=tile("Favorites","\u2605fav",fv[0]&&fv[0].p,"fav")+tile("Trending GIFs","",gprev[""],"",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>')+GCATS.map(c=>tile(c,c,gprev[c])).join("");
+  const k=st.gifkey;if(k)["",...GCATS].filter(c=>!(c in gprev)).forEach(c=>{gprev[c]=null;gapi(k,c,1).then(d=>{const g=d[0];if(!g)return;gprev[c]=g.images.fixed_width.url;if(gmode=="home"){const t=[...b.querySelectorAll(".gt")].find(x=>x.dataset.cat==c);if(t)t.style.backgroundImage=`url(${gprev[c]})`}}).catch(()=>{delete gprev[c]})})}
+async function gifSearch(q,label){const k=st.gifkey,b=$("gpb");
   if(!k){b.innerHTML="<p>GIF search isn't set up on this server yet. The owner needs a free Giphy API key (server setting CHATCORD_GIPHY_KEY). You can still paste any GIF link into the chat.</p>";return}
+  gmode=q=="\u2605fav"?"fav":"list";$("gsi").innerHTML='<path d="M15 5l-7 7 7 7"/>'; // back arrow while looking at a list
+  if(q=="\u2605fav"){const f=gfav();b.innerHTML=f.map(x=>gimg(x.p,x.u,"",1)).join("")||"<p>No favorites yet. Hover a GIF and click the star to save it here.</p>";return}
   b.innerHTML="<p>Loading\u2026</p>";
-  try{const d=await(await fetch(`https://api.giphy.com/v1/gifs/${q?"search":"trending"}?api_key=${encodeURIComponent(k)}&limit=24&rating=pg-13${q?"&q="+encodeURIComponent(q):""}`)).json();
-    if($("gps").value.trim()!=q)return; // a newer search is already under way
-    b.innerHTML=d.data.map(g=>`<img src="${esc(g.images.fixed_width.url)}" data-g="${esc((g.images.downsized_medium||g.images.original).url)}" alt="${esc(g.title||"GIF")}" referrerpolicy="no-referrer">`).join("")||"<p>No GIFs found.</p>"}
+  try{const d=await gapi(k,q,24);
+    if(label==null&&$("gps").value.trim()!=q)return; // a newer search is already under way
+    const fv=new Set(gfav().map(x=>x.u));
+    b.innerHTML=d.map(g=>{const u=(g.images.downsized_medium||g.images.original).url;return gimg(g.images.fixed_width.url,u,g.title,fv.has(u))}).join("")||"<p>No GIFs found.</p>"}
   catch{b.innerHTML="<p>Couldn't load GIFs.</p>"}}
-function openGif(anchor){const p=$("gpick");if(p.style.display=="flex")return closeGif();closePicker();$("gps").value="";p.style.display="flex";
+function openGif(anchor){const p=$("gpick");if(p.style.display=="flex")return closeGif();closePicker();p.style.display="flex";
   const r=anchor.getBoundingClientRect(),W=352,H=420;p.style.left=Math.max(8,Math.min(innerWidth-W-8,r.right-W))+"px";p.style.top=(r.top-H-8>=8?r.top-H-8:Math.min(innerHeight-H-8,r.bottom+8))+"px";
-  gifSearch("");$("gps").focus()}
-{let gt;$("gps").oninput=e=>{clearTimeout(gt);gt=setTimeout(()=>gifSearch(e.target.value.trim()),300)}}
-$("gpb").onclick=e=>{const g=e.target.closest("[data-g]");if(!g||$("in").disabled)return;const i=$("in");i.value=(i.value.trim()?i.value.trim()+" ":"")+g.dataset.g;closeGif();i.onkeydown({key:"Enter",target:i})};
+  gifHome();$("gps").focus()}
+{let gt;$("gps").oninput=e=>{clearTimeout(gt);const q=e.target.value.trim();if(!q)return gifHome();gt=setTimeout(()=>gifSearch(q),300)};$("gsi").onclick=()=>{if(gmode!="home")gifHome()}}
+$("gpb").onclick=e=>{const t=e.target.closest(".gt");if(t){$("gps").value=t.dataset.cat.startsWith("\u2605")?"":t.dataset.cat;return gifSearch(t.dataset.cat,1)}
+  const sb=e.target.closest("[data-star]");if(sb){const w=sb.parentNode,im=w.querySelector("img"),f=gfav(),u=im.dataset.g,i=f.findIndex(x=>x.u==u);if(i>=0)f.splice(i,1);else f.unshift({p:im.src,u});localStorage.gfav=JSON.stringify(f.slice(0,60));sb.classList.toggle("on",i<0);if(i>=0&&gmode=="fav")w.remove();return}
+  const g=e.target.closest("[data-g]");if(!g||$("in").disabled)return;const i=$("in");i.value=(i.value.trim()?i.value.trim()+" ":"")+g.dataset.g;closeGif();i.onkeydown({key:"Enter",target:i})};
 document.addEventListener("mousedown",e=>{if($("gpick").style.display=="flex"&&!e.target.closest("#gpick")&&!e.target.closest("#box .r2 svg:first-child"))closeGif()});
 document.addEventListener("keydown",e=>{if(e.key=="Escape")closeGif()});
 $("msgs").addEventListener("error",e=>{const i=e.target;if(i.classList&&i.classList.contains("emb")){const a=document.createElement("a");a.href=a.textContent=i.src;a.target="_blank";a.rel="noopener noreferrer nofollow";i.replaceWith(a)}},true); // a dead image link falls back to a plain link
