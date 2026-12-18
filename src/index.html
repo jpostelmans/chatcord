@@ -137,7 +137,7 @@ body.dmmode:not(.gmem) #mem{display:none}body.nomem #mem{display:none}#head .too
 .sr .sm{display:flex;align-items:center;gap:8px;font-size:14px}.sr .sm .t{color:var(--mute);font-size:12px}.sr .sm .ch{color:#b5b6ba;font-size:12px;margin-left:auto}.sr .sx{color:#dbdbdb;font-size:15px;margin-top:4px;word-break:break-word}.sr mark{background:#5a4a00;color:#fff;border-radius:2px}.sr .sf{color:#00a8fc;font-size:13px;margin-top:2px}
 .sn{padding:24px;text-align:center;color:var(--mute);font-size:14px}.sn code{color:#b5b6ba}
 .sth{display:block;max-width:100%;max-height:220px;border-radius:6px;margin-top:6px;background:#000}.pnd{display:flex;align-items:center;gap:4px;color:var(--mute);font-size:12px;margin-bottom:2px}.pnd svg{width:12px;height:12px;stroke:currentColor;fill:none}.unp{cursor:pointer;padding:0 4px}.unp:hover{color:#fff}#stage{display:none;flex:0 1 auto;min-height:0;gap:8px;padding:8px 16px;background:#000;border-bottom:1px solid #1e1e1e;flex-wrap:wrap;justify-content:center;overflow:auto;max-height:30%}
-.tile.nat{min-height:110px;background:#0b0b0c}.tile.nat video{display:none}.tile.nat::before{content:"Live";position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);color:#23a559;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase}.tile{position:relative;flex:1 1 360px;max-width:100%;background:#000;border:1px solid #1e1e1e;border-radius:8px;overflow:hidden;display:flex}.tile:fullscreen{border:0;border-radius:0}.tile:fullscreen video{max-height:none;height:100%}.tile video{width:100%;max-height:26vh;object-fit:contain;background:#000;display:block}
+.tile.nat video{display:none}.tile canvas.pv{width:100%;max-height:26vh;object-fit:contain;background:#000;display:block}.cpv .tile canvas.pv{height:100%;max-height:none}.tile.pfs canvas.pv{width:100%!important;height:100%!important;max-height:none!important}.tile{position:relative;flex:1 1 360px;max-width:100%;background:#000;border:1px solid #1e1e1e;border-radius:8px;overflow:hidden;display:flex}.tile:fullscreen{border:0;border-radius:0}.tile:fullscreen video{max-height:none;height:100%}.tile video{width:100%;max-height:26vh;object-fit:contain;background:#000;display:block}
 .tl{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:18px 12px 8px;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff;font-size:14px}.tl b{flex:1}.tl span{cursor:pointer;padding:2px 8px;border-radius:4px}.tl span:hover{background:rgba(255,255,255,.18)}
 .live{background:#ed4245;color:#fff;font-size:10px;font-weight:700;border-radius:4px;padding:0 4px;margin-left:auto;line-height:16px}
 #vshare.on{color:#23a55a}
@@ -1007,13 +1007,18 @@ async function nativeShare(inv,pick){ // a MediaStream whose senders carry H.264
   const st=cv.captureStream(0),vt=st.getVideoTracks()[0],N={w:worker,fps:0,kbps:SQ().br,n:0,p:0,info:null};st.nat=N;let run=true,k=0,lastKey=0,actx,tm;
   const ch=new window.__TAURI__.core.Channel();
   let pend=0;const pump=()=>{if(!run||!pend)return;pend--;g.fillStyle=(k^=1)?"#000":"#111";g.fillRect(0,0,16,16);vt.requestFrame();if(pend)setTimeout(pump,6)}; // one dummy frame per real one carries it through the sender, never two in the same instant (they would merge into one)
-  ch.onmessage=m=>{if(!run)return;const f=new Uint8Array(m)[0],b=m.slice(1);N.n++;worker.postMessage({k:f,f:b},[b]);pend++;if(pend==1)pump()};
+  // our own preview: decode the same H.264 here (hardware, WebCodecs) and paint it on a canvas
+  const pv=document.createElement("canvas");pv.className="pv";pv.width=1280;pv.height=720;N.pv=pv;const pg=pv.getContext("2d");let dec=null;
+  const show=(key,u8)=>{try{if(!dec){if(!key||typeof VideoDecoder=="undefined")return;let i=0;while(i<Math.min(u8.length-8,200)&&!(u8[i]==0&&u8[i+1]==0&&u8[i+2]==1&&(u8[i+3]&31)==7))i++;if(i>=Math.min(u8.length-8,200))return; // SPS gives profile/level for the codec string
+      const h=x=>x.toString(16).padStart(2,"0");dec=new VideoDecoder({output:fr=>{if(pv.width!=fr.displayWidth||pv.height!=fr.displayHeight){pv.width=fr.displayWidth;pv.height=fr.displayHeight}pg.drawImage(fr,0,0);fr.close()},error:()=>{dec=null}});dec.configure({codec:"avc1."+h(u8[i+4])+h(u8[i+5])+h(u8[i+6]),optimizeForLatency:true})}
+    if(dec.decodeQueueSize<6)dec.decode(new EncodedVideoChunk({type:key?"key":"delta",timestamp:performance.now()*1000|0,data:u8}))}catch{try{dec&&dec.close()}catch{}dec=null}};
+  ch.onmessage=m=>{if(!run)return;const f=new Uint8Array(m)[0],b=m.slice(1);show(f,new Uint8Array(b));N.n++;worker.postMessage({k:f,f:b},[b]);pend++;if(pend==1)pump()};
   worker.onmessage=e=>{if(e.data&&e.data.S)return N.ws=e.data;if(Date.now()-lastKey>700){lastKey=Date.now();inv("share_keyframe").catch(()=>{})}};
   try{await inv("share_start_native",{id:pick.id,width:(RES[SQ().res]||RES[720])[0],fps:SQ().fps,kbps:SQ().br,onFrame:ch});
     for(let i=0;i<50&&!N.info;i++){await new Promise(r=>setTimeout(r,100));N.info=await inv("share_native_info").catch(()=>null)}}catch{}
   if(!N.info){run=false;worker.terminate();inv("share_stop").catch(()=>{});return null}
   const stop=vt.stop.bind(vt),end=()=>{if(run){vt.stop();vt.dispatchEvent(new Event("ended"))}};
-  vt.stop=()=>{if(!run)return;run=false;clearInterval(tm);inv("share_stop").catch(()=>{});worker.terminate();stop();actx&&actx.close()};
+  vt.stop=()=>{if(!run)return;run=false;clearInterval(tm);try{dec&&dec.close()}catch{}dec=null;inv("share_stop").catch(()=>{});worker.terminate();stop();actx&&actx.close()};
   tm=setInterval(async()=>{N.fps=N.n-N.p;N.p=N.n;worker.postMessage({stat:1});const i=await inv("share_native_info").catch(()=>null);if(i&&i.stopped)return end();
     // the browser keeps estimating what the connection to each viewer can carry (it sees our packets); the encoder follows the lowest estimate
     let av=1e12;let key=0;for(const o of Object.values(peers))if(o.vs)try{(await o.pc.getStats()).forEach(v=>{if(v.type=="candidate-pair"&&v.nominated&&v.availableOutgoingBitrate)av=Math.min(av,v.availableOutgoingBitrate);
@@ -1079,8 +1084,8 @@ function drawStage(){
   for(const[u,s]of t){let c=have.find(x=>x.dataset.u==u);
     if(!c){if(u!=me)sendView(u,true);c=document.createElement("div");c.className="tile";c.dataset.u=u;c.innerHTML=`<video autoplay playsinline muted></video><div class="tl"><b></b><span data-fs title="Full Screen">\u26f6</span>${u==me?`<span data-x title="Stop Sharing">\u2715</span>`:""}</div>`;host.appendChild(c);}
     c.querySelector("b").textContent=u==me?"You're sharing your screen":u+"'s screen";const v=c.querySelector("video");
-    c.classList.toggle("nat",u==me&&!!s.nat); // our own native share: the local track is only a black/grey dummy canvas that carries the real frames to the viewers, so don't show it
-    if(!(u==me&&s.nat)&&v.srcObject!==s)v.srcObject=s}
+    c.classList.toggle("nat",u==me&&!!s.nat); // our own native share: the local track is only a black/grey dummy canvas that carries the real frames to the viewers, so show the decoded preview canvas instead
+    if(u==me&&s.nat){if(s.nat.pv.parentNode!==c)c.insertBefore(s.nat.pv,v)}else if(v.srcObject!==s)v.srcObject=s}
   st_.style.display=st_.children.length&&!(host===st_&&vc&&(vc.startsWith("dm:")||isG(vc)))?"flex":"none"; // a private call's stream stays in that chat: no strip over channels or other chats (it keeps playing, sound included)
   $("vshare").classList.toggle("on",!!screen);$("vshare").title=screen?"Stop Sharing":"Share Your Screen"
 }
