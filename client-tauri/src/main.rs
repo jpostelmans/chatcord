@@ -8,7 +8,7 @@ mod update;
 fn main() {
     if let Ok(log) = std::env::var("CHATCORD_SELFTEST") { return share::selftest(&log); }
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![share::share_sources, share::share_start, share::share_start_native, share::share_native_info, share::share_keyframe, share::share_bitrate, share::share_stop, update_restart])
+        .invoke_handler(tauri::generate_handler![share::share_sources, share::share_start, share::share_start_native, share::share_native_info, share::share_keyframe, share::share_bitrate, share::share_stop, update_restart, notify, set_badge, autostart_get, autostart_set])
         // the page polls https://ccshare.localhost/f for the newest captured frame (JPEG); x-closed means the shared window went away
         .register_uri_scheme_protocol("ccshare", |_ctx, req| {
             if req.uri().path() == "/a" { return tauri::http::Response::builder().header("Access-Control-Allow-Origin", "*").header("Cache-Control", "no-store").header("Content-Type", "application/octet-stream").status(200).body(audio::drain()).unwrap(); }
@@ -80,5 +80,41 @@ fn watch_updates(app: tauri::AppHandle) {
         }
     });
 }
+// taskbar badge: the page draws a 32x32 picture (RGBA); empty clears it
+#[tauri::command]
+fn set_badge(app: tauri::AppHandle, rgba: Vec<u8>) {
+    use tauri::Manager;
+    if let Some(w) = app.get_webview_window("main") { let _ = w.set_overlay_icon(if rgba.len() == 32 * 32 * 4 { Some(tauri::image::Image::new_owned(rgba, 32, 32)) } else { None }); }
+}
+// desktop notification: a Windows toast. WebView2 refuses the web Notification API here, so the page calls this. A toast needs an app id registered
+// under HKCU (no installer to do it), written once. ponytail: clicking the toast does nothing; opening the chat needs a COM activator
+#[tauri::command]
+fn notify(title: String, body: String) {
+    std::thread::spawn(move || {
+        use windows::{core::HSTRING, Data::Xml::Dom::XmlDocument, UI::Notifications::*};
+        let esc = |s: &str| s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;");
+        let _ = std::process::Command::new("reg").args(["add", r"HKCU\Software\Classes\AppUserModelId\Chatcord", "/v", "DisplayName", "/d", "Chatcord", "/f"]).creation_flags_hidden().status();
+        let r = (|| -> windows::core::Result<()> {
+            unsafe { let _ = windows::Win32::System::WinRT::RoInitialize(windows::Win32::System::WinRT::RO_INIT_MULTITHREADED); }
+            let x = XmlDocument::new()?;
+            x.LoadXml(&HSTRING::from(format!("<toast><visual><binding template=\"ToastText02\"><text id=\"1\">{}</text><text id=\"2\">{}</text></binding></visual><audio silent=\"true\"/></toast>", esc(&title), esc(&body))))?;
+            ToastNotificationManager::CreateToastNotifierWithId(&HSTRING::from("Chatcord"))?.Show(&ToastNotification::CreateToastNotification(&x)?)
+        })();
+        if let Err(e) = r { eprintln!("toast: {e}"); }
+    });
+}
+// start with Windows: a value under the user's Run key (reg.exe ships with Windows; ponytail: no registry crate for one value)
+const RUN: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
+#[tauri::command]
+fn autostart_get() -> bool { std::process::Command::new("reg").args(["query", RUN, "/v", "Chatcord"]).creation_flags_hidden().status().map(|s| s.success()).unwrap_or(false) }
+#[tauri::command]
+fn autostart_set(on: bool) -> Result<(), String> {
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let mut c = std::process::Command::new("reg");
+    if on { c.args(["add", RUN, "/v", "Chatcord", "/t", "REG_SZ", "/d", &format!("\"{}\"", exe.display()), "/f"]); } else { c.args(["delete", RUN, "/v", "Chatcord", "/f"]); }
+    c.creation_flags_hidden().status().map_err(|e| e.to_string()).and_then(|s| if s.success() { Ok(()) } else { Err("registry write failed".into()) })
+}
+trait Hidden { fn creation_flags_hidden(&mut self) -> &mut Self; }
+impl Hidden for std::process::Command { fn creation_flags_hidden(&mut self) -> &mut Self { use std::os::windows::process::CommandExt; self.creation_flags(0x08000000) } } // no console flash
 #[tauri::command]
 fn update_restart(app: tauri::AppHandle) { update::relaunch(); app.exit(0); }

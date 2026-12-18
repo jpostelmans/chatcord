@@ -731,6 +731,15 @@ fn handle(a: &App, vu: &Mutex<Vec<String>>, user: &str, v: Value) -> Option<Out>
             let to: Vec<String> = m.iter().filter(|u| !u.eq_ignore_ascii_case(user)).map(|u| u.to_lowercase()).collect();
             Some(Out::only(to, json!({"type": t, "channel": ch, "from": user, "decline": v["decline"] == true}).to_string()))
         }
+        // "X is typing": relayed, never stored. DM / group: to the other members; server channel: to everyone (each page only shows its own channel)
+        "typing" => {
+            let ch = field(&v, "channel", 64);
+            let body = json!({"type": "typing", "channel": ch, "from": user}).to_string();
+            if is_call(&ch) {
+                let m = s.call_members(&ch).filter(|m| m.iter().any(|u| u.eq_ignore_ascii_case(user)))?;
+                Some(Out::only(m.iter().filter(|u| !u.eq_ignore_ascii_case(user)).map(|u| u.to_lowercase()).collect(), body))
+            } else if s.channels.iter().any(|c| c["id"].as_str() == Some(ch.as_str())) { Some(Out::all(body)) } else { None }
+        }
         "ping" => v["t"].as_u64().map(|t| Out::only(vec![user.to_lowercase()], json!({"type": "pong", "t": t}).to_string())), // heartbeat; with a timestamp it is also answered so the page can show its latency to the server
         _ => add_msg(&mut s, user, v),
     }

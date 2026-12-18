@@ -123,6 +123,30 @@
       "description": "Permission identifier",
       "oneOf": [
         {
+          "description": "Enables the autostart_get command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-autostart-get",
+          "markdownDescription": "Enables the autostart_get command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the autostart_set command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-autostart-set",
+          "markdownDescription": "Enables the autostart_set command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the notify command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-notify",
+          "markdownDescription": "Enables the notify command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the set_badge command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-set-badge",
+          "markdownDescription": "Enables the set_badge command without any pre-configured scope."
+        },
+        {
           "description": "Enables the share_bitrate command without any pre-configured scope.",
           "type": "string",
           "const": "allow-share-bitrate",
@@ -169,6 +193,30 @@
           "type": "string",
           "const": "allow-update-restart",
           "markdownDescription": "Enables the update_restart command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the autostart_get command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-autostart-get",
+          "markdownDescription": "Denies the autostart_get command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the autostart_set command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-autostart-set",
+          "markdownDescription": "Denies the autostart_set command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the notify command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-notify",
+          "markdownDescription": "Denies the notify command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the set_badge command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-set-badge",
+          "markdownDescription": "Denies the set_badge command without any pre-configured scope."
         },
         {
           "description": "Denies the share_bitrate command without any pre-configured scope.",

@@ -48,7 +48,7 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-lin
 #welcome{padding:16px;margin-top:auto}
 #welcome .big{width:68px;height:68px;border-radius:50%;background:#1c1c1f;display:grid;place-items:center;font-size:42px;color:#fff;margin-bottom:8px}
 #welcome h2{font-size:32px;font-weight:700;color:#f2f3f5}#welcome p{color:#a0a1a5}
-.nw{position:relative;margin:12px 16px 0 16px;border-top:1px solid #f23f42;height:0}.nw span{position:absolute;right:-4px;top:-8px;background:#f23f42;color:#fff;font-size:10px;font-weight:700;line-height:15px;padding:0 5px;border-radius:8px;text-transform:uppercase}#head .tools svg:not(.na){cursor:pointer}#nav .cat,svg.inv,.r2 svg:not(.na),#box>svg,.av[data-u]{cursor:pointer}
+.nw{position:relative;margin:12px 16px 0 16px;border-top:1px solid #f23f42;height:0}.nw span{position:absolute;right:-4px;top:-8px;background:#f23f42;color:#fff;font-size:10px;font-weight:700;line-height:15px;padding:0 5px;border-radius:8px;text-transform:uppercase}#head .tools svg:not(.na){cursor:pointer}#chans .row .un-n{background:#f23f42;color:#fff;font-size:12px;font-weight:700;min-width:16px;height:16px;border-radius:8px;padding:0 4px;display:grid;place-items:center;line-height:16px;margin-left:auto}#chans .row.un .nm{color:#fff;font-weight:600}#typ{height:18px;margin:2px 16px 0;font-size:12px;font-weight:600;color:#b5b6ba;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.m.ment{background:rgba(250,166,26,.1);box-shadow:inset 2px 0 #f0b232}.m.ment:hover{background:rgba(250,166,26,.08)}.umv{width:100%;margin:6px 0 2px;accent-color:#5865f2}#chans .row .un-n{background:#f23f42;color:#fff;font-size:12px;font-weight:700;min-width:16px;height:16px;border-radius:8px;padding:0 4px;display:grid;place-items:center;line-height:16px;margin-left:auto}#chans .row.un .nm{color:#fff;font-weight:600}#typ{height:18px;margin:2px 16px 0;font-size:12px;font-weight:600;color:#b5b6ba;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.m.ment{background:rgba(250,166,26,.1);box-shadow:inset 2px 0 #f0b232}.m.ment:hover{background:rgba(250,166,26,.08)}#nav .cat,svg.inv,.r2 svg:not(.na),#box>svg,.av[data-u]{cursor:pointer}
 .div{display:flex;align-items:center;margin:16px 16px 0 16px;font-size:12px;font-weight:600;color:#858487;line-height:13px}.div::before,.div::after{content:"";flex:1;border-top:1px solid #1e1e1e}.div span{padding:0 4px}
 .m{position:relative;padding:2px 48px 2px 72px;min-height:22px}.m:hover{background:var(--hov)}
 .m.first{margin-top:17px}.m.first.rep{margin-top:17px}
@@ -61,7 +61,7 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-lin
 .rp::before{content:"";position:absolute;left:-52px;top:9px;width:33px;height:12px;border-left:2px solid #2e2e30;border-top:2px solid #2e2e30;border-top-left-radius:6px}
 .rp .av{position:static;width:16px;height:16px;font-size:9px;border-radius:50%}.rp .u{font-size:14px;margin:0 2px}
 .rp span.q{overflow:hidden;text-overflow:ellipsis;color:#c9c9cc}
-.mention{background:#12163a;color:#a9b3f5;border-radius:3px;padding:0 2px;font-weight:500}
+.mention{background:rgba(88,101,242,.3);color:#c9cdfb;border-radius:3px;padding:0 2px;font-weight:500;cursor:pointer;transition:background .1s,color .1s}.mention:hover{background:#5865f2;color:#fff}
 .rx{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 2px}
 .pill{display:flex;align-items:center;gap:6px;height:32px;padding:0 8px;border-radius:8px;background:#131313;border:1px solid #131313;font-size:14px;font-weight:500;color:#b5b6ba;cursor:pointer}
 .pill:hover{border-color:#333}.pill.me{background:#10143a;border-color:#5865f2;color:#c8cdfa}.pill em{font-style:normal;font-size:18px}
@@ -245,7 +245,7 @@ input[type=checkbox]:checked{background:var(--blurple);border-color:var(--blurpl
 <div id="body"><div id="chat"><div id="kwarn"></div><div id="cpanel"><div class="cpv"><span id="cpp" style="display:contents"></span><span id="cps" style="display:contents"></span></div><div class="cpc" id="cpcc"></div></div><div id="stage"></div><div id="msgs"></div>
 <div id="bar"><div id="rbar"><span id="rtxt"></span><svg viewBox="0 0 24 24" id="rx"><path fill-rule="evenodd" d="M12 2a10 10 0 100 20 10 10 0 000-20zm3.7 12.3a1 1 0 01-1.4 1.4L12 13.4l-2.3 2.3a1 1 0 01-1.4-1.4l2.3-2.3-2.3-2.3a1 1 0 011.4-1.4l2.3 2.3 2.3-2.3a1 1 0 011.4 1.4L13.4 12l2.3 2.3z"/></svg></div>
 <div id="atts"></div><div id="box"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><input id="in" autocomplete="off">
-<div class="r2"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M8 10H6v4h2v-2M11 10v4M14 14v-4h3M14 12h2"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 3 4 3 4-3 4-3M9 9.5v.5M15 9.5v.5"/></svg></div></div></div></div>
+<div class="r2"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M8 10H6v4h2v-2M11 10v4M14 14v-4h3M14 12h2"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 3 4 3 4-3 4-3M9 9.5v.5M15 9.5v.5"/></svg></div></div><div id="typ"></div></div></div>
 <div id="mem"></div></div></div>
 <input type="file" id="fi" multiple hidden>
 <div id="sres"><div class="sh"><span id="sct"></span><svg viewBox="0 0 24 24" id="scl"><path d="M6 6l12 12M18 6L6 18"/></svg></div><div id="sb"></div></div>
@@ -474,7 +474,7 @@ function delAsk(id,now){
 const callName=k=>{if(isG(k))return dname(k);const o=k.split(":").slice(1).find(x=>x!=me.toLowerCase())||"";return(st.users||[]).find(u=>u.toLowerCase()==o)||o};
 const mergeCv=()=>{for(const k in st.voice)if(isG(k)||k.startsWith("dm:"))delete st.voice[k];Object.assign(st.voice,cv)};
 const PHONE='<svg class="incall" viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>';
-const LR=JSON.parse(localStorage.lr||"{}");let nl,nlKey=null,nlSec=0,nlT=0; // LR: per chat, the newest message id you have seen; nl: that id when this chat was opened (undefined = first visit, no line)
+const LR=JSON.parse(localStorage.lr||"{}");let nl,nlKey=null,nlSec=0,nlT=0,men={},typers={}; // men: unread @mentions per server channel; typers: who is typing where (expiry time) // LR: per chat, the newest message id you have seen; nl: that id when this chat was opened (undefined = first visit, no line)
 let mode="srv",dmPeer=null,extra=[],unread={},live=false,seen=new Set();
 const isG=p=>/^g:\d+$/.test(p||""),gobj=p=>groups.find(g=>"g:"+g.id==p);
 const dname=p=>{const g=isG(p)&&gobj(p);return g?(g.name||g.members.filter(u=>u!=me).join(", ")):p};
@@ -626,10 +626,10 @@ function renderSide(){
   $("side").classList.toggle("dm",mode=="dm");
   $("homeT").classList.toggle("on",mode=="dm");$("srvT").classList.toggle("on",mode=="srv");
   $("frrow").classList.toggle("on",mode=="dm"&&!dmPeer);$("frpend").style.display=fr.incoming.length?"grid":"none";$("frpend").textContent=fr.incoming.length;
-  const tot=Object.values(unread).reduce((a,b)=>a+b,0)+fr.incoming.length;$("hbd").style.display=tot?"grid":"none";$("hbd").textContent=tot>99?"99+":tot;
+  const tot=Object.values(unread).reduce((a,b)=>a+b,0)+fr.incoming.length;setBadge(tot+Object.values(men).reduce((a,b)=>a+b,0));$("hbd").style.display=tot?"grid":"none";$("hbd").textContent=tot>99?"99+":tot;
   $("dmlist").innerHTML=dmList().map(p=>`<div class="dmrow ${mode=="dm"&&dmPeer==p?"on":""} ${unread[p]?"un":""}" data-dm="${esc(p)}">${dav(p,sc(p))}<span class="nm">${esc(dname(p))}</span>${(st.voice[dmKey(me,p)]||[]).length?PHONE:""}${unread[p]?`<span class="un-n">${unread[p]}</span>`:""}</div>`).join("");
   const row=c=>{
-    if(c.kind=="text")return `<div class="row ${view=="chat"&&c.id==cur?"on":""}" data-ch="${esc(c.id)}">${hashIc}<span class="nm">${esc(c.name)}</span>${act(c.id)}</div>`;
+    if(c.kind=="text")return `<div class="row ${view=="chat"&&c.id==cur?"on":""} ${men[c.id]?"un":""}" data-ch="${esc(c.id)}">${hashIc}<span class="nm">${esc(c.name)}</span>${men[c.id]?`<span class="un-n">${men[c.id]}</span>`:""}${act(c.id)}</div>`;
     const us=st.voice[c.id]||[];
     return `<div class="row ${vc==c.id?"on":""}" data-vc="${esc(c.id)}">${spkIc}<span class="nm">${esc(c.name)}</span>${act(c.id)}</div>`+us.map(u=>`<div class="vu" data-u="${esc(u)}">${av(u,speaking[u]&&speaking[u].on?"speak":"")}<span>${esc(u)}</span>${(u==me?screen:peers[u]&&peers[u].sharing)?`<span class="live" ${u!=me&&hid.has(u)?`data-watch="${esc(u)}" title="Watch Stream" style="cursor:pointer"`:""}>${u!=me&&hid.has(u)?"WATCH":"LIVE"}</span>`:""}${vflag(u)}</div>`).join("");
   };
@@ -659,7 +659,7 @@ function render(){
   {const c=mode+(dmPeer||"");if(c!=sctx){sctx=c;closeSearch()}}
   const c=text1()||{id:"",name:""};cur=c.id;
   const dm=mode=="dm",ev=!dm&&view=="events";
-  if(dm&&dmPeer)delete unread[dmPeer];
+  if(document.hasFocus()){if(dm&&dmPeer)delete unread[dmPeer];if(!dm&&view=="chat")delete men[cur]} // an unfocused window keeps its unread count
   renderSide();titleBar();drawCall();
   document.body.classList.toggle("notowner",st.owner!=me);
   document.body.classList.toggle("dmmode",dm);document.body.classList.toggle("fview",dm&&!dmPeer);
@@ -697,8 +697,8 @@ function render(){
     const rxh=Object.keys(r).length?`<div class="rx">${Object.entries(r).map(([e,s])=>`<div class="pill ${s.includes(me)?"me":""}" data-k="${key}" data-e="${e}"><em>${e}</em>${s.length}</div>`).join("")}</div>`:"";
     const tb=`<div class="tb" data-k="${key}"><span data-e="🔥">🔥</span><span data-e="😭">😭</span><span data-e="🤔">🤔</span><i></i><span data-a="pick" title="Add Reaction"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2a10 10 0 100 20 10 10 0 000-20zM8.5 8.5a1.5 1.5 0 110 3 1.5 1.5 0 010-3zm7 0a1.5 1.5 0 110 3 1.5 1.5 0 010-3zM7.5 14.5h9a4.5 4.5 0 01-9 0z"/></svg></span><span data-a="reply">↩</span>${m.user==me?`<span data-a="edit" title="Edit Message"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></span>`:""}${m.user==me||dm||st.owner==me?`<span data-a="pin" title="${m.pinned?"Unpin":"Pin"} Message"><svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z"/></svg></span>`:""}${m.user==me||!dm&&st.owner==me?`<span data-a="del" title="Delete Message"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></span>`:""}<span class="na" title="Not available yet">↪</span><span class="na" title="Not available yet">⋯</span></div>`;
     const rp=m.reply?`<div class="rp" title="Jump to the original message">${av(m.reply.user)}<span class="u" style="color:${ncol(m.reply.user)}">@${esc(m.reply.user)}</span><span class="q">${esc(m.reply.text)}</span></div>`:"";
-    h+=first?`<div class="m first ${m.reply?"rep":""}" data-i="${m.ts}" data-id="${m.id}">${pm}${rp}${av(m.user)}<div class="h"><span class="u" data-u="${esc(m.user)}" style="color:${ncol(m.user)}">${esc(m.user)}</span><span class="t">${dstr(dt)} ${tm(dt)}</span></div><div class="x">${mbody(m)}</div>${filesH(m)}${rxh}${tb}</div>`
-      :`<div class="m" data-i="${m.ts}" data-id="${m.id}">${pm}<span class="g">${tm(dt)}</span><div class="x">${mbody(m)}</div>${filesH(m)}${rxh}${tb}</div>`;
+    const mn=m.user!=me&&isMen(m.text);h+=first?`<div class="m first ${m.reply?"rep":""} ${mn?"ment":""}" data-i="${m.ts}" data-id="${m.id}">${pm}${rp}${av(m.user)}<div class="h"><span class="u" data-u="${esc(m.user)}" style="color:${ncol(m.user)}">${esc(m.user)}</span><span class="t">${dstr(dt)} ${tm(dt)}</span></div><div class="x">${mbody(m)}</div>${filesH(m)}${rxh}${tb}</div>`
+      :`<div class="m ${mn?"ment":""}" data-i="${m.ts}" data-id="${m.id}">${pm}<span class="g">${tm(dt)}</span><div class="x">${mbody(m)}</div>${filesH(m)}${rxh}${tb}</div>`;
     p=m}
   const b=$("msgs"),stick=b.scrollHeight-b.scrollTop-b.clientHeight<80;
   const keep=new Map();b.querySelectorAll("[data-fid]").forEach(e=>keep.set(e.dataset.fid,e)); // reuse media elements so videos don't reload or lose their place
@@ -853,7 +853,7 @@ const ICE={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun.cl
 function peer(u){
   if(peers[u])return peers[u];
   const pc=new RTCPeerConnection(ICE),o=peers[u]={pc,q:[],audio:document.createElement("audio"),polite:me>u,making:false};
-  o.audio.autoplay=true;o.audio.muted=deaf;applyOut(o);document.body.appendChild(o.audio);
+  o.audio.autoplay=true;o.audio.muted=deaf;applyOut(o,u);document.body.appendChild(o.audio);
   if(local)local.getTracks().forEach(t=>pc.addTrack(t,local));else pc.addTransceiver("audio",{direction:"recvonly"});
   pc.onconnectionstatechange=()=>pc.connectionState=="connected"&&tune(o);
   pc.onicecandidate=e=>e.candidate&&send({type:"rtc",from:me,to:u,data:{ice:e.candidate}});
@@ -1009,7 +1009,7 @@ const streamers=()=>{const a=[];if(screen)a.push(me);for(const[u,o]of Object.ent
 function drawCall(){const p=$("cpanel"),key=mode=="dm"&&dmPeer?dmKey(me,dmPeer):null,cu=key?st.voice[key]||[]:[];
   if(!key||!(cu.length||vc==key)){p.style.display="none";$("cpp").innerHTML=$("cpcc").innerHTML="";drawStage();return}
   const ringing=ringO&&ringO.k==key,all_=isG(dmPeer)?gobj(dmPeer).members:[me,dmPeer],sk=vc==key?streamers().map(lc):[],shown=all_.filter(u=>!sk.includes(lc(u))&&(cu.some(c=>lc(c)==lc(u))||ringing&&lc(u)!=lc(me))); // someone who is streaming shows as their stream, not as a second tile
-  $("cpp").innerHTML=shown.map(u=>{const on=cu.some(c=>lc(c)==lc(u));return `<div class="cpm ${on?"":"ring"}" data-u="${esc(u)}" style="background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),${col(u)}">${av(u,"")}<small>${on?"":"Ringing\u2026"}</small><span class="nm">${esc(u)}</span>${u!=me&&hid.has(u)&&peers[u]&&peers[u].sharing?`<button class="ws" data-watch="${esc(u)}">Watch Stream</button>`:""}${(u==me?muted:(st.flags||{})[u]&&st.flags[u].m)?`<span class="mt">${MT}</span>`:""}</div>`}).join("");
+  $("cpp").innerHTML=shown.map(u=>{const on=cu.some(c=>lc(c)==lc(u));return `<div class="cpm ${on?"":"ring"}" data-u="${esc(u)}" style="background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),${col(u)}">${av(u,"")}<small>${on?"":"Ringing\u2026"}</small><span class="nm">${esc(u)}</span>${u!=me&&hid.has(u)&&peers[u]&&peers[u].sharing?`<button class="ws" data-watch="${esc(u)}">Watch Stream</button>`:""}${(u==me?muted:(st.flags||{})[u]&&st.flags[u].m||u!=me&&isMu(u))?`<span class="mt" ${u!=me&&isMu(u)?'title="Muted by you"':""}>${MT}</span>`:""}</div>`}).join("");
   $("cpcc").innerHTML=vc==key?`<button class="cb ${screen?"on":""}" data-cp="sh" title="${screen?"Stop Sharing":"Share Your Screen"}">${CI.sh}</button><button class="cb cmic ${muted?"off":""}" data-cp="mic" title="${muted?"Unmute":"Mute"}">${CI.mic}</button><button class="cb end" data-cp="end" title="Leave Call">${CI.end}</button>`:`<button class="btn jn" data-cp="join">Join Call</button>`;
   p.style.display="block";
   for(const[u,s_]of Object.entries(speaking))if(s_.on)p.querySelectorAll(`.cpm[data-u="${CSS.escape(u)}"] .av`).forEach(e=>e.classList.add("speak"));
@@ -1058,10 +1058,20 @@ function tileMenu(e){const c=e.target.closest(".tile");if(!c)return;e.preventDef
     if(a=="mute"||a=="unmute"){o.smute=a=="mute";o.sa.muted=o.smute}else if(a=="fs")tfs(c);else if(a=="pip")v.requestPictureInPicture().catch(()=>{});else if(a=="stop")stopShare();else{hid.add(c.dataset.u);drawCall()}};
   addEventListener("mousedown",away,true);addEventListener("keydown",esc,true);addEventListener("blur",close)}
 $("stage").oncontextmenu=$("cps").oncontextmenu=tileMenu;
+// right click a person in a call: mute them for yourself, and their volume
+document.addEventListener("contextmenu",e=>{const t=e.target.closest(".cpm[data-u],.vu[data-u]");if(!t||t.dataset.u==me||e.target.closest(".tile"))return;e.preventDefault();document.getElementById("cm")?.remove();
+  const u=t.dataset.u,m=document.createElement("div");m.id="cm";
+  const redo=()=>{Object.entries(peers).filter(([k])=>lc(k)==lc(u)).forEach(([k,o])=>applyOut(o,k));vsSave();drawCall();renderSide()};
+  m.innerHTML=`<div class="ci na" style="opacity:.75;font-size:12px">${esc(u)}</div><div class="ci" data-a="mu">${isMu(u)?"Unmute":"Mute"}</div><div class="ci na" style="font-size:12px;opacity:.75">User Volume</div>`;
+  const vr=document.createElement("input");vr.type="range";vr.min=0;vr.max=100;vr.className="umv";vr.value=VS.uv[lc(u)]??100;vr.oninput=()=>{VS.uv[lc(u)]=+vr.value;redo()};m.appendChild(vr);
+  document.body.appendChild(m);m.style.left=Math.min(e.clientX,innerWidth-m.offsetWidth-8)+"px";m.style.top=Math.min(e.clientY,innerHeight-m.offsetHeight-8)+"px";
+  const close=()=>{m.remove();removeEventListener("mousedown",away,true);removeEventListener("keydown",esc,true);removeEventListener("blur",close)},away=ev=>{if(!m.contains(ev.target))close()},esc=ev=>{if(ev.key=="Escape")close()};
+  m.onclick=ev=>{if(!ev.target.closest('[data-a="mu"]'))return;close();const l=lc(u);VS.mu=isMu(u)?VS.mu.filter(x=>x!=l):[...VS.mu,l];redo()};
+  addEventListener("mousedown",away,true);addEventListener("keydown",esc,true);addEventListener("blur",close)});
 $("stage").ondblclick=$("cps").ondblclick=e=>{const c=e.target.closest("video")&&e.target.closest(".tile");c&&tfs(c)};
 $("vshare").onclick=()=>screen?stopShare():startShare();
 // ---- voice settings (cogwheel): kept in this browser. Mic -> input volume -> noise gate -> what peers hear
-const VS=Object.assign({inId:"",outId:"",inVol:100,outVol:100,echo:true,noise:true,agc:true,gate:false,thr:-50,shRes:720,shFps:30,shBr:1500,shSm:2,shH:0,voBr:32},JSON.parse(localStorage.vs||"{}"));
+const VS=Object.assign({inId:"",outId:"",inVol:100,outVol:100,echo:true,noise:true,agc:true,gate:false,thr:-50,shRes:720,shFps:30,shBr:1500,shSm:2,shH:0,voBr:32,notif:true,mu:[],uv:{}},JSON.parse(localStorage.vs||"{}"));
 let vsT;const vsSave=()=>{localStorage.vs=JSON.stringify(VS);clearTimeout(vsT);vsT=setTimeout(()=>send({type:"prefs_set",prefs:VS}),400)}; // saved in the browser and on the account
 let mic=null;
 function micChain(raw){
@@ -1094,7 +1104,9 @@ function tune(o){o.pc.getSenders().forEach(s=>{if(!s.track)return;const p=s.getP
        // the cap is exactly what the user picked: a cap above what the connection can carry makes the sender overshoot, lose packets and stutter (seen: "limited by bandwidth")
       s.setParameters(p).catch(()=>{})})}
 function tuneAll(){Object.values(peers).forEach(tune);if(screen)screen.getVideoTracks()[0].applyConstraints(shapeC()).catch(()=>{})}
-function applyOut(o){o.audio.volume=Math.min(1,VS.outVol/100);if(VS.outId&&o.audio.setSinkId)o.audio.setSinkId(VS.outId).catch(()=>{})}
+const isMu=u=>VS.mu.includes(lc(u)); // muted just for you; nobody else notices
+const userOf=o=>Object.keys(peers).find(k=>peers[k]===o)||"";
+function applyOut(o,u){u=u||userOf(o);o.audio.volume=Math.min(1,VS.outVol/100)*((VS.uv[lc(u)]??100)/100);o.audio.muted=deaf||isMu(u);if(o.sa)o.sa.muted=!!o.smute||isMu(u);if(VS.outId&&o.audio.setSinkId)o.audio.setSinkId(VS.outId).catch(()=>{})}
 async function voiceSettings(){
   if($("ov"))return;let t=null;
   const sw=(k,a,b)=>`<div class="vsr"><div><b>${a}</b><small>${b}</small></div><input type="checkbox" data-k="${k}" ${VS[k]?"checked":""}></div>`,o=document.createElement("div");o.id="ov";
@@ -1110,8 +1122,11 @@ async function voiceSettings(){
   ${sw("agc","Automatic gain control","Keeps your volume steady whether you whisper or shout.")}
   ${sw("gate","Noise gate","Only sends audio louder than the sensitivity line below.")}
   <div id="vsg"><label>Gate sensitivity <span id="vstv"></span></label><input type="range" id="vsth" min="-100" max="0"></div>
+  <h3 style="margin-top:22px;font-size:16px">Notifications</h3>
+  ${sw("notif","Desktop notifications","A pop-up for new direct messages and @mentions while this window isn't in front.")}
+  ${window.__TAURI__?`<div class="vsr"><div><b>Start with Windows</b><small>Open Chatcord when you sign in to your computer.</small></div><input type="checkbox" id="vsauto"></div>`:""}
   <h3 style="margin-top:22px;font-size:16px">Data usage</h3>
-  ${[["voBr","Voice quality",[[16,"Low (16 kbps, about 7 MB/hour)"],[32,"Normal (32 kbps, about 14 MB/hour)"],[64,"High (64 kbps, about 29 MB/hour)"]]],["shSm","Stream mode",[[2,"Balanced (recommended): steady and sharper, about 0.9 GB/hour"],[1,"Smooth: smallest, steadiest, softer picture"],[0,"Custom: use the three settings below"]]],["shRes","Stream resolution",[[480,"480p"],[720,"720p"],[1080,"1080p (maximum)"]]],["shFps","Stream frame rate",[[15,"15 fps"],[30,"30 fps"]]],["shH","Stream codec (takes effect next time you share)",[[0,"Standard (recommended)"],[1,"Hardware (H.264), try if the standard one is slow"]]],["shBr","Stream bitrate (per viewer)",[[800,"Low (0.8 Mbps, about 0.35 GB/hour)"],[1500,"Normal (1.5 Mbps, about 0.65 GB/hour)"],[3000,"High (3 Mbps, about 1.3 GB/hour)"],[5000,"Max (5 Mbps, about 2.2 GB/hour)"]]]].map(([k,l,o])=>`<label>${l}</label><select data-s="${k}">${o.map(([v,t])=>`<option value="${v}" ${VS[k]==v?"selected":""}>${t}</option>`).join("")}</select>`).join("")}
+  ${[["voBr","Voice quality",[[16,"Low (16 kbps, about 7 MB/hour)"],[32,"Normal (32 kbps, about 14 MB/hour)"],[64,"High (64 kbps, about 29 MB/hour)"]]],["shSm","Stream mode",[[2,"Balanced (recommended): steady and sharper, about 0.9 GB/hour"],[1,"Smooth: smallest, steadiest, softer picture"],[0,"Custom: use the three settings below"]]],["shRes","Stream resolution",[[480,"480p"],[720,"720p"],[1080,"1080p (maximum)"]]],["shFps","Stream frame rate",[[15,"15 fps"],[30,"30 fps"]]],["shBr","Stream bitrate (per viewer)",[[800,"Low (0.8 Mbps, about 0.35 GB/hour)"],[1500,"Normal (1.5 Mbps, about 0.65 GB/hour)"],[3000,"High (3 Mbps, about 1.3 GB/hour)"],[5000,"Max (5 Mbps, about 2.2 GB/hour)"]]]].concat(window.__TAURI__?[]:[["shH","Stream codec (takes effect next time you share)",[[0,"Standard (recommended)"],[1,"Hardware (H.264), try if the standard one is slow"]]]]).map(([k,l,o])=>`<label>${l}</label><select data-s="${k}">${o.map(([v,t])=>`<option value="${v}" ${VS[k]==v?"selected":""}>${t}</option>`).join("")}</select>`).join("")}
   <h3 style="margin-top:22px;font-size:16px">Account</h3>
   <div class="vsr" style="margin-top:0"><div><b>Privacy notice</b><small>What is stored about you and who can see it.</small></div><button class="btn sec" id="vspn">Read</button></div>
   <div class="vsr"><div><b style="color:#f23f42">Delete account</b><small>Permanently erases your account, keys, uploads and messages.</small></div><button class="btn danger" id="vsdel">Delete</button></div>
@@ -1124,9 +1139,9 @@ async function voiceSettings(){
   const live=()=>[t,mic].forEach(c=>c&&(c.gain.gain.value=VS.inVol/100));
   q("#vsin").oninput=e=>{VS.inVol=+e.target.value;vsSave();live();paint()};
   q("#vsth").oninput=e=>{VS.thr=+e.target.value;vsSave();paint()};
-  q("#vsou").oninput=e=>{VS.outVol=+e.target.value;vsSave();Object.values(peers).forEach(applyOut);paint()};
+  q("#vsou").oninput=e=>{VS.outVol=+e.target.value;vsSave();Object.entries(peers).forEach(([u,o])=>applyOut(o,u));paint()};
   const restart=async()=>{stopMic(t);t=null;try{t=await getMic();q("#vsn").textContent=""}catch{q("#vsn").textContent="— no microphone access"}devs()};
-  o.querySelectorAll("[data-k]").forEach(c=>c.onchange=()=>{VS[c.dataset.k]=c.checked;vsSave();paint();if(c.dataset.k!="gate"){restart();reMic()}});
+  o.querySelectorAll("[data-k]").forEach(c=>c.onchange=()=>{VS[c.dataset.k]=c.checked;vsSave();paint();if(c.dataset.k=="notif"){if(c.checked&&!window.__TAURI__&&window.Notification&&Notification.permission=="default")Notification.requestPermission()}else if(c.dataset.k!="gate"){restart();reMic()}});
   q("#vspn").onclick=()=>{close();modal("Privacy notice",[],[{label:"Close",fn:()=>{}}]);$("ov").querySelector("h3").insertAdjacentHTML("afterend",`<div style="color:#b5b6ba;font-size:14px;line-height:1.5;max-height:60vh;overflow:auto">${PRIVACY}</div>`)};
   q("#vsdel").onclick=()=>{close();modal("Delete your account?",[{k:"pw",label:"Enter your password to confirm",type:"password"}],[{label:"Cancel",cls:"sec",fn:()=>{}},{label:"Delete My Account",cls:"danger",fn:(v,b)=>{
     b.disabled=true;fetch("/api/delete_account",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({password:v.pw})}).then(async r=>{const d=await r.json().catch(()=>({}));
@@ -1138,8 +1153,9 @@ async function voiceSettings(){
     const fill=(sel,kind,cur,set)=>{const s=q(sel);if(!s)return;const l=d.filter(x=>x.kind==kind);
       s.innerHTML=`<option value="">Default</option>`+l.filter(x=>x.deviceId!="default").map((x,i)=>`<option value="${esc(x.deviceId)}">${esc(x.label||(kind=="audioinput"?"Microphone ":"Speaker ")+(i+1))}</option>`).join("");
       s.value=cur;if(s.value!=cur)s.value="";s.onchange=()=>{set(s.value);vsSave()}};
-    fill("#vsi","audioinput",VS.inId,v=>{VS.inId=v;restart();reMic()});fill("#vso","audiooutput",VS.outId,v=>{VS.outId=v;Object.values(peers).forEach(applyOut)})}
+    fill("#vsi","audioinput",VS.inId,v=>{VS.inId=v;restart();reMic()});fill("#vso","audiooutput",VS.outId,v=>{VS.outId=v;Object.entries(peers).forEach(([u,o])=>applyOut(o,u))})}
   const tm=setInterval(()=>{const c=t||mic;q("#vsb").style.width=(c?Math.max(0,c.db+100):0)+"%";q("#vsb").className=c&&!c.open?"off":""},50);
+  const au=q("#vsauto");if(au){const I=window.__TAURI__.core.invoke;I("autostart_get").then(v=>au.checked=v).catch(()=>{});au.onchange=()=>I("autostart_set",{on:au.checked}).catch(()=>au.checked=!au.checked)}
   devs();restart()}
 $("me").querySelector(".ic").lastElementChild.onclick=voiceSettings;
 let prevMuted=false;
@@ -1147,7 +1163,7 @@ let pm=false,pd=false;
 function applyAV(){
   if(deaf!=pd)beep(deaf?SND.deaf:SND.undeaf);else if(muted!=pm)beep(muted?SND.mute:SND.unmute);pm=muted;pd=deaf; // deafening also mutes your mic, un-deafening restores your previous mute state
   if(local)local.getAudioTracks().forEach(t=>t.enabled=!muted);
-  Object.values(peers).forEach(o=>o.audio.muted=deaf);
+  Object.entries(peers).forEach(([u,o])=>applyOut(o,u));
   $("mic").classList.toggle("off",muted);$("hp").classList.toggle("off",deaf);document.querySelectorAll("#cpanel .cmic").forEach(e=>{e.classList.toggle("off",muted);e.title=muted?"Unmute":"Mute"});
   if(joined)send({type:"vstate",m:muted,d:deaf});
 }
@@ -1171,6 +1187,7 @@ function connect(){ws=new WebSocket((location.protocol=="https:"?"wss://":"ws://
     if(v.type=="groups"){groups=v.groups;for(const k in cv)if(isG(k)&&!gobj(k))delete cv[k];mergeCv();if(isG(vc)&&!gobj(vc))leaveVoice(true);all=all.filter(m=>!isG(m.channel)||gobj(m.channel));if(isG(dmPeer)&&!gobj(dmPeer))dmPeer=null;render();return}
     if(v.type=="gnew"){openDM("g:"+v.id);return}
     if(v.type=="fok"||v.type=="ferr"){fmsg={ok:v.type=="fok",text:v.msg};if(v.type=="fok")faddVal="";render();return}
+    if(v.type=="typing"){if(v.from!=me&&!isBlocked(v.from)){(typers[v.channel]=typers[v.channel]||{})[v.from]=Date.now()+7000;drawTyp()}return}
     if(v.type=="rtc")return onRtc(v);
     if(v.type=="hist"){if(!loadingH.has(v.channel))return; // replies go to all of your open tabs; only the tab that asked uses it
       for(const m of v.msgs)if(!seen.has(m.id)){seen.add(m.id);all.push(m);if((PRIV(m.channel)||chObj(m.channel))&&!m.sys&&m.text.startsWith(E2E))dec(m)}
@@ -1182,10 +1199,16 @@ function connect(){ws=new WebSocket((location.protocol=="https:"?"wss://":"ws://
     else if(v.type=="rx"){const m=all.find(m=>m.id==v.id);if(m)m.reactions=v.reactions}
     else if(!seen.has(v.id)){seen.add(v.id);all.push(v);const dp=(PRIV(v.channel)||chObj(v.channel))&&!v.sys&&v.text.startsWith(E2E)?dec(v):null;
       {const wl=live;Promise.resolve(dp).then(()=>wl&&pingMsg(v))} // only messages that arrive after the initial load (decrypting finishes later, so "live" must be read now)
-      if(live&&(v.channel.startsWith("dm:")||isG(v.channel))&&v.user!=me&&!v.sys){const p=peerOf(v);if(!(mode=="dm"&&dmPeer==p))unread[p]=(unread[p]||0)+1}}
+      if(live&&(v.channel.startsWith("dm:")||isG(v.channel))&&v.user!=me&&!v.sys){const p=peerOf(v);if(!(mode=="dm"&&dmPeer==p&&document.hasFocus()))unread[p]=(unread[p]||0)+1}
+      if(v.user!=me&&typers[v.channel])delete typers[v.channel][v.user]}
     else return;
     render()};
   ws.onclose=()=>{all=[];lo={};Object.keys(hw).forEach(done);cv={};seen=new Set();live=false;leaveVoice(true);if(authed)setTimeout(connect,1000)}}
+let typSent=0;
+function drawTyp(){const k=curKey(),t=typers[k]||{},n=Object.keys(t).filter(u=>t[u]>Date.now());
+  $("typ").textContent=!n.length?"":n.length==1?n[0]+" is typing\u2026":n.length==2?n[0]+" and "+n[1]+" are typing\u2026":n.length==3?n.join(", ")+" are typing\u2026":"Several people are typing\u2026"}
+setInterval(drawTyp,1000);
+$("in").addEventListener("input",e=>{const k=curKey();if(k&&e.target.value&&!e.target.value.startsWith("/")&&Date.now()-typSent>3000){typSent=Date.now();send({type:"typing",channel:k})}});
 $("in").onkeydown=e=>{if(e.key=="ArrowUp"&&!e.target.value){const k=mode=="dm"?dmKey(me,dmPeer):cur,x=all.filter(m=>m.channel==k&&m.user==me&&!m.sys).pop();if(x)startEdit(x.id);return}
   if(e.key=="Enter"&&!upl.length&&(e.target.value.trim()||pend.length)){const ch=mode=="dm"?dmKey(me,dmPeer):cur,txt=e.target.value,pv=PRIV(ch);
     if(pend.some(f=>!!f.k!=pv))return alertBox("Re-attach your files","These files were prepared for a different kind of chat. Remove them and attach them again here.");
@@ -1256,12 +1279,27 @@ async function openMsg(m){
 let rq=0;const later=()=>rq||(rq=requestAnimationFrame(()=>{rq=0;render()}));
 // sound for new direct messages and for @mentions, unless you are looking at that chat right now
 let lastPing=0;
-function pingMsg(m){if(m.sys||m.user==me||Date.now()-new Date(m.ts).getTime()>60000||Date.now()-lastPing<1500)return; // old messages never ping; at most one sound per 1.5 s
-  
-  const priv=m.channel.startsWith("dm:")||isG(m.channel),men=new RegExp("@"+me.replace(/\W/g,"\\$&")+"(?!\\w)","i").test(m.text||"");
-  if(!priv&&!men)return;
+const isMen=t=>new RegExp("@(?:"+me.replace(/\W/g,"\\$&")+"|everyone|here)(?!\\w)","i").test(t||"");
+function pingMsg(m){if(m.sys||m.user==me||Date.now()-new Date(m.ts).getTime()>60000)return; // old messages never ping
+  const priv=m.channel.startsWith("dm:")||isG(m.channel),mn=isMen(m.text);
+  if(!priv&&!mn)return;
   const here=document.hasFocus()&&(priv?mode=="dm"&&dmPeer==peerOf(m):mode!="dm"&&cur==m.channel);
-  if(!here){lastPing=Date.now();beep(men?SND.ment:SND.msg)}}
+  if(here)return;
+  if(!priv){men[m.channel]=(men[m.channel]||0)+1;renderSide()}
+  if(Date.now()-lastPing>1500){lastPing=Date.now();beep(mn?SND.ment:SND.msg)} // at most one sound per 1.5 s
+  if(!document.hasFocus())notify(priv?(isG(m.channel)?dname(peerOf(m)):m.user):m.user+" in #"+((chObj(m.channel)||{}).name||"channel"),(priv&&isG(m.channel)?m.user+": ":"")+(m.text||"sent a file").slice(0,140),m.channel)}
+// desktop notification (a toast) when the window isn't focused; clicking it opens that chat
+function raise(){try{const w=window.__TAURI__.window.getCurrentWindow();w.unminimize();w.show();w.setFocus()}catch{}window.focus()}
+function notify(title,body,ch){if(!VS.notif)return;if(window.__TAURI__)return window.__TAURI__.core.invoke("notify",{title,body}).catch(()=>{});if(!window.Notification||Notification.permission!="granted")return;
+  try{const n=new Notification(title,{body,tag:ch,silent:true});n.onclick=()=>{raise();if(ch.startsWith("dm:")||isG(ch)){const p=ch.startsWith("g:")?ch:ch.split(":").slice(1).find(u=>lc(u)!=lc(me));if(p)openDM(p)}else{const c=chObj(ch);c&&(mode="srv",cur=c.id,view="chat",reply=null,render())}n.close()}}catch{}}
+addEventListener("pointerdown",()=>{if(VS.notif&&!window.__TAURI__&&window.Notification&&Notification.permission=="default")Notification.requestPermission()},{once:true,capture:true}); // the browser only asks after a click
+addEventListener("focus",()=>{let ch=false;if(mode=="dm"&&dmPeer&&unread[dmPeer]){delete unread[dmPeer];ch=true}if(mode!="dm"&&men[cur]){delete men[cur];ch=true}if(ch)renderSide()});
+// taskbar badge (desktop app): a red dot with the number of unread chats / mentions, drawn here and handed over as pixels
+let badgeN=-1;function setBadge(n){if(n==badgeN)return;badgeN=n;
+  document.title=document.title.replace(/^\(\d+\+?\) /,"");if(n)document.title="("+(n>99?"99+":n)+") "+document.title;
+  if(!window.__TAURI__)return;const c=document.createElement("canvas");c.width=c.height=32;const g=c.getContext("2d");
+  if(n){g.fillStyle="#f23f42";g.beginPath();g.arc(16,16,15,0,7);g.fill();g.fillStyle="#fff";g.font="bold "+(n>9?17:22)+"px sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(n>99?"99+":n,16,17)}
+  window.__TAURI__.core.invoke("set_badge",{rgba:n?Array.from(g.getImageData(0,0,32,32).data):[]}).catch(()=>{})}
 async function dec(m){ // decrypt a server message in place; the rest of the app then just sees normal text / files / reply
   m.raw=m.text;m.err=0;m.text="\u{1F512} Decrypting\u2026";m.files=[];
   try{const pl=await openMsg(m);m.pl=pl;m.text=pl.t||"";m.reply=pl.r||null;m.e2e=1;
