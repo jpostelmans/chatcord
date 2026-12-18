@@ -808,7 +808,9 @@ $("nav").onclick=e=>{
   const g=e.target.closest("[data-set]");if(g)return editModal(g.dataset.set);
   const a=e.target.closest("[data-add]");if(a)return addModal(a.dataset.add);
   const c=e.target.closest("[data-ch]");if(c){cur=c.dataset.ch;view="chat";reply=null;return render()}
-  const v=e.target.closest("[data-vc]");if(v){vview=v.dataset.vc;view="voice";reply=null;joinVoice(vview);render();return} // a voice channel opens its own page (people and streams); text channels show only text
+  const v=e.target.closest("[data-vc]");if(v){const id=v.dataset.vc;if(vc==id){vview=id;view="voice";reply=null;render()} // clicking the channel you are already in opens its page
+    else{if(view=="voice")vview=id;joinVoice(id)} // first click only joins: you stay on whatever you were looking at
+    return} // a voice channel opens its own page (people and streams); text channels show only text
   if(e.target.closest("#evrow")){view="events";render()}
 };
 $("side").addEventListener("click",e=>{
