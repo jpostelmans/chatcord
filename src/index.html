@@ -1375,7 +1375,8 @@ function hydrate(){
   const kk=mode=="dm"&&dmPeer?dmKey(me,dmPeer):null;
   if(kk&&!E.off)loadPubs(membersOf(kk)).then(()=>updKwarn(kk));else updKwarn(kk)}
 function updKwarn(kk){const bd=kk&&mode=="dm"&&dmKey(me,dmPeer)==kk?membersOf(kk).filter(n=>E.bad[lc(n)]):[];
-  $("kwarn").innerHTML=bd.map(n=>`<div class="kwarn">\u26a0 <b>${esc(n)}</b>'s encryption key changed. That usually means they reset or switched devices, but it could also mean someone is interfering. Only accept it if you trust the change. <a data-kok="${esc(n)}">Accept new key</a></div>`).join("")}
+  $("kwarn").innerHTML=bd.map(n=>`<div class="kwarn">\u26a0 <b>${esc(n)}</b>'s encryption key changed. That usually means they reset or switched devices, but it could also mean someone is interfering. Only accept it if you trust the change. <a data-kok="${esc(n)}">Accept new key</a> <small data-kf="${esc(lc(n))}" style="opacity:.7"></small></div>`).join("");
+  bd.forEach(async n=>{n=lc(n);try{const[a,b]=await Promise.all([fpr(JSON.parse(localStorage["pin:"+n])),fpr(E.bad[n])]);document.querySelectorAll("#kwarn [data-kf]").forEach(e=>{if(e.dataset.kf==n)e.textContent=`(was ${a.slice(0,9)}, now ${b.slice(0,9)})`})}catch{}})} // the two short fingerprints show whether the friend's key keeps changing or this app keeps forgetting the accepted one
 function acceptKey(n){n=lc(n);const k=E.bad[n];if(!k)return;localStorage["pin:"+n]=jnorm(k);delete E.bad[n];delete E.pairs[n];delete E.pubs[n];delete E.neg[n];loadPub(n).then(()=>{retryFailed();render()})}
 // ---- keys: generated on first login, kept in this browser, backed up with a passphrase
 async function genKeys(){
