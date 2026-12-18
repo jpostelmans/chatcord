@@ -734,7 +734,9 @@ function render(){
   if(dm)$("dsi").placeholder="Search "+dname(dmPeer);
   if(ev){lastKey=null;return renderEvents()}
   if(vv){lastKey=null;const us=st.voice[vview]||[],B=(a,d,cls,t)=>`<button data-vb="${a}" class="${cls}" title="${t}"><svg viewBox="0 0 24 24">${d}</svg></button>`;
-    $("msgs").innerHTML=`<div class="vroom">`+(us.length?us.map(u=>`<div class="vt ${speaking[u]&&speaking[u].on?"sp":""}" data-u="${esc(u)}">${av(u)}<span class="vn">${esc(u)}</span></div>`).join(""):`<p class="none">No one is in here yet.</p>`)+`</div><div class="vbar">${B("mic",'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>'+(muted?'<path d="M4 4l16 16"/>':""),muted?"off":"",muted?"Unmute":"Mute")}${B("sh",'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',screen?"on":"",screen?"Stop Sharing":"Share Your Screen")}${B("end",'<path d="M3 14c4-4 14-4 18 0l-2 3-3-1v-2c-3-1-5-1-8 0v2l-3 1z"/>',"end","Disconnect")}</div>`;return}
+    const h=`<div class="vroom">`+(us.length?us.map(u=>`<div class="vt ${speaking[u]&&speaking[u].on?"sp":""}" data-u="${esc(u)}">${av(u)}<span class="vn">${esc(u)}</span></div>`).join(""):`<p class="none">No one is in here yet.</p>`)+`</div><div class="vbar">${B("mic",'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>'+(muted?'<path d="M4 4l16 16"/>':""),muted?"off":"",muted?"Unmute":"Mute")}${B("sh",'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',screen?"on":"",screen?"Stop Sharing":"Share Your Screen")}${B("end",'<path d="M3 14c4-4 14-4 18 0l-2 3-3-1v-2c-3-1-5-1-8 0v2l-3 1z"/>',"end","Disconnect")}</div>`,m=$("msgs");
+    if(!(m.firstElementChild&&m.firstElementChild.className=="vroom"&&window.__vh===h)){m.innerHTML=h;window.__vh=h} // rebuilding under the cursor (speaking rings change often) would swallow clicks
+    return}
   const nf=dm&&!isG(dmPeer)&&!isFriend(dmPeer);$("in").disabled=nf;$("in").placeholder=nf?"You can only message friends. Add "+dmPeer+" as a friend first.":dm?(isG(dmPeer)?"Message "+dname(dmPeer):"Message @"+dmPeer):"Message #"+c.name;
   if(!dm&&chEnc(cur)){
     if(!ckHas(cur)){lastKey=null;$("in").disabled=true;$("in").placeholder="\u{1F512} Enter this channel's encryption key to read and send messages";$("rbar").style.display="none";
@@ -822,7 +824,7 @@ $("rail").addEventListener("click",e=>{
 });
 $("ban").onclick=e=>{if(e.target.closest("[data-inv]"))inviteModal();else serverMenu()};
 $("vleave").onclick=()=>{leaveVoice();render()};
-document.addEventListener("click",e=>{const b=e.target.closest("[data-vb]");if(!b)return;const a=b.dataset.vb;if(a=="mic")$("mic").click();else if(a=="sh")$("vshare").click();else $("vleave").click();setTimeout(render,50)});
+document.addEventListener("mousedown",e=>{const b=e.target.closest("[data-vb]");if(!b||e.button)return;e.preventDefault();const a=b.dataset.vb;if(a=="mic")$("mic").click();else if(a=="sh")$("vshare").onclick();else $("vleave").onclick(); /* those two are svg icons: no .click() */setTimeout(render,50)});
 $("msgs").addEventListener("click",e=>{
   if(mode!="dm"||!isG(dmPeer))return;const id=+dmPeer.slice(2);
   if(e.target.closest("[data-gadd]"))groupModal(dmPeer);
