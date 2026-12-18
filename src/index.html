@@ -1114,6 +1114,21 @@ function tileMenu(e){const c=e.target.closest(".tile");if(!c)return;e.preventDef
   addEventListener("mousedown",away,true);addEventListener("keydown",esc,true);addEventListener("blur",close)}
 $("stage").oncontextmenu=$("cps").oncontextmenu=tileMenu;
 // right click a person in a call: mute them for yourself, and their volume
+// right-click a person in the member list: profile, mention, message, mute, copy name, and (owner) kick
+document.addEventListener("contextmenu",e=>{const t=e.target.closest("#mem .mm[data-u]");if(!t||mode!="srv"||!st.srv)return;e.preventDefault();document.getElementById("cm")?.remove();
+  const u=t.dataset.u,self=lc(u)==lc(me),own=lc(st.srv.owner)==lc(me),m=document.createElement("div");m.id="cm";
+  m.innerHTML=[["pro","Profile"],["men","Mention"],...self?[]:[["dm","Message"]],0,...self?[]:[[isMu(u)?"unmu":"mu",isMu(u)?"Unmute":"Mute"]],["cp","Copy Username"],...own&&!self?[0,["kick","Kick "+esc(u),"dng"]]:[]]
+    .map(x=>x?`<div class="ci ${x[2]||""}" data-a="${x[0]}">${x[1]}</div>`:'<hr style="border:0;border-top:1px solid #1e1e1e;margin:6px 0">').join("");
+  document.body.appendChild(m);m.style.left=Math.min(e.clientX,innerWidth-m.offsetWidth-8)+"px";m.style.top=Math.min(e.clientY,innerHeight-m.offsetHeight-8)+"px";
+  const close=()=>{m.remove();removeEventListener("mousedown",away,true);removeEventListener("keydown",kd,true);removeEventListener("blur",close)},away=ev=>{if(!m.contains(ev.target))close()},kd=ev=>{if(ev.key=="Escape")close()};
+  m.onclick=ev=>{const a=ev.target.closest("[data-a]")?.dataset.a;if(!a)return;close();
+    if(a=="pro")t.dispatchEvent(new MouseEvent("click",{bubbles:true}));
+    else if(a=="men"){const i=$("in");i.value=(i.value&&!/\s$/.test(i.value)?i.value+" ":i.value)+"@"+u+" ";i.focus();i.dispatchEvent(new Event("input",{bubbles:true}))}
+    else if(a=="dm")openDM(u);
+    else if(a=="mu"||a=="unmu"){const l=lc(u);VS.mu=a=="unmu"?VS.mu.filter(x=>x!=l):[...VS.mu,l];Object.entries(peers).filter(([k])=>lc(k)==l).forEach(([k,o])=>applyOut(o,k));vsSave();renderSide()}
+    else if(a=="cp"){try{navigator.clipboard.writeText(u)}catch{}}
+    else if(a=="kick"){modal("Kick "+u+" from "+st.srv.name+"?",[],[cancel,{label:"Kick",cls:"danger",fn:()=>send({type:"server_kick",id:csid,name:u})}]);note(u+" loses access to this server's channels. They can join again with the invite code, so use New code in Invite to Server if you want to keep them out.")}};
+  addEventListener("mousedown",away,true);addEventListener("keydown",kd,true);addEventListener("blur",close)});
 document.addEventListener("contextmenu",e=>{const t=e.target.closest(".cpm[data-u],.vu[data-u]");if(!t||t.dataset.u==me||e.target.closest(".tile"))return;e.preventDefault();document.getElementById("cm")?.remove();
   const u=t.dataset.u,m=document.createElement("div");m.id="cm";
   const redo=()=>{Object.entries(peers).filter(([k])=>lc(k)==lc(u)).forEach(([k,o])=>applyOut(o,k));vsSave();drawCall();renderSide()};

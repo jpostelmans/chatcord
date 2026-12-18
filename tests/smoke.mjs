@@ -119,6 +119,12 @@ ok(!b.msgs.some(m => m.type == "ring" && m.channel == "g:999"), "cannot ring a g
 b.send({ type: "server_ren", id: sj.id, name: "Hijacked" }); await sleep(300); ok(state().servers[0].name == "Smoke Server", "only the owner renames");
 o.send({ type: "server_ren", id: sj.id, name: "Renamed" }); await sleep(300); ok(bstate().servers[0].name == "Renamed", "owner renames the server (members see it)");
 const oldCode = state().servers[0].code; o.send({ type: "server_code", id: sj.id }); await sleep(300); ok(state().servers[0].code != oldCode, "owner can reset the invite code");
+b.send({ type: "server_kick", id: sj.id, name: "smokeowner" }); o.send({ type: "server_kick", id: sj.id, name: "smokeowner" }); await sleep(300);
+ok(state().servers.length == 1 && state().servers[0].members.includes("smokeowner"), "nobody can kick the owner, and members can't kick anyone");
+b.send({ type: "server_kick", id: sj.id, name: "smokeowner" }); c.send({ type: "server_kick", id: sj.id, name: "smokebob" }); await sleep(300); ok(bstate().servers.length == 1, "only the owner kicks");
+o.send({ type: "server_kick", id: sj.id, name: "smokebob" }); await sleep(400);
+ok(bstate().servers.length == 0 && b.msgs.filter(m => m.type == "serr").some(m => /removed/.test(m.msg)) && !state().servers[0].members.includes("smokebob"), "the owner kicks a member (who is told)");
+b.send({ type: "server_join", code: state().servers[0].code }); await sleep(400); ok(bstate().servers.length == 1, "a kicked member can return with the code");
 o.send({ type: "server_leave", id: sj.id }); await sleep(300); ok(state().servers.length == 1 && o.msgs.filter(m => m.type == "serr").length >= 1, "the owner can't leave their own server");
 b.send({ type: "server_leave", id: sj.id }); await sleep(300); ok(bstate().servers.length == 0 && bstate().channels.length == 0, "a member can leave");
 const b2 = await open(bob.cookie); ok(!b2.msgs.some(m => m.channel == R || m.channel == G), "after leaving, the old messages are no longer sent"); b2.close();

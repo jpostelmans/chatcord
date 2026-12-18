@@ -641,6 +641,17 @@ fn handle(a: &App, vu: &Mutex<Vec<String>>, user: &str, v: Value) -> Option<Out>
             leave_all(a, &mut s, user); vu.lock().unwrap().retain(|u| u != user);
             st(&s)
         }
+        "server_kick" => { // the owner removes a member (they can come back with the invite code, so the owner resets it to keep them out)
+            let sid = v["id"].as_i64()?;
+            let owner = s.srv_owner(sid).filter(|o| o.eq_ignore_ascii_case(user))?;
+            let t = s.canon(&field(&v, "name", 32))?;
+            if t.eq_ignore_ascii_case(&owner) || !s.in_srv(sid, &t) { return None; }
+            s.exec("DELETE FROM smem WHERE sid=?1 AND name=?2", rusqlite::params![sid, t]);
+            leave_all(a, &mut s, &t);
+            push_state(a, &s);
+            let n: String = s.db.query_row("SELECT name FROM servers WHERE id=?1", [sid], |r| r.get(0)).unwrap_or_default();
+            Some(Out::only(vec![t.to_lowercase()], json!({"type": "serr", "msg": format!("You were removed from {n}.")}).to_string()))
+        }
         "server_ren" | "server_code" | "server_del" => {
             let sid = v["id"].as_i64()?;
             if !s.srv_owner(sid).is_some_and(|o| o.eq_ignore_ascii_case(user)) { return None; }
