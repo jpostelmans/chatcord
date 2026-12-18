@@ -53,9 +53,31 @@ impl Inner {
     fn save_msg(&self, i: usize) {
         self.exec("REPLACE INTO msgs VALUES (?1, ?2)", (i as i64, self.log[i].to_string()));
     }
-    // the first account ever registered owns the server
-    fn owner(&self) -> Option<String> {
-        self.db.query_row("SELECT name FROM users ORDER BY rowid LIMIT 1", [], |r| r.get(0)).ok()
+    // ---- servers: each has an owner and members (table smem); a channel belongs to one (its "sid"). Nobody is in any server until they create one or join with its invite code.
+    fn sid_of(&self, ch: &str) -> Option<i64> { self.channels.iter().find(|c| c["id"].as_str() == Some(ch))?["sid"].as_i64() }
+    fn smembers(&self, sid: i64) -> Vec<String> {
+        let Ok(mut q) = self.db.prepare("SELECT name FROM smem WHERE sid=?1 ORDER BY rowid") else { return vec![] };
+        q.query_map([sid], |r| r.get::<_, String>(0)).map(|r| r.filter_map(|x| x.ok()).collect()).unwrap_or_default()
+    }
+    fn in_srv(&self, sid: i64, u: &str) -> bool { self.db.query_row("SELECT 1 FROM smem WHERE sid=?1 AND name=?2", rusqlite::params![sid, u], |_| Ok(())).is_ok() }
+    fn srv_owner(&self, sid: i64) -> Option<String> { self.db.query_row("SELECT owner FROM servers WHERE id=?1", [sid], |r| r.get(0)).ok() }
+    fn my_srvs(&self, u: &str) -> Vec<i64> {
+        let Ok(mut q) = self.db.prepare("SELECT sid FROM smem WHERE name=?1 ORDER BY rowid") else { return vec![] };
+        q.query_map([u], |r| r.get::<_, i64>(0)).map(|r| r.filter_map(|x| x.ok()).collect()).unwrap_or_default()
+    }
+    // the lowercase members of the server a channel belongs to, if `user` is one of them
+    fn chan_to(&self, ch: &str, user: &str) -> Option<Vec<String>> {
+        let sid = self.sid_of(ch)?;
+        self.in_srv(sid, user).then(|| self.smembers(sid).iter().map(|u| u.to_lowercase()).collect())
+    }
+    fn chan_owner(&self, ch: &str, user: &str) -> bool { self.sid_of(ch).and_then(|sid| self.srv_owner(sid)).is_some_and(|o| o.eq_ignore_ascii_case(user)) }
+    // everyone `u` may know exists: themselves, their servers' members, friends, pending requests, group co-members (lowercase)
+    fn known(&self, u: &str) -> std::collections::HashSet<String> {
+        let mut k: std::collections::HashSet<String> = [u.to_lowercase()].into();
+        for sid in self.my_srvs(u) { k.extend(self.smembers(sid).iter().map(|x| x.to_lowercase())); }
+        for sql in ["SELECT CASE WHEN a=?1 THEN b ELSE a END FROM friends WHERE a=?1 OR b=?1", "SELECT from_u FROM freq WHERE to_u=?1", "SELECT to_u FROM freq WHERE from_u=?1",
+                    "SELECT name FROM gm WHERE gid IN (SELECT gid FROM gm WHERE name=?1)"] { k.extend(self.names(sql, u).iter().map(|x| x.to_lowercase())); }
+        k
     }
     fn users(&self) -> Vec<String> {
         let mut q = self.db.prepare("SELECT name FROM users ORDER BY name COLLATE NOCASE").unwrap();
@@ -137,18 +159,29 @@ impl Inner {
         }
         m
     }
-    fn state(&self) -> String {
-        let flags: serde_json::Map<String, Value> =
-            self.flags.iter().map(|(u, (m, d))| (u.clone(), json!({"m": m, "d": d}))).collect();
-        let mut online: Vec<&String> = self.online.keys().filter(|u| self.status.get(*u) != Some(&true)).collect();
+    // one user's view: only their servers' channels / events / voice, and only the people they may know about
+    fn state_for(&self, u: &str) -> String {
+        let sids = self.my_srvs(u);
+        let servers: Vec<Value> = sids.iter().filter_map(|&id| self.db.query_row("SELECT name, owner, code FROM servers WHERE id=?1", [id],
+            |r| Ok(json!({"id": id, "name": r.get::<_, String>(0)?, "owner": r.get::<_, String>(1)?, "code": r.get::<_, String>(2)?, "members": self.smembers(id)}))).ok()).collect();
+        let mine = |v: &Value| v["sid"].as_i64().is_some_and(|s| sids.contains(&s));
+        let channels: Vec<&Value> = self.channels.iter().filter(|c| mine(c)).collect();
+        let events: Vec<&Value> = self.events.iter().filter(|e| mine(e)).collect();
+        let known = self.known(u);
+        let kn = |n: &str| known.contains(&n.to_lowercase());
+        let mut online: Vec<&String> = self.online.keys().filter(|n| self.status.get(*n) != Some(&true) && kn(n)).collect();
         online.sort();
-        let away: Vec<&String> = online.iter().copied().filter(|u| self.status.get(*u) == Some(&false)).collect();
-        let voice: HashMap<&String, &Vec<String>> = self.voice.iter().filter(|(k, _)| !is_call(k)).collect();
-        json!({"type": "state", "channels": self.channels, "events": self.events, "voice": voice, "flags": flags,
-               "owner": self.owner(), "users": self.users(), "online": online, "away": away, "avatars": self.avatars(),
+        let away: Vec<&String> = online.iter().copied().filter(|n| self.status.get(*n) == Some(&false)).collect();
+        let voice: HashMap<&String, &Vec<String>> = self.voice.iter().filter(|(k, _)| !is_call(k) && channels.iter().any(|c| c["id"].as_str() == Some(k.as_str()))).collect();
+        let flags: serde_json::Map<String, Value> = self.flags.iter().filter(|(n, _)| kn(n)).map(|(n, (m, d))| (n.clone(), json!({"m": m, "d": d}))).collect();
+        let avatars: serde_json::Map<String, Value> = self.avatars().into_iter().filter(|(n, _)| known.contains(n)).collect();
+        json!({"type": "state", "servers": servers, "channels": channels, "events": events, "voice": voice, "flags": flags,
+               "users": self.users().into_iter().filter(|n| kn(n)).collect::<Vec<_>>(), "online": online, "away": away, "avatars": avatars,
                "gifkey": std::env::var("CHATCORD_GIPHY_KEY").ok().filter(|k| !k.trim().is_empty())}).to_string()
     }
 }
+// everyone online gets their own view (the views differ per person, so there is no single state to broadcast)
+fn push_state(a: &App, s: &Inner) { for u in s.online.keys() { let _ = a.tx.send(Out::only(vec![u.to_lowercase()], s.state_for(u))); } }
 
 // what goes through the broadcast channel: `to` = lowercase usernames allowed to receive it, None = everyone
 #[derive(Clone)]
@@ -188,7 +221,6 @@ struct Cred { username: String, password: String, #[serde(default)] invite: Stri
 
 #[tokio::main]
 async fn main() {
-    let ch = |id: &str, name: &str, kind: &str| json!({"id": id, "name": name, "kind": kind});
     let db = Connection::open(std::env::var("CHATCORD_DB").unwrap_or("chatcord.db".into())).expect("open db");
     db.execute_batch("CREATE TABLE IF NOT EXISTS msgs(id INTEGER PRIMARY KEY, json TEXT NOT NULL);
                       CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT NOT NULL);
@@ -203,7 +235,9 @@ async fn main() {
                       CREATE TABLE IF NOT EXISTS prefs(name TEXT PRIMARY KEY COLLATE NOCASE, v TEXT NOT NULL);
                       CREATE TABLE IF NOT EXISTS avatars(name TEXT PRIMARY KEY COLLATE NOCASE, fid TEXT NOT NULL);
                       CREATE TABLE IF NOT EXISTS ckshare(channel TEXT, to_u TEXT COLLATE NOCASE, from_u TEXT, blob TEXT, PRIMARY KEY(channel, to_u));
-                      CREATE TABLE IF NOT EXISTS freq(from_u TEXT COLLATE NOCASE, to_u TEXT COLLATE NOCASE, PRIMARY KEY(from_u, to_u));").expect("init db");
+                      CREATE TABLE IF NOT EXISTS freq(from_u TEXT COLLATE NOCASE, to_u TEXT COLLATE NOCASE, PRIMARY KEY(from_u, to_u));
+                      CREATE TABLE IF NOT EXISTS servers(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, owner TEXT NOT NULL COLLATE NOCASE, code TEXT NOT NULL);
+                      CREATE TABLE IF NOT EXISTS smem(sid INTEGER, name TEXT COLLATE NOCASE, PRIMARY KEY(sid, name));").expect("init db");
     // sessions made before expiry existed get a fresh 30 days
     let _ = db.execute("ALTER TABLE sessions ADD COLUMN created INTEGER NOT NULL DEFAULT 0", []);
     let _ = db.execute("UPDATE sessions SET created=?1 WHERE created=0", [now()]);
@@ -211,10 +245,17 @@ async fn main() {
         let v: String = db.query_row("SELECT v FROM meta WHERE k=?1", [k], |r| r.get(0)).ok()?;
         serde_json::from_str(&v).ok()
     };
-    let channels = meta("channels").and_then(|v| v.as_array().cloned()).unwrap_or_else(|| vec![
-        ch("general", "general", "text"), ch("random", "random", "text"), ch("dev", "dev", "text"),
-        ch("lounge", "Lounge", "voice"), ch("gaming", "Gaming", "voice")]);
-    let events = meta("events").and_then(|v| v.as_array().cloned()).unwrap_or_default();
+    let mut channels = meta("channels").and_then(|v| v.as_array().cloned()).unwrap_or_default();
+    let mut events = meta("events").and_then(|v| v.as_array().cloned()).unwrap_or_default();
+    // an install from before servers existed: its channels become server 1 "Chatcord", owned by jordyk (or the first account), with every current account as a member
+    if db.query_row("SELECT 1 FROM servers", [], |_| Ok(())).is_err() && !channels.is_empty() {
+        let owner: Option<String> = db.query_row("SELECT name FROM users WHERE name='jordyk'", [], |r| r.get(0)).or_else(|_| db.query_row("SELECT name FROM users ORDER BY rowid LIMIT 1", [], |r| r.get(0))).ok();
+        if let Some(o) = owner {
+            let _ = db.execute("INSERT INTO servers(id, name, owner, code) VALUES(1, 'Chatcord', ?1, ?2)", (&o, rand_hex(6)));
+            let _ = db.execute("INSERT OR IGNORE INTO smem SELECT 1, name FROM users", []);
+            for c in channels.iter_mut().chain(events.iter_mut()) { c["sid"] = 1.into(); }
+        }
+    }
     let next = meta("next").and_then(|v| v.as_u64()).unwrap_or(0);
     let log: Vec<Value> = db.prepare("SELECT json FROM msgs ORDER BY id").unwrap()
         .query_map([], |r| r.get::<_, String>(0)).unwrap()
@@ -404,10 +445,10 @@ async fn delete_account(State(a): State<App>, ConnectInfo(addr): ConnectInfo<Soc
     let row: Option<(String, String, bool)> = {
         let s = a.s.lock().unwrap();
         s.user_of(&cookie_tok(&headers).unwrap_or_default()).and_then(|n| s.db.query_row("SELECT name, hash FROM users WHERE name=?1", [&n], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))).ok())
-            .map(|(n, h)| { let own = s.owner().as_deref() == Some(n.as_str()); (n, h, own) })
+            .map(|(n, h)| { let own = s.db.query_row("SELECT 1 FROM servers WHERE owner=?1", [&n], |_| Ok(())).is_ok(); (n, h, own) })
     };
     let Some((name, hash, is_owner)) = row else { return err(StatusCode::UNAUTHORIZED, "You're not logged in"); };
-    if is_owner { return err(StatusCode::FORBIDDEN, "The server owner can't delete their account"); }
+    if is_owner { return err(StatusCode::FORBIDDEN, "You own a server. Delete it first (server menu) before deleting your account"); }
     let pw = d.password;
     let good = tokio::task::spawn_blocking(move || PasswordHash::new(&hash).map(|p| Argon2::default().verify_password(pw.as_bytes(), &p).is_ok()).unwrap_or(false)).await.unwrap_or(false);
     if !good { a.lim.hit(&k); tokio::time::sleep(Duration::from_millis(400)).await; return err(StatusCode::UNAUTHORIZED, "That password isn't right"); }
@@ -435,11 +476,11 @@ fn erase_user(a: &App, s: &mut Inner, name: &str) {
         }
     }
     for q in ["DELETE FROM files WHERE owner=?1", "DELETE FROM friends WHERE a=?1 OR b=?1", "DELETE FROM freq WHERE from_u=?1 OR to_u=?1",
-              "DELETE FROM blocks WHERE by_u=?1 OR who=?1", "DELETE FROM keys WHERE name=?1", "DELETE FROM avatars WHERE name=?1", "DELETE FROM ckshare WHERE to_u=?1 OR from_u=?1", "DELETE FROM sessions WHERE name=?1", "DELETE FROM users WHERE name=?1"] { s.exec(q, [name]); }
+              "DELETE FROM blocks WHERE by_u=?1 OR who=?1", "DELETE FROM keys WHERE name=?1", "DELETE FROM avatars WHERE name=?1", "DELETE FROM ckshare WHERE to_u=?1 OR from_u=?1", "DELETE FROM sessions WHERE name=?1", "DELETE FROM smem WHERE name=?1", "DELETE FROM users WHERE name=?1"] { s.exec(q, [name]); }
     s.voice.values_mut().for_each(|l| l.retain(|u| !u.eq_ignore_ascii_case(name)));
     s.voice.retain(|_, l| !l.is_empty());
     s.flags.remove(name);
-    let _ = a.tx.send(Out::all(s.state()));
+    push_state(a, s);
     for u in contacts { let _ = a.tx.send(Out::only(vec![u.to_lowercase()], s.friends_json(&u))); }
 }
 
@@ -451,10 +492,11 @@ async fn logout(State(a): State<App>, headers: HeaderMap) -> Response {
 // ---- websocket
 fn is_call(k: &str) -> bool { k.starts_with("g:") || k.starts_with("dm:") }
 fn gid(ch: &str) -> Option<i64> { ch.strip_prefix("g:")?.parse().ok() }
-fn visible(s: &Inner, m: &Value, me: &str) -> bool {
+fn visible(s: &Inner, m: &Value, me: &str, sids: &std::collections::HashSet<i64>) -> bool {
     let ch = m["channel"].as_str().unwrap_or("");
     if let Some(g) = gid(ch) { return s.in_group(g, me); }
-    dm_parts(ch).map_or(true, |(a, b)| a == me || b == me)
+    if let Some((a, b)) = dm_parts(ch) { return a == me || b == me; }
+    s.sid_of(ch).is_some_and(|sid| sids.contains(&sid)) // a server channel: only its members (and nobody once the channel is gone)
 }
 
 // ---- history paging: on connect each chat sends only its newest messages (plus anything pinned); the page asks for older ones with {type:"hist"}.
@@ -462,10 +504,11 @@ fn visible(s: &Inner, m: &Value, me: &str) -> bool {
 fn page_size() -> usize { std::env::var("CHATCORD_PAGE").ok().and_then(|v| v.parse().ok()).filter(|n| *n > 0).unwrap_or(50) }
 fn recent(s: &Inner, me: &str) -> (Vec<String>, serde_json::Map<String, Value>) {
     let page = page_size();
+    let sids: std::collections::HashSet<i64> = s.my_srvs(me).into_iter().collect();
     let (mut cnt, mut lo, mut more): (HashMap<&str, usize>, HashMap<&str, usize>, std::collections::HashSet<&str>) = Default::default();
     let mut out = vec![];
     for (i, m) in s.log.iter().enumerate().rev() { // ids are log positions
-        if m["del"] == true || !visible(s, m, me) { continue; }
+        if m["del"] == true || !visible(s, m, me, &sids) { continue; }
         let ch = m["channel"].as_str().unwrap_or("");
         let c = cnt.entry(ch).or_default();
         if *c < page { *c += 1; lo.insert(ch, i); out.push(m.to_string()); }
@@ -481,8 +524,9 @@ fn history(s: &Inner, me: &str, v: &Value) -> Option<Out> {
     let (limit, until) = ((v["limit"].as_u64().unwrap_or(50).min(100)) as usize, v["until"].as_u64());
     let mut got: Vec<&Value> = vec![];
     let mut more = false;
+    let sids: std::collections::HashSet<i64> = s.my_srvs(me).into_iter().collect();
     for m in s.log[..before].iter().rev() {
-        if m["channel"].as_str() != Some(ch) || m["del"] == true || !visible(s, m, me) { continue; }
+        if m["channel"].as_str() != Some(ch) || m["del"] == true || !visible(s, m, me, &sids) { continue; }
         let id = m["id"].as_u64().unwrap_or(0);
         if match until { Some(u) => id >= u && got.len() < 5000, None => got.len() < limit } { got.push(m); } else { more = true; break; }
     }
@@ -502,9 +546,9 @@ async fn conn(sock: WebSocket, a: App, who: Option<String>) { // who: decided at
     let init: Vec<String> = {
         let mut s = a.s.lock().unwrap();
         *s.online.entry(user.clone()).or_default() += 1;
-        let _ = a.tx.send(Out::all(s.state())); // tell everyone this user is online
+        push_state(&a, &s); // tell everyone this user is online
         let (hist, lo) = recent(&s, &me);
-        [json!({"type": "hello", "user": user}).to_string(), s.state()].into_iter()
+        [json!({"type": "hello", "user": user}).to_string(), s.state_for(&user)].into_iter()
             .chain(hist)
             .chain(s.calls_json(&user))
             .chain([s.friends_json(&user), s.groups_json(&user), json!({"type": "ready", "lo": lo}).to_string()]) // history is done; later messages are live
@@ -540,7 +584,7 @@ async fn conn(sock: WebSocket, a: App, who: Option<String>) { // who: decided at
     let mut s = a.s.lock().unwrap();
     for u in &gone { leave_all(&a, &mut s, u); }
     match s.online.get_mut(&user) { Some(n) if *n > 1 => *n -= 1, _ => { s.online.remove(&user); } }
-    let _ = a.tx.send(Out::all(s.state()));
+    push_state(&a, &s);
 }
 
 fn cut(s: &str, n: usize) -> String { s.chars().take(n).collect() }
@@ -565,10 +609,64 @@ fn dm_parts(ch: &str) -> Option<(String, String)> {
 // returns what to broadcast, if anything changed. `user` is the authenticated sender, never taken from the payload
 fn handle(a: &App, vu: &Mutex<Vec<String>>, user: &str, v: Value) -> Option<Out> {
     let mut s = a.s.lock().unwrap();
-    let owner = s.owner().as_deref() == Some(user);
-    let st = |s: &Inner| Some(Out::all(s.state()));
+    let st = |s: &Inner| -> Option<Out> { push_state(a, s); None };
+    let me_only = |body: Value| Some(Out::only(vec![user.to_lowercase()], body.to_string()));
     match v["type"].as_str().unwrap_or("") {
-        "chan_add" | "chan_ren" | "chan_del" | "chan_enc" | "ck_share" if !owner => None,
+        "chan_ren" | "chan_del" | "chan_enc" if !s.chan_owner(&field(&v, "id", 32), user) => None, // only the owner of the channel's server
+        // ---- servers
+        "server_new" => {
+            let name = field(&v, "name", 32);
+            let owned: i64 = s.db.query_row("SELECT count(*) FROM servers WHERE owner=?1", [user], |r| r.get(0)).unwrap_or(0);
+            if name.is_empty() || owned >= 10 { return None; }
+            s.exec("INSERT INTO servers(name, owner, code) VALUES(?1, ?2, ?3)", (&name, user, rand_hex(6)));
+            let sid = s.db.last_insert_rowid();
+            s.exec("INSERT INTO smem VALUES(?1, ?2)", rusqlite::params![sid, user]);
+            for (n, k) in [("general", "text"), ("General", "voice")] { s.next += 1; let id = format!("c{}", s.next); s.channels.push(json!({"id": id, "name": n, "kind": k, "sid": sid})); }
+            s.save_meta();
+            push_state(a, &s);
+            me_only(json!({"type": "sjoined", "id": sid}))
+        }
+        "server_join" => {
+            let code = field(&v, "code", 16).to_lowercase();
+            // ponytail: 48-bit random codes + the per-connection message limit make guessing pointless; no per-code rate limit
+            match s.db.query_row("SELECT id FROM servers WHERE code=?1", [&code], |r| r.get::<_, i64>(0)) {
+                Ok(sid) => { s.exec("INSERT OR IGNORE INTO smem VALUES(?1, ?2)", rusqlite::params![sid, user]); push_state(a, &s); me_only(json!({"type": "sjoined", "id": sid})) }
+                Err(_) => me_only(json!({"type": "serr", "msg": "That invite code isn't valid."})),
+            }
+        }
+        "server_leave" => {
+            let sid = v["id"].as_i64()?;
+            if s.srv_owner(sid).is_some_and(|o| o.eq_ignore_ascii_case(user)) { return me_only(json!({"type": "serr", "msg": "Owners can't leave their own server. Delete it instead."})); }
+            s.exec("DELETE FROM smem WHERE sid=?1 AND name=?2", rusqlite::params![sid, user]);
+            leave_all(a, &mut s, user); vu.lock().unwrap().retain(|u| u != user);
+            st(&s)
+        }
+        "server_ren" | "server_code" | "server_del" => {
+            let sid = v["id"].as_i64()?;
+            if !s.srv_owner(sid).is_some_and(|o| o.eq_ignore_ascii_case(user)) { return None; }
+            match v["type"].as_str().unwrap_or("") {
+                "server_ren" => { let n = field(&v, "name", 32); if n.is_empty() { return None; } s.exec("UPDATE servers SET name=?2 WHERE id=?1", rusqlite::params![sid, n]); }
+                "server_code" => s.exec("UPDATE servers SET code=?2 WHERE id=?1", rusqlite::params![sid, rand_hex(6)]),
+                _ => {
+                    let ids: Vec<String> = s.channels.iter().filter(|c| c["sid"].as_i64() == Some(sid)).filter_map(|c| c["id"].as_str().map(String::from)).collect();
+                    for i in 0..s.log.len() { // the server's messages (and their files) go with it
+                        if s.log[i]["channel"].as_str().is_some_and(|c| ids.iter().any(|x| x == c)) && s.log[i]["del"] != true {
+                            for f in s.log[i]["files"].as_array().cloned().unwrap_or_default() { s.exec("DELETE FROM files WHERE id=?1", [f["id"].as_str().unwrap_or("")]); }
+                            let m = &mut s.log[i];
+                            m["files"] = json!([]); m["del"] = true.into(); m["text"] = "".into(); m["reactions"] = json!({}); m["reply"] = Value::Null; m["pinned"] = false.into();
+                            s.save_msg(i);
+                        }
+                    }
+                    for id in &ids { s.exec("DELETE FROM ckshare WHERE channel=?1", [id]); s.voice.remove(id); }
+                    s.channels.retain(|c| c["sid"].as_i64() != Some(sid));
+                    s.events.retain(|e| e["sid"].as_i64() != Some(sid));
+                    s.exec("DELETE FROM smem WHERE sid=?1", [sid]);
+                    s.exec("DELETE FROM servers WHERE id=?1", [sid]);
+                    s.save_meta();
+                }
+            }
+            st(&s)
+        }
         "react" => react(&mut s, &v, user),
         "pubkey_set" => { // public half of the user's end-to-end identity key; the private half never leaves their browser
             let k = pubkey_norm(&v["jwk"])?;
@@ -624,11 +722,12 @@ fn handle(a: &App, vu: &Mutex<Vec<String>>, user: &str, v: Value) -> Option<Out>
         "group_new" | "group_add" | "group_leave" | "group_kick" | "group_rename" => group(a, &mut s, user, &v),
         "chan_add" => {
             let name = slug(&field(&v, "name", 32));
-            if name.is_empty() { return None; }
+            let sid = v["sid"].as_i64()?;
+            if name.is_empty() || !s.srv_owner(sid).is_some_and(|o| o.eq_ignore_ascii_case(user)) { return None; }
             let kind = if v["kind"] == "voice" { "voice" } else { "text" };
             s.next += 1;
             let id = format!("c{}", s.next);
-            s.channels.push(json!({"id": id, "name": name, "kind": kind}));
+            s.channels.push(json!({"id": id, "name": name, "kind": kind, "sid": sid}));
             s.save_meta();
             st(&s)
         }
@@ -649,11 +748,14 @@ fn handle(a: &App, vu: &Mutex<Vec<String>>, user: &str, v: Value) -> Option<Out>
             s.save_meta();
             st(&s)
         }
-        // the owner hands a channel's keys to one person: the blob is locked to that person's own encryption key, the server just holds it until they collect it
+        // a member hands a channel's keys to another member: the blob is locked to that person's own encryption key, the server just holds it until they collect it
         "ck_share" => {
             let ch = field(&v, "channel", 32);
             let to = s.canon(&field(&v, "to", 32))?;
             if !s.channels.iter().any(|c| c["id"].as_str() == Some(&ch) && c["enc"] == true) { return None; }
+            // any member can pass a key on to another member of the same server (the blob is locked to the receiver; the server can't read it)
+            let sid = s.sid_of(&ch)?;
+            if !s.in_srv(sid, user) || !s.in_srv(sid, &to) { return None; }
             let blob = v["blob"].as_str().filter(|b| b.len() < 8000)?.to_string();
             s.exec("REPLACE INTO ckshare VALUES(?1, ?2, ?3, ?4)", rusqlite::params![ch, to, user, blob]);
             Some(Out::only(vec![to.to_lowercase()], json!({"type": "ck", "list": [{"channel": ch, "from": user, "blob": blob}]}).to_string()))
@@ -675,8 +777,9 @@ fn handle(a: &App, vu: &Mutex<Vec<String>>, user: &str, v: Value) -> Option<Out>
         "chan_del" => {
             let id = field(&v, "id", 32);
             let is_text = find(&mut s, &id)?["kind"] == "text";
-            let texts = s.channels.iter().filter(|c| c["kind"] == "text").count();
-            if is_text && texts <= 1 { return None; } // always keep one text channel
+            let sid = s.sid_of(&id);
+            let texts = s.channels.iter().filter(|c| c["kind"] == "text" && c["sid"].as_i64() == sid).count();
+            if is_text && texts <= 1 { return None; } // always keep one text channel per server
             s.channels.retain(|c| c["id"].as_str() != Some(&id));
             s.exec("DELETE FROM ckshare WHERE channel=?1", [&id]);
             s.voice.remove(&id);
@@ -687,7 +790,9 @@ fn handle(a: &App, vu: &Mutex<Vec<String>>, user: &str, v: Value) -> Option<Out>
             let (title, when) = (field(&v, "title", 60), field(&v, "when", 40));
             if title.is_empty() || when.is_empty() { return None; }
             s.next += 1;
-            let e = json!({"id": s.next, "title": title, "when": when, "desc": field(&v, "desc", 300), "user": user});
+            let sid = v["sid"].as_i64()?;
+            if !s.in_srv(sid, user) { return None; }
+            let e = json!({"id": s.next, "title": title, "when": when, "desc": field(&v, "desc", 300), "user": user, "sid": sid});
             s.events.push(e);
             s.save_meta();
             st(&s)
@@ -703,7 +808,7 @@ fn handle(a: &App, vu: &Mutex<Vec<String>>, user: &str, v: Value) -> Option<Out>
             vu.lock().unwrap().retain(|u| u != user);
             if let Some(ch) = v["channel"].as_str() {
                 let call = is_call(ch).then(|| s.call_members(ch)).flatten();
-                let ok = s.channels.iter().any(|c| c["id"].as_str() == Some(ch) && c["kind"] == "voice")
+                let ok = s.channels.iter().any(|c| c["id"].as_str() == Some(ch) && c["kind"] == "voice" && c["sid"].as_i64().is_some_and(|sid| s.in_srv(sid, user)))
                     || call.as_ref().is_some_and(|m| m.iter().any(|u| u.eq_ignore_ascii_case(user)));
                 if ok {
                     s.voice.entry(ch.to_string()).or_default().push(user.to_string());
@@ -740,7 +845,7 @@ fn handle(a: &App, vu: &Mutex<Vec<String>>, user: &str, v: Value) -> Option<Out>
             if is_call(&ch) {
                 let m = s.call_members(&ch).filter(|m| m.iter().any(|u| u.eq_ignore_ascii_case(user)))?;
                 Some(Out::only(m.iter().filter(|u| !u.eq_ignore_ascii_case(user)).map(|u| u.to_lowercase()).collect(), body))
-            } else if s.channels.iter().any(|c| c["id"].as_str() == Some(ch.as_str())) { Some(Out::all(body)) } else { None }
+            } else { s.chan_to(&ch, user).map(|m| Out::only(m, body)) }
         }
         "ping" => v["t"].as_u64().map(|t| Out::only(vec![user.to_lowercase()], json!({"type": "pong", "t": t}).to_string())), // heartbeat; with a timestamp it is also answered so the page can show its latency to the server
         _ => add_msg(&mut s, user, v),
@@ -750,6 +855,7 @@ fn handle(a: &App, vu: &Mutex<Vec<String>>, user: &str, v: Value) -> Option<Out>
 fn add_msg(s: &mut Inner, user: &str, v: Value) -> Option<Out> {
     let m: In = serde_json::from_value(v).ok()?;
     let mut encch = false; // an end-to-end encrypted channel: the server only relays the "e2e1:" envelope
+    let mut private = true; // a DM or group (a server channel sets this false below)
     let to = match dm_parts(&m.channel) {
         Some((a, b)) => {
             // a direct message: sender must be one side, the other side must exist, names in canonical order
@@ -764,11 +870,11 @@ fn add_msg(s: &mut Inner, user: &str, v: Value) -> Option<Out> {
         } else {
             let c = s.channels.iter().find(|c| c["id"].as_str() == Some(&m.channel) && c["kind"] == "text")?;
             encch = c["enc"] == true;
-            None
+            private = false;
+            Some(s.chan_to(&m.channel, user)?) // members only; everyone else can't post (or hear) here
         }
     };
     // DMs and group DMs are end-to-end encrypted: the server only ever stores and relays the "e2e1:" envelope, never plaintext
-    let private = to.is_some();
     let text = if private || encch {
         let t = m.text.trim();
         if !t.starts_with("e2e1:") || t.chars().count() > 30000 { return None; }
@@ -809,7 +915,7 @@ fn react(s: &mut Inner, v: &Value, user: &str) -> Option<Out> {
         }
         None => match gid(&ch) {
             Some(g) => if s.in_group(g, user) { Some(s.glow(g)) } else { return None },
-            None => None,
+            None => Some(s.chan_to(&ch, user)?),
         },
     };
     let r = s.log.get_mut(id)?["reactions"].as_object_mut()?;
@@ -959,19 +1065,20 @@ fn group(a: &App, s: &mut Inner, user: &str, v: &Value) -> Option<Out> {
 fn aud(s: &Inner, ch: &str, user: &str) -> Option<Option<Vec<String>>> {
     if let Some(g) = gid(ch) { return if s.in_group(g, user) { Some(Some(s.glow(g))) } else { None }; }
     if let Some((a, b)) = dm_parts(ch) { return Some(Some(vec![a, b])); }
-    Some(None)
+    Some(Some(s.chan_to(ch, user)?))
 }
 // edit (author only) or delete (author, or the server owner in public channels). Deleted messages keep their log slot so ids stay stable.
 fn msg_mod(s: &mut Inner, user: &str, v: &Value) -> Option<Out> {
     let id = v["id"].as_u64()? as usize;
     let m = s.log.get(id)?;
     if m["sys"] == true || m["del"] == true { return None; }
-    let to = aud(s, m["channel"].as_str()?, user)?;
-    let mine = m["user"].as_str() == Some(user);
     let ch = m["channel"].as_str()?.to_string();
+    let to = aud(s, &ch, user)?;
+    let mine = m["user"].as_str() == Some(user);
+    let public = !is_call(&ch); // a server channel: its owner may moderate
     if v["type"] == "msg_pin" { // author or server owner in public channels; anyone in a DM/group. Max 50 per channel.
         let on = v["on"].as_bool()?;
-        if to.is_none() && !mine && s.owner().as_deref() != Some(user) { return None; }
+        if public && !mine && !s.chan_owner(&ch, user) { return None; }
         if on && s.log.iter().filter(|x| x["channel"] == ch.as_str() && x["pinned"] == true && x["del"] != true).count() >= 50 { return None; }
         s.log[id]["pinned"] = on.into();
         s.save_msg(id);
@@ -979,7 +1086,7 @@ fn msg_mod(s: &mut Inner, user: &str, v: &Value) -> Option<Out> {
     }
     if v["type"] == "msg_edit" {
         let raw = v["text"].as_str()?.trim();
-        let encd = to.is_some() || s.channels.iter().any(|c| c["id"].as_str() == Some(&ch) && c["enc"] == true);
+        let encd = !public || s.channels.iter().any(|c| c["id"].as_str() == Some(&ch) && c["enc"] == true);
         let t = if encd { // private chats and encrypted channels: ciphertext only
             if !raw.starts_with("e2e1:") || raw.chars().count() > 30000 { return None; }
             raw.to_string()
@@ -990,7 +1097,7 @@ fn msg_mod(s: &mut Inner, user: &str, v: &Value) -> Option<Out> {
         s.save_msg(id);
         Some(Out { to, body: json!({"type": "mu", "id": id, "text": t}).to_string() })
     } else {
-        if !mine && !(to.is_none() && s.owner().as_deref() == Some(user)) { return None; }
+        if !mine && !(public && s.chan_owner(&ch, user)) { return None; }
         for f in s.log[id]["files"].as_array().cloned().unwrap_or_default() { s.exec("DELETE FROM files WHERE id=?1", [f["id"].as_str().unwrap_or("")]); }
         let m = &mut s.log[id];
         m["files"] = json!([]);
@@ -1153,10 +1260,11 @@ mod tests {
     #[test] fn paging() {
         std::env::set_var("CHATCORD_PAGE", "3");
         let db = Connection::open_in_memory().unwrap();
+        db.execute_batch("CREATE TABLE smem(sid INTEGER, name TEXT); INSERT INTO smem VALUES(1, 'x');").unwrap();
         let mut log = vec![];
         for i in 0..10 { log.push(json!({"id": i, "channel": if i % 2 == 0 { "a" } else { "b" }, "user": "x", "text": format!("m{i}"), "pinned": i == 0})); }
         log[8]["del"] = true.into();
-        let s = Inner { db, log, channels: vec![], events: vec![], voice: HashMap::new(), flags: HashMap::new(), online: HashMap::new(), status: HashMap::new(), next: 10 };
+        let s = Inner { db, log, channels: vec![json!({"id": "a", "sid": 1}), json!({"id": "b", "sid": 1})], events: vec![], voice: HashMap::new(), flags: HashMap::new(), online: HashMap::new(), status: HashMap::new(), next: 10 };
         let (out, lo) = recent(&s, "x");
         let ids: Vec<u64> = out.iter().map(|m| serde_json::from_str::<Value>(m).unwrap()["id"].as_u64().unwrap()).collect();
         assert_eq!(ids, vec![0, 2, 4, 5, 6, 7, 9], "newest 3 of each chat (a: 2,4,6 since 8 is deleted; b: 5,7,9) + pinned 0, oldest first");

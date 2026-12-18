@@ -235,8 +235,8 @@ input[type=checkbox]:checked{background:var(--blurple);border-color:var(--blurpl
 #pop.nb .bn{display:none}#pop.nb .av{position:static;width:56px;height:56px;font-size:24px;margin:16px 0 0 10px;border-width:0}#pop.nb .bd{padding-top:8px}
 #pop .mi{margin-top:16px;background:#0f1013;border:1px solid #2a2c33;border-radius:8px;padding:10px 12px;font-size:14px;color:#7a7c82}
 </style></head><body>
-<div id="rail"><div class="srv home" id="homeT" title="Direct Messages"><svg viewBox="0 0 24 24" style="font-size:24px"><path d="M4 5h16v11H11l-4 4v-4H4z"/></svg><span class="bdg" id="hbd"></span></div><div class="sep"></div><div class="srv on" id="srvT">C</div><div class="srv add"><svg viewBox="0 0 24 24" style="font-size:24px"><path d="M12 5v14M5 12h14"/></svg></div></div>
-<div id="side"><div id="ban"><h1>Chatcord <svg viewBox="0 0 24 24" style="font-size:16px"><path d="M6 9l6 6 6-6"/></svg><svg class="inv" data-inv viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg></h1></div>
+<div id="rail"><div class="srv home" id="homeT" title="Direct Messages"><svg viewBox="0 0 24 24" style="font-size:24px"><path d="M4 5h16v11H11l-4 4v-4H4z"/></svg><span class="bdg" id="hbd"></span></div><div class="sep"></div><div id="srvs" style="display:contents"></div><div class="srv add"><svg viewBox="0 0 24 24" style="font-size:24px"><path d="M12 5v14M5 12h14"/></svg></div></div>
+<div id="side"><div id="ban"><h1><span id="sname">Chatcord</span> <svg viewBox="0 0 24 24" style="font-size:16px"><path d="M6 9l6 6 6-6"/></svg><svg class="inv" data-inv viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg></h1></div>
 <div id="nav"><div class="ctl"><div class="row" id="evrow"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Events</div></div><div class="cat"><svg viewBox="0 0 24 24" style="font-size:12px"><path d="M6 9l6 6 6-6"/></svg><span class="nm">Text Channels</span><svg class="plus" data-add="text" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><div id="chans"></div><div class="cat"><svg viewBox="0 0 24 24" style="font-size:12px"><path d="M6 9l6 6 6-6"/></svg><span class="nm">Voice Channels</span><svg class="plus" data-add="voice" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><div id="voice"></div></div>
 <div id="dmtop"><button data-find>Find or start a conversation</button></div>
 <div id="dmnav"><div class="ctl"><div class="row" id="frrow"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M17 5a3.5 3.5 0 010 6M19 14c2 1 3 3 3 6"/></svg>Friends<span class="un-n" id="frpend" style="margin-left:auto;display:none"></span></div></div><div class="cat"><span class="nm">Direct Messages</span><svg class="plus" data-newg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><div id="dmlist"></div></div>
@@ -281,7 +281,7 @@ const spkIc=ic('<path d="M3 9v6h4l5 5V4L7 9H3zm13.500 3c0-1.770-1.020-3.290-2.50
 const calIc=ic('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>');
 const GEAR='<path fill-rule="evenodd" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>';
 const act=id=>`<span class="act">${ic('<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/>','data-inv title="Create Invite"')}${ic(GEAR,`title="Edit Channel" data-set="${esc(id)}" style="fill:currentColor;stroke:none"`)}</span>`;
-let st={channels:[],events:[],voice:{}},cur="general",view="chat",all=[],ws,reply=null,vc=null;
+let st={channels:[],events:[],allCh:[],allEv:[],voice:{},servers:[]},cur="general",view="chat",all=[],ws,reply=null,vc=null;
 let fr={friends:[],incoming:[],outgoing:[],blocked:[]},ftab="online",fmsg=null,faddVal="";
 let groups=[],cv={},memOff=false,editing=null,draft="",pend=[];
 const EMO={
@@ -303,7 +303,7 @@ function scClose(){$("scp").style.display="none";scList=[]}
 // the popup above the message box: emoji after ":" and people after "@" (the server's members, or the group / DM)
 let scMode=":";
 const mnCtx=()=>{const i=$("in"),b=i.value.slice(0,i.selectionStart),m=b.match(/(?:^|\s)@(\w*)$/);return m?{q:m[1].toLowerCase(),at:b.length-m[1].length-1}:null};
-const mnPool=()=>mode=="dm"?(dmPeer?isG(dmPeer)?gobj(dmPeer).members.filter(u=>u!=me):[dmPeer]:[]):[...(st.users||[]).filter(u=>u!=me),"everyone","here"];
+const mnPool=()=>mode=="dm"?(dmPeer?isG(dmPeer)?gobj(dmPeer).members.filter(u=>u!=me):[dmPeer]:[]):[...(st.members||[]).filter(u=>u!=me),"everyone","here"];
 function scShow(){
   const mc=mnCtx();let c;
   if(mc){c=mc;scMode="@";const pl=mnPool();scList=[...pl.filter(u=>lc(u).startsWith(c.q)),...pl.filter(u=>!lc(u).startsWith(c.q)&&lc(u).includes(c.q))].slice(0,8)}
@@ -430,7 +430,7 @@ function jump(id,t){
   const m=all.find(x=>x.id==id),k=m?m.channel:curKey();
   if(!t&&k&&lo[k]&&id<lo[k]){loadUntil(k,id).then(()=>jump(id,1));return} // the message is older than what we hold: fetch back to it first
   if(!m)return;
-  if(!(m.channel.startsWith("dm:")||isG(m.channel))){mode="srv";view="chat";cur=m.channel}
+  if(!(m.channel.startsWith("dm:")||isG(m.channel))){const c=chObj(m.channel);if(c&&c.sid!=csid){csid=c.sid;localStorage.csid=csid;applySrv()}mode="srv";view="chat";cur=m.channel}
   render();const el=document.querySelector(`.m[data-id="${id}"]`);if(!el)return;
   el.scrollIntoView({block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),2000);
 }
@@ -504,6 +504,16 @@ const callName=k=>{if(isG(k))return dname(k);const o=k.split(":").slice(1).find(
 const mergeCv=()=>{for(const k in st.voice)if(isG(k)||k.startsWith("dm:"))delete st.voice[k];Object.assign(st.voice,cv)};
 const PHONE='<svg class="incall" viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>';
 const LR=JSON.parse(localStorage.lr||"{}");let nl,nlKey=null,nlSec=0,nlT=0,men={},typers={},dKey=null,drafts={}; // men: unread @mentions per server channel; typers: who is typing where (expiry time) // LR: per chat, the newest message id you have seen; nl: that id when this chat was opened (undefined = first visit, no line)
+let csid=+localStorage.csid||0,prevMem={}; // the server being looked at; prevMem: who was in each server last time (to hand new members the channel keys)
+// the page works on ONE server at a time: st.channels / st.events / st.owner / st.members describe the current one (the full lists stay in allCh / allEv)
+function applySrv(){const S=st.servers||[];if(!S.find(x=>x.id==csid))csid=S[0]?S[0].id:0;localStorage.csid=csid;
+  const sv=S.find(x=>x.id==csid)||null;
+  st.channels=st.allCh.filter(c=>c.sid==csid);st.events=st.allEv.filter(e=>e.sid==csid);st.srv=sv;st.owner=sv?sv.owner:"";st.members=sv?sv.members:[];
+  if(!S.length&&mode=="srv")mode="dm"; // no servers: only direct messages exist
+  autoKeys(S)}
+function autoKeys(S){for(const sv of S){const was=prevMem[sv.id];prevMem[sv.id]=sv.members.map(lc);
+    if(!was||lc(sv.owner)!=lc(me))continue; // ponytail: only the owner's app hands keys to newcomers; if the owner is offline, any member can use Share later
+    const nw=sv.members.filter(u=>!was.includes(lc(u))&&lc(u)!=lc(me));if(nw.length)(st.allCh||[]).filter(c=>c.sid==sv.id&&c.enc).forEach(c=>ckSend(c.id,nw))}}
 let mode="srv",dmPeer=null,extra=[],unread={},live=false,seen=new Set();
 const isG=p=>/^g:\d+$/.test(p||""),gobj=p=>groups.find(g=>"g:"+g.id==p);
 const dname=p=>{const g=isG(p)&&gobj(p);return g?(g.name||g.members.filter(u=>u!=me).join(", ")):p};
@@ -586,8 +596,16 @@ const askPerm=what=>new Promise(res=>{if(localStorage["perm:"+what]=="1")return 
   o.onmousedown=e=>{if(e.target==o)end(false)};const b=o.querySelectorAll("button");b[0].onclick=()=>end(false);b[1].onclick=()=>end(true);
   document.addEventListener("keydown",k,true);document.body.appendChild(o);b[1].focus()});
 {const md=navigator.mediaDevices,g=md.getUserMedia.bind(md);md.getUserMedia=async c=>{for(const w of[c&&c.audio&&"microphone",c&&c.video&&"camera"])if(w&&!await askPerm(w))throw new DOMException("Permission denied","NotAllowedError");return g(c)}}
-const inviteModal=()=>modal("Invite people to Chatcord",[{k:"l",label:"Invite link",value:location.origin,ro:1}],[{label:"Close",cls:"sec",fn:()=>{}},{label:"Copy",fn:(v,b)=>{const i=$("f_l");i.select();try{navigator.clipboard.writeText(i.value)}catch{document.execCommand("copy")}b.textContent="Copied!";return false}}]);
-const addModal=kind=>modal(kind=="voice"?"Create Voice Channel":"Create Text Channel",[{k:"n",label:"Channel name"}],[cancel,{label:"Create",fn:v=>{if(!v.n.trim())return false;send({type:"chan_add",kind,name:v.n})}}]);
+const inviteModal=()=>{if(!st.srv)return;const o=lc(st.srv.owner)==lc(me);modal("Invite people to "+st.srv.name,[{k:"l",label:"Invite code",value:st.srv.code,ro:1}],[{label:"Close",cls:"sec",fn:()=>{}},...o?[{label:"New code",cls:"sec",fn:()=>{send({type:"server_code",id:csid});return false}}]:[],{label:"Copy",fn:(v,b)=>{const i=$("f_l");i.select();try{navigator.clipboard.writeText(i.value)}catch{document.execCommand("copy")}b.textContent="Copied!";return false}}]);
+  note("Send this code to people you trust. They join with the + button in the server list. "+(o?"\"New code\" makes the old code stop working. ":"")+"Encrypted channels also need their key, which "+(o?"your app hands to new members automatically.":"the owner or another member can send them."))};
+// ---- add / create / join / rename / leave / delete a server
+const addServer=()=>{modal("Add a Server",[],[cancel,{label:"Join a Server",cls:"sec",fn:()=>setTimeout(joinModal,0)},{label:"Create My Own",fn:()=>setTimeout(createModal,0)}]);note("Create your own server, or join one with an invite code from a friend.")};
+const createModal=()=>modal("Create Your Server",[{k:"n",label:"Server name",value:me+"'s server"}],[{label:"Back",cls:"sec",fn:()=>setTimeout(addServer,0)},{label:"Create",fn:v=>{if(!v.n.trim())return false;send({type:"server_new",name:v.n.trim()})}}]);
+const joinModal=()=>modal("Join a Server",[{k:"c",label:"Invite code"}],[{label:"Back",cls:"sec",fn:()=>setTimeout(addServer,0)},{label:"Join",fn:v=>{const c=v.c.trim().split("/").pop();if(!c)return false;send({type:"server_join",code:c})}}]);
+const renameSrv=()=>st.srv&&modal("Server Settings",[{k:"n",label:"Server name",value:st.srv.name}],[cancel,{label:"Save",fn:v=>{if(!v.n.trim())return false;send({type:"server_ren",id:csid,name:v.n.trim()})}}]);
+const leaveSrv=()=>{if(!st.srv)return;modal("Leave "+st.srv.name+"?",[],[cancel,{label:"Leave Server",cls:"danger",fn:()=>send({type:"server_leave",id:csid})}]);note("You will lose access to its channels. You can only come back with a new invite code.")};
+const deleteSrv=()=>{if(!st.srv)return;modal("Delete "+st.srv.name+"?",[],[cancel,{label:"Delete Server",cls:"danger",fn:(v,b)=>{if(b.dataset.s!="1"){b.dataset.s=1;b.textContent="Click again to delete";return false}send({type:"server_del",id:csid})}}]);note("This permanently deletes the server with all its channels and messages for everyone. It can't be undone.")};
+const addModal=kind=>modal(kind=="voice"?"Create Voice Channel":"Create Text Channel",[{k:"n",label:"Channel name"}],[cancel,{label:"Create",fn:v=>{if(!v.n.trim())return false;send({type:"chan_add",kind,name:v.n,sid:csid})}}]);
 function editModal(id){const c=st.channels.find(c=>c.id==id);if(!c)return;
   modal("Edit "+c.name,[{k:"n",label:"Channel name",value:c.name}],[
     {label:"Delete",cls:"danger",fn:(v,b)=>{if(b.dataset.s!="1"){b.dataset.s=1;b.textContent="Click again to delete";return false}send({type:"chan_del",id})}},
@@ -608,7 +626,7 @@ function rotateEnc(id){const c=chObj(id);modal("Rotate the key for #"+c.name+"?"
 function disableEnc(id){const c=chObj(id);modal("Turn off encryption for #"+c.name+"?",[],[cancel,{label:"Turn Off",cls:"danger",fn:()=>send({type:"chan_enc",id,on:false})}]);
   note("New messages will be sent unencrypted. Messages that are already encrypted stay readable to people who have the key.")}
 // one-click sharing: the keys are locked to each person's own encryption key (the same ECDH keys direct messages use) and wait on the server until they log in
-function shareDlg(id,pre){document.querySelectorAll("#ov").forEach(x=>x.remove());const o=document.createElement("div");o.id="ov";o.className="ckm";const us=(st.users||[]).filter(u=>lc(u)!=lc(me));
+function shareDlg(id,pre){document.querySelectorAll("#ov").forEach(x=>x.remove());const o=document.createElement("div");o.id="ov";o.className="ckm";const us=(st.members||[]).filter(u=>lc(u)!=lc(me));
   o.innerHTML=`<div class="mod ckw"><h3>Share the key for #${esc(cname(id))}</h3><p style="color:#b5b6ba;font-size:14px;margin:0 0 10px">Tick the people who should be able to read this channel${ckHeld(id).length>1?", including its older messages":""}. Each person gets the key locked to their own encryption key and it unlocks the channel for them automatically.</p>
     <div class="cks">${us.map(u=>`<label class="ckr"><input type="checkbox" value="${esc(u)}" ${pre?"checked":""}>${av(u)}<b>${esc(u)}</b></label>`).join("")||"<p style='color:#80848e'>There is nobody else on this server yet.</p>"}</div><div class="bt"><button class="btn sec">Cancel</button><button class="btn">Send Key</button></div></div>`;
   const close=()=>{o.remove();document.removeEventListener("keydown",k,true)},k=e=>{if(e.key=="Escape"){e.stopPropagation();close()}},bs=o.querySelectorAll(".bt .btn");
@@ -619,6 +637,10 @@ function shareDlg(id,pre){document.querySelectorAll("#ov").forEach(x=>x.remove()
       send({type:"ck_share",channel:id,to:u,blob:JSON.stringify({iv:b64(iv),ct:b64(ct)})});ok.push(u)}catch{bad.push(u)}}
     close();alertBox(ok.length?"Key sent":"Key not sent",(ok.length?"Sent to "+ok.join(", ")+". ":"")+(bad.length?"Couldn't send to "+bad.join(", ")+": they haven't set up encryption yet, or their encryption key changed.":""))};
   document.addEventListener("keydown",k,true);document.body.appendChild(o)}
+// send every key of a channel to some members, each locked to that person's own encryption key (used when someone joins; the Share dialog does the same by hand)
+async function ckSend(id,to){const keys=ckHeld(id);if(!keys.length)return;try{await E.ready;if(E.off||!E.priv)return;await loadPubs(to)}catch{return}
+  for(const u of to){try{if(E.bad[lc(u)])continue;const iv=rnd(12),ct=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:aad(id,me)},await pairKey(u),te.encode(JSON.stringify({c:id,k:keys})));
+    send({type:"ck_share",channel:id,to:u,blob:JSON.stringify({iv:b64(iv),ct:b64(ct)})})}catch{}}}
 async function ckImport(list){await E.ready;if(E.off||!E.priv)return;let any=0;
   for(const x of list||[]){try{const c=chObj(x.channel);if(!c||!c.kh)continue;await loadPub(x.from);const w=JSON.parse(x.blob),
     o=JSON.parse(td.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(w.iv),additionalData:aad(x.channel,x.from)},await pairKey(x.from),unb64(w.ct))));
@@ -629,7 +651,7 @@ function ckModal(){document.querySelectorAll("#ov").forEach(x=>x.remove());const
   const rows=(st.channels||[]).filter(c=>c.kind=="text").map(c=>{const e=!!c.enc,own=st.owner==me,cur_=!!ckGet(c.id,ckVer(c.id)),any=ckHas(c.id);
     const B=(a,t)=>`<button class="btn sm" data-a="${a}" data-c="${esc(c.id)}">${t}</button>`,I=a=>`<button class="ib ${a=="off"?"dng":""}" data-a="${a}" data-c="${esc(c.id)}" title="${IB[a][0]}"><svg viewBox="0 0 24 24"><path d="${IB[a][1]}"/></svg></button>`;
     const [dot,txt]=!e?["","Not encrypted"]:cur_?["ok","Encrypted"]:any?["warn","Newer key needed"]:["warn","Key needed"];
-    const acts=!e?(own?B("on","Encrypt"):""):(cur_?"":B("enter","Enter Key"))+(own&&cur_&&any?B("share","Share"):"")+(any?I("show"):"")+(own?I("rot")+I("off"):"");
+    const acts=!e?(own?B("on","Encrypt"):""):(cur_?"":B("enter","Enter Key"))+(cur_&&any?B("share","Share"):"")+(any?I("show"):"")+(own?I("rot")+I("off"):"");
     return `<div class="kr"><span class="ckh">#</span><div class="kn"><b>${esc(c.name)}</b><span class="kst"><i class="${dot}"></i>${txt}</span></div><div class="kact">${acts}</div></div>`}).join("");
   o.innerHTML=`<div class="mod ckw"><h3>Encryption Keys</h3><p style="color:#b5b6ba;font-size:14px;margin:0 0 8px">Only people with a channel's key can read it. The server never sees keys or messages.</p><div class="krs">${rows}</div><div class="bt"><button class="btn sec">Close</button></div></div>`;
   const close=()=>{o.remove();document.removeEventListener("keydown",k,true)},k=e=>{if(e.key=="Escape"){e.stopPropagation();close()}};
@@ -637,23 +659,25 @@ function ckModal(){document.querySelectorAll("#ov").forEach(x=>x.remove());const
   o.onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,id=b.dataset.c;close();({show:showKey,enter:enterKey,on:enableEnc,off:disableEnc,rot:rotateEnc,share:id=>shareDlg(id,false)})[a](id)};
   document.addEventListener("keydown",k,true);document.body.appendChild(o)}
 $("msgs").addEventListener("click",e=>{const b=e.target.closest("[data-ckey]");if(b)enterKey(b.dataset.ckey)});
-const SM=[["boost","Server Boost",0,"M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"],0,["inv","Invite to Server",1,"M15 8a3.5 3.5 0 11-7 0 3.5 3.5 0 017 0zM2 20c0-4 3-6 7-6s7 2 7 6M19 7v6M16 10h6"],["set","Server Settings",0,"M12 8a4 4 0 100 8 4 4 0 000-8zM3 12h3M18 12h3M12 3v3M12 18v3"],["ch","Create Channel",2,"M12 3a9 9 0 100 18 9 9 0 000-18zM12 8v8M8 12h8"],["cat","Create Category",0,"M3 6h7l2 2h9v11H3zM12 11v6M9 14h6"],["ev","Create Event",1,"M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"],["app","App Directory",0,"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM15 14l5 5M20 14l-5 5"],0,["not","Notification Settings",0,"M6 8a6 6 0 0112 0c0 6 3 7 3 9H3c0-2 3-3 3-9zM10 21h4"],["priv","Privacy Settings",0,"M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6zM9 12l2 2 4-4"],["enc","Encryption Keys",1,"M6 11h12v10H6zM8 11V8a4 4 0 018 0v3"],0,["prof","Edit Per-server Profile",0,"M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"],["mut","Hide Muted Channels",0,"M3 3l18 18M10 5.5a7 7 0 018 8M5 9c-1 3 0 6 3 8"],0,["rep","Report Server",0,"M5 21V4h12l-2 4 2 4H5"],["leave","Leave Server",0,"M10 4H4v16h6M14 8l5 4-5 4M19 12H9","red"]];
+const SM=[["boost","Server Boost",0,"M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"],0,["inv","Invite to Server",1,"M15 8a3.5 3.5 0 11-7 0 3.5 3.5 0 017 0zM2 20c0-4 3-6 7-6s7 2 7 6M19 7v6M16 10h6"],["set","Server Settings",2,"M12 8a4 4 0 100 8 4 4 0 000-8zM3 12h3M18 12h3M12 3v3M12 18v3"],["ch","Create Channel",2,"M12 3a9 9 0 100 18 9 9 0 000-18zM12 8v8M8 12h8"],["cat","Create Category",0,"M3 6h7l2 2h9v11H3zM12 11v6M9 14h6"],["ev","Create Event",1,"M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"],["app","App Directory",0,"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM15 14l5 5M20 14l-5 5"],0,["not","Notification Settings",0,"M6 8a6 6 0 0112 0c0 6 3 7 3 9H3c0-2 3-3 3-9zM10 21h4"],["priv","Privacy Settings",0,"M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6zM9 12l2 2 4-4"],["enc","Encryption Keys",1,"M6 11h12v10H6zM8 11V8a4 4 0 018 0v3"],0,["prof","Edit Per-server Profile",0,"M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"],["mut","Hide Muted Channels",0,"M3 3l18 18M10 5.5a7 7 0 018 8M5 9c-1 3 0 6 3 8"],0,["rep","Report Server",0,"M5 21V4h12l-2 4 2 4H5"],["leave","Leave Server",1,"M10 4H4v16h6M14 8l5 4-5 4M19 12H9","red"]];
 function serverMenu(){if($("sm"))return $("sm").remove();const o=document.createElement("div");o.id="sm";const own=st.owner==me;
-  o.innerHTML=SM.map(x=>!x?`<hr>`:`<div class="r2 ${x[4]||""} ${x[2]==0||(x[2]==2&&!own)?"na":""}" data-a="${x[0]}"><span>${x[1]}</span>${x[0]=="mut"?'<i class="cb"></i>':`<svg viewBox="0 0 24 24"><path d="${x[3]}"/></svg>`}</div>`).join("");
+  o.innerHTML=SM.map(x=>!x?`<hr>`:`<div class="r2 ${x[4]||""} ${x[2]==0||(x[2]==2&&!own)?"na":""}" data-a="${x[0]}"><span>${x[0]=="leave"&&own?"Delete Server":x[1]}</span>${x[0]=="mut"?'<i class="cb"></i>':`<svg viewBox="0 0 24 24"><path d="${x[3]}"/></svg>`}</div>`).join("");
   document.body.appendChild(o);{const b=$("ban").getBoundingClientRect();o.style.cssText=`left:${b.left+8}px;top:${b.bottom+4}px;width:${b.width-16}px`}
   const close=()=>{o.remove();document.removeEventListener("mousedown",md,true);document.removeEventListener("keydown",kd,true)},md=e=>{if(!o.contains(e.target)&&!e.target.closest("#ban"))close()},kd=e=>{if(e.key=="Escape")close()};
   document.addEventListener("mousedown",md,true);document.addEventListener("keydown",kd,true);
   o.onclick=e=>{const t=e.target.closest(".r2");if(!t||t.classList.contains("na"))return;const a=t.dataset.a;close();
-    if(a=="inv")inviteModal();else if(a=="ch")addModal("text");else if(a=="ev")eventModal();else if(a=="enc")ckModal()}}
+    if(a=="inv")inviteModal();else if(a=="set")renameSrv();else if(a=="leave")own?deleteSrv():leaveSrv();else if(a=="ch")addModal("text");else if(a=="ev")eventModal();else if(a=="enc")ckModal()}}
 const eventModal=()=>modal("Create Event",[{k:"t",label:"Event topic"},{k:"w",label:"Start date and time",type:"datetime-local"},{k:"d",label:"Description",type:"textarea"}],
-  [cancel,{label:"Create Event",fn:v=>{if(!v.t.trim()||!v.w)return false;send({type:"event_add",title:v.t,when:v.w,desc:v.d,user:me})}}]);
+  [cancel,{label:"Create Event",fn:v=>{if(!v.t.trim()||!v.w)return false;send({type:"event_add",title:v.t,when:v.w,desc:v.d,user:me,sid:csid})}}]);
 
 const muteIc=ic('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M4 4l16 16"/>');
 const deafIc=ic('<path d="M4 15v-3a8 8 0 0116 0v3M4 15h3v5H4zM17 15h3v5h-3zM4 4l16 16"/>');
 const vflag=u=>{const f=(st.flags||{})[u]||{};return f.d?`<span class="vf" title="Deafened">${deafIc}</span>`:f.m?`<span class="vf" title="Muted">${muteIc}</span>`:""};
 function renderSide(){
   $("side").classList.toggle("dm",mode=="dm");
-  $("homeT").classList.toggle("on",mode=="dm");$("srvT").classList.toggle("on",mode=="srv");
+  $("homeT").classList.toggle("on",mode=="dm");
+  $("srvs").innerHTML=(st.servers||[]).map(x=>`<div class="srv ${mode=="srv"&&x.id==csid?"on":""}" data-sid="${x.id}" title="${esc(x.name)}">${esc([...x.name.trim()][0]||"?").toUpperCase()}</div>`).join("");
+  $("sname").textContent=st.srv?st.srv.name:"Chatcord";
   $("frrow").classList.toggle("on",mode=="dm"&&!dmPeer);$("frpend").style.display=fr.incoming.length?"grid":"none";$("frpend").textContent=fr.incoming.length;
   const tot=Object.values(unread).reduce((a,b)=>a+b,0)+fr.incoming.length;setBadge(tot+Object.values(men).reduce((a,b)=>a+b,0));$("hbd").style.display=tot?"grid":"none";$("hbd").textContent=tot>99?"99+":tot;
   $("dmlist").innerHTML=dmList().map(p=>`<div class="dmrow ${mode=="dm"&&dmPeer==p?"on":""} ${unread[p]?"un":""}" data-dm="${esc(p)}">${dav(p,sc(p))}<span class="nm">${esc(dname(p))}</span>${(st.voice[dmKey(me,p)]||[]).length?PHONE:""}${unread[p]?`<span class="un-n">${unread[p]}</span>`:""}</div>`).join("");
@@ -665,8 +689,8 @@ function renderSide(){
   $("chans").innerHTML=st.channels.filter(c=>c.kind=="text").map(row).join("");
   $("voice").innerHTML=st.channels.filter(c=>c.kind=="voice").map(row).join("");
   $("evrow").classList.toggle("on",view=="events");
-  const ck=vc&&(isG(vc)||vc.startsWith("dm:")),v=st.channels.find(c=>c.id==vc)||(ck&&{name:callName(vc)});
-  $("vcard").style.display=v?"flex":"none";document.body.classList.toggle("invc",!!v);if(v)$("vname").textContent=v.name+(ck?"":" / Chatcord")+(listenOnly?" · listening only":"");
+  const ck=vc&&(isG(vc)||vc.startsWith("dm:")),v=chObj(vc)||(ck&&{name:callName(vc)});
+  $("vcard").style.display=v?"flex":"none";document.body.classList.toggle("invc",!!v);if(v)$("vname").textContent=v.name+(ck?"":" / "+(((st.servers||[]).find(x=>x.id==v.sid)||{}).name||"Chatcord"))+(listenOnly?" · listening only":"");
 }
 function renderEvents(){
   const ev=[...st.events].sort((a,b)=>a.when<b.when?-1:1);
@@ -680,7 +704,7 @@ function titleBar(){
   let t,i;const dm=mode=="dm";
   if(dm){t="Direct Messages";i=TBI.dm}
   else if(view=="events"){t="Events";i=TBI.ev}
-  else{const c=text1();t=c&&c.name?"#"+c.name:"Chatcord";i='<i style="background:#5865f2">C</i>'} // the server has no picture of its own: its rail icon
+  else{const c=text1();t=c&&c.name?"#"+c.name:"Chatcord";i='<i style="background:#5865f2">'+esc(([...(st.srv?st.srv.name:"C").trim()][0]||"C").toUpperCase())+"</i>"} // the server has no picture of its own: its rail icon
   const k=t+i;if(k==window.__tk)return;window.__tk=k;
   document.title=t+" | Chatcord";window.ccTitle&&ccTitle(t,i);
 }
@@ -694,7 +718,7 @@ function render(){
   document.body.classList.toggle("notowner",st.owner!=me);
   document.body.classList.toggle("dmmode",dm);document.body.classList.toggle("fview",dm&&!dmPeer);
   const row=(u,off)=>`<div class="mm ${off?"offl":""}" data-u="${esc(u)}" style="color:${ncol(u)}">${av(u,off?"":sc(u))}<span>${esc(u)}</span></div>`;
-  const on=(st.users||[]).filter(isOnline),offl=(st.users||[]).filter(u=>!isOnline(u));
+  const pool=(dm?st.users:st.members)||[],on=pool.filter(isOnline),offl=pool.filter(u=>!isOnline(u));
   const G=dm&&isG(dmPeer)&&gobj(dmPeer);document.body.classList.toggle("gmem",!!G);document.body.classList.toggle("nomem",memOff);
   $("mem").innerHTML=G?`<div class="cat"><span class="nm">Members — ${G.members.length}</span></div>`+G.members.map((u,i)=>`<div class="mm ${isOnline(u)?"":"offl"}" data-u="${esc(u)}" style="color:${ncol(u)}">${av(u,sc(u))}<span>${esc(u)}</span>${i==0?'<span class="crown" title="Group Owner">👑</span>':""}${G.members[0]==me&&u!=me?`<i class="kick" data-kick="${esc(u)}" title="Remove from group">✕</i>`:""}</div>`).join(""):`<div class="cat"><span class="nm">Online — ${on.length}</span></div>`+on.map(u=>row(u)).join("")+(offl.length?`<div class="cat"><span class="nm">Offline — ${offl.length}</span></div>`+offl.map(u=>row(u,1)).join(""):"");
   $("hdot").style.display="none";$("htop").textContent="";
@@ -785,7 +809,8 @@ $("side").addEventListener("click",e=>{
 });
 $("rail").addEventListener("click",e=>{
   if(e.target.closest("#homeT")){mode="dm";render()}
-  else if(e.target.closest("#srvT")){mode="srv";render()}
+  else if(e.target.closest("[data-sid]")){csid=+e.target.closest("[data-sid]").dataset.sid;localStorage.csid=csid;applySrv();mode="srv";view="chat";render()}
+  else if(e.target.closest(".srv.add"))addServer()
 });
 $("ban").onclick=e=>{if(e.target.closest("[data-inv]"))inviteModal();else serverMenu()};
 $("vleave").onclick=()=>{leaveVoice();render()};
@@ -804,7 +829,7 @@ $("msgs").addEventListener("click",e=>{if(mode=="dm"&&dmPeer&&e.target.closest("
  d[0].title="Start Voice Call";d[0].onclick=()=>{if(!dmPeer||!isG(dmPeer)&&!isFriend(dmPeer))return;const k=dmKey(me,dmPeer);vc==k?(leaveVoice(),render()):startCall(k)};
  d[2].title=t[3].title="Add Friends to DM";d[2].onclick=()=>{if(dmPeer)isG(dmPeer)?groupModal(dmPeer):groupModal(null,dmPeer)};
  d[3].title=t[3].title="Show Member List";d[3].onclick=t[3].onclick=()=>{memOff=!memOff;render()};d[3].style.display="none"; // DMs have no member list
- na([t[0],t[1],...[...document.querySelectorAll(".r2 svg")].slice(0,1),document.querySelector(".srv.add")]);
+ na([t[0],t[1],...[...document.querySelectorAll(".r2 svg")].slice(0,1)]);
  document.querySelectorAll("#me .grp > svg:nth-child(2)").forEach(s=>{s.title="Voice & Audio Settings";s.onclick=e=>{e.stopPropagation();voiceSettings()}})} // the arrows next to mic / headphones open the audio settings
 $("msgs").addEventListener("click",e=>{if(e.target.closest("[data-esave]"))saveEdit();else if(e.target.closest("[data-ecancel]")){editing=null;render()}});
 $("msgs").addEventListener("input",e=>{if(e.target.classList.contains("medit"))draft=e.target.value});
@@ -1225,7 +1250,9 @@ function connect(){ws=new WebSocket((location.protocol=="https:"?"wss://":"ws://
     if(v.type=="pong"){if(v.t==pingAt)vms=Date.now()-v.t;return}
     if(v.type=="ck"){ckImport(v.list);return}
     if(v.type=="prefs"){if(v.prefs){Object.assign(VS,v.prefs);localStorage.vs=JSON.stringify(VS)}else vsSave();return} // account settings win; first time, upload the local ones
-    if(v.type=="state"){if(!window.__pg){window.__pg=1;send({type:"prefs_get"});send({type:"ck_get"})} st=v;if(me)setMe();mergeCv();if(vc&&joined&&!(st.voice[vc]||[]).includes(me))leaveVoice(true);syncPeers()}
+    if(v.type=="sjoined"){csid=v.id;localStorage.csid=v.id;applySrv();mode="srv";view="chat";render();return}
+    if(v.type=="serr"){alertBox("Server",v.msg);return}
+    if(v.type=="state"){if(!window.__pg){window.__pg=1;send({type:"prefs_get"});send({type:"ck_get"})} st=v;st.allCh=v.channels;st.allEv=v.events;applySrv();if(me)setMe();mergeCv();if(vc&&joined&&!(st.voice[vc]||[]).includes(me))leaveVoice(true);syncPeers()}
     else if(v.type=="rx"){const m=all.find(m=>m.id==v.id);if(m)m.reactions=v.reactions}
     else if(!seen.has(v.id)){seen.add(v.id);all.push(v);const dp=(PRIV(v.channel)||chObj(v.channel))&&!v.sys&&v.text.startsWith(E2E)?dec(v):null;
       {const wl=live;Promise.resolve(dp).then(()=>wl&&pingMsg(v))} // only messages that arrive after the initial load (decrypting finishes later, so "live" must be read now)
@@ -1253,7 +1280,7 @@ setInterval(()=>{const i=$("in"),k=i.value+"|"+i.scrollLeft;if(k==hlK)return;hlK
  document.addEventListener("mouseover",e=>{const[el,t]=find(e.target);if(el===cur)return;hide();if(!el||el.classList.contains("na")&&t=="Not available yet")return;cur=el;tm=setTimeout(()=>cur===el&&el.isConnected&&show(el,txt(el)||t),120)},true);
  document.addEventListener("mouseout",e=>{if(cur&&!cur.contains(e.relatedTarget))hide()},true);
  for(const ev of["mousedown","wheel","keydown","blur"])addEventListener(ev,hide,true)}
-{const T=(q,t)=>document.querySelectorAll(q).forEach(e=>e.title=t);T("#srvT","Chatcord");T(".srv.add","Add a Server");T(".inv","Invite People");T(".plus","Create Channel");const c=$("me").querySelector(".ic").lastElementChild;c.title="Voice & Audio Settings";$("mic").title="Mute";$("hp").title="Deafen"}
+{const T=(q,t)=>document.querySelectorAll(q).forEach(e=>e.title=t);T(".srv.add","Add a Server");T(".inv","Invite People");T(".plus","Create Channel");const c=$("me").querySelector(".ic").lastElementChild;c.title="Voice & Audio Settings";$("mic").title="Mute";$("hp").title="Deafen"}
 let typSent=0;
 function drawTyp(){const k=curKey(),t=typers[k]||{},n=Object.keys(t).filter(u=>t[u]>Date.now());
   $("typ").textContent=!n.length?"":n.length==1?n[0]+" is typing\u2026":n.length==2?n[0]+" and "+n[1]+" are typing\u2026":n.length==3?n.join(", ")+" are typing\u2026":"Several people are typing\u2026"}
@@ -1298,7 +1325,7 @@ async function pairKey(n){n=lc(n);if(E.pairs[n])return E.pairs[n];const p=pubOf(
   return E.pairs[n]=await crypto.subtle.deriveKey({name:"HKDF",hash:"SHA-256",salt:new Uint8Array(32),info:te.encode("chatcord e2e 1")},hk,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
 const aad=(ch,u)=>te.encode(ch+"|"+lc(u)); // binds a message to its channel and sender
 // ---- encrypted channels: random 256-bit keys, one per version (enabling = v1, every rotation adds one). The owner hands them out as text ("cck1-...") or one click via the Share dialog. The server only stores a hash of each (kh).
-const chObj=id=>((st&&st.channels)||[]).find(c=>c.id==id),chEnc=id=>!!(chObj(id)||{}).enc;
+const chObj=id=>((st&&(st.allCh||st.channels))||[]).find(c=>c.id==id),chEnc=id=>!!(chObj(id)||{}).enc;
 const CKP=()=>"ck:"+lc(me)+":",ckK=(id,v)=>CKP()+id+":"+v,ckGet=(id,v)=>localStorage[ckK(id,v)]||null,ckVer=id=>((chObj(id)||{}).kh||[]).length;
 const ckHeld=id=>Object.keys(localStorage).filter(k=>k.startsWith(CKP()+id+":")).sort((a,b)=>a.split(":").pop()-b.split(":").pop()).map(k=>localStorage[k]); // every version we hold, oldest first
 const ckHas=id=>ckHeld(id).length>0,ckAll=()=>Object.fromEntries(Object.keys(localStorage).filter(k=>k.startsWith(CKP())).map(k=>[k.slice(CKP().length),localStorage[k]]));
