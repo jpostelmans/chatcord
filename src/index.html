@@ -1285,7 +1285,7 @@ function connect(){ws=new WebSocket((location.protocol=="https:"?"wss://":"ws://
       all.sort((a,b)=>a.id-b.id);v.lo?lo[v.channel]=v.lo:delete lo[v.channel];anchor=true;done(v.channel);render();return}
     if(v.type=="pong"){if(v.t==pingAt)vms=Date.now()-v.t;return}
     if(v.type=="ck"){ckImport(v.list);return}
-    if(v.type=="prefs"){if(v.prefs){Object.assign(VS,v.prefs);localStorage.vs=JSON.stringify(VS)}else vsSave();return} // account settings win; first time, upload the local ones
+    if(v.type=="prefs"){if(v.prefs){Object.assign(VS,v.prefs);localStorage.vs=JSON.stringify(VS);for(const[n,p]of Object.entries(VS.pins||{})){localStorage["pin:"+n]=p;if(E.bad[n]&&jnorm(E.bad[n])==p)acceptKey(n)}}else vsSave();return} // account settings win; first time, upload the local ones
     if(v.type=="sjoined"){csid=v.id;localStorage.csid=v.id;applySrv();mode="srv";view="chat";render();return}
     if(v.type=="serr"){alertBox("Server",v.msg);return}
     if(v.type=="state"){if(!window.__pg){window.__pg=1;send({type:"prefs_get"});send({type:"ck_get"})} st=v;st.allCh=v.channels;st.allEv=v.events;applySrv();if(me)setMe();mergeCv();if(vc&&joined&&!(st.voice[vc]||[]).includes(me))leaveVoice(true);syncPeers()}
@@ -1441,7 +1441,7 @@ function hydrate(){
 function updKwarn(kk){const bd=kk&&mode=="dm"&&dmKey(me,dmPeer)==kk?membersOf(kk).filter(n=>E.bad[lc(n)]):[];
   $("kwarn").innerHTML=bd.map(n=>`<div class="kwarn">\u26a0 <b>${esc(n)}</b>'s encryption key changed. That usually means they reset or switched devices, but it could also mean someone is interfering. Only accept it if you trust the change. <a data-kok="${esc(n)}">Accept new key</a> <small data-kf="${esc(lc(n))}" style="opacity:.7"></small></div>`).join("");
   bd.forEach(async n=>{n=lc(n);try{const[a,b]=await Promise.all([fpr(JSON.parse(localStorage["pin:"+n])),fpr(E.bad[n])]);document.querySelectorAll("#kwarn [data-kf]").forEach(e=>{if(e.dataset.kf==n)e.textContent=`(was ${a.slice(0,9)}, now ${b.slice(0,9)})`})}catch{}})} // the two short fingerprints show whether the friend's key keeps changing or this app keeps forgetting the accepted one
-function acceptKey(n){n=lc(n);const k=E.bad[n];if(!k)return;localStorage["pin:"+n]=jnorm(k);delete E.bad[n];delete E.pairs[n];delete E.pubs[n];delete E.neg[n];loadPub(n).then(()=>{retryFailed();render()})}
+function acceptKey(n){n=lc(n);const k=E.bad[n];if(!k)return;localStorage["pin:"+n]=jnorm(k);(VS.pins=VS.pins||{})[n]=jnorm(k);vsSave(); /* also kept on the account: the desktop app's browser storage can roll back on restart */delete E.bad[n];delete E.pairs[n];delete E.pubs[n];delete E.neg[n];loadPub(n).then(()=>{retryFailed();render()})}
 // ---- keys: generated on first login, kept in this browser, backed up with a passphrase
 async function genKeys(){
   const k=await crypto.subtle.generateKey(ECA,true,["deriveBits"]),priv=await crypto.subtle.exportKey("jwk",k.privateKey),p=await crypto.subtle.exportKey("jwk",k.publicKey),pub={kty:"EC",crv:"P-256",x:p.x,y:p.y};
