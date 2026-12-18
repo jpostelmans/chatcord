@@ -2,5 +2,5 @@
   "identifier": "default",
   "windows": ["main"],
   "remote": { "urls": ["https://chat.jordypostelmans.com/*"] },
-  "permissions": ["allow-share-sources", "allow-share-start", "allow-share-stop", "allow-update-restart", "core:window:allow-minimize", "core:window:allow-toggle-maximize", "core:window:allow-close", "core:window:allow-start-dragging", "core:window:allow-internal-toggle-maximize"]
+  "permissions": ["allow-share-sources", "allow-share-start", "allow-share-start-native", "allow-share-native-info", "allow-share-keyframe", "allow-share-bitrate", "allow-share-stop", "allow-update-restart", "core:window:allow-minimize", "core:window:allow-toggle-maximize", "core:window:allow-set-fullscreen", "core:window:allow-close", "core:window:allow-start-dragging", "core:window:allow-internal-toggle-maximize"]
 }

@@ -22,7 +22,9 @@ type Err = Box<dyn std::error::Error + Send + Sync>;
 
 #[derive(Default)]
 pub struct Shared { pub jpeg: Mutex<Vec<u8>>, pub seq: AtomicU64, pub closed: AtomicBool }
-struct Grab { sh: Arc<Shared>, width: u32, every: Duration, last: Instant, raw: Vec<u8>, small: Vec<u8>, out: Vec<u8> }
+type Native = Option<(u32, crate::enc::Sink)>; // (start bitrate kbps, where encoded frames go): encode on the graphics card instead of making JPEGs
+struct Grab { sh: Arc<Shared>, width: u32, every: Duration, last: Instant, raw: Vec<u8>, small: Vec<u8>, out: Vec<u8>, nv: Vec<u8>, native: Native, enc: Option<Arc<crate::enc::Enc>>, fps: u32 }
+static NAT: Mutex<Option<Arc<crate::enc::Enc>>> = Mutex::new(None);
 static CUR: Mutex<Option<(Arc<Shared>, CaptureControl<Grab, Err>)>> = Mutex::new(None);
 
 pub fn current() -> Option<Arc<Shared>> { CUR.lock().unwrap().as_ref().map(|c| c.0.clone()) }
@@ -49,11 +51,11 @@ fn jpeg(rgba: &[u8], w: u32, h: u32, q: u8, out: &mut Vec<u8>) {
 }
 
 impl GraphicsCaptureApiHandler for Grab {
-    type Flags = (Arc<Shared>, u32, u32);
+    type Flags = (Arc<Shared>, u32, u32, Native);
     type Error = Err;
     fn new(ctx: Context<Self::Flags>) -> Result<Self, Err> {
-        let (sh, width, fps) = ctx.flags;
-        Ok(Grab { sh, width, every: Duration::from_millis(1000 / fps.clamp(1, 60) as u64), last: Instant::now() - Duration::from_secs(1), raw: vec![], small: vec![], out: vec![] })
+        let (sh, width, fps, native) = ctx.flags;
+        Ok(Grab { sh, width, every: Duration::from_millis(1000 / fps.clamp(1, 60) as u64), last: Instant::now() - Duration::from_secs(1), raw: vec![], small: vec![], out: vec![], nv: vec![], native, enc: None, fps })
     }
     fn on_frame_arrived(&mut self, frame: &mut Frame, _c: InternalCaptureControl) -> Result<(), Err> {
         if self.last.elapsed() < self.every.mul_f32(0.7) { return Ok(()); } // not the full interval: a 60 fps source with a 30 fps target must take every 2nd frame even when one arrives a hair early, otherwise the pace turns uneven (33 / 50 ms)
@@ -63,12 +65,26 @@ impl GraphicsCaptureApiHandler for Grab {
         if w < 2 || h < 2 { return Ok(()); }
         let raw = fb.as_nopadding_buffer(&mut self.raw);
         let (dw, dh) = if w > self.width { (self.width & !1, ((h as u64 * self.width as u64 / w as u64) as u32) & !1) } else { (w & !1, h & !1) };
+        if let Some((kbps, sink)) = &self.native {
+            // native: scale once, convert to NV12 and leave it for the encoder thread (which encodes on its own steady clock)
+            if self.enc.is_none() {
+                match crate::enc::start(dw.max(2), dh.max(2), self.fps, *kbps, sink.clone()) {
+                    Ok(e) => { *NAT.lock().unwrap() = Some(e.clone()); self.enc = Some(e); }
+                    Err(er) => { eprintln!("native encoder: {er}"); self.sh.closed.store(true, Ordering::Relaxed); return Ok(()); }
+                }
+            }
+            let e = self.enc.as_ref().unwrap();
+            let (ew, eh) = (e.w, e.h); // fixed when the share started; a window that changes size is stretched to it
+            if (ew, eh) == (w, h) { crate::enc::rgba_to_nv12(raw, ew as usize, eh as usize, &mut self.nv) } else { scale(raw, w, h, ew, eh, &mut self.small); crate::enc::rgba_to_nv12(&self.small, ew as usize, eh as usize, &mut self.nv) }
+            std::mem::swap(&mut *e.latest.lock().unwrap(), &mut self.nv);
+            return Ok(());
+        }
         if (dw, dh) == (w, h) { jpeg(raw, w, h, 82, &mut self.out) } else { scale(raw, w, h, dw.max(2), dh.max(2), &mut self.small); jpeg(&self.small, dw.max(2), dh.max(2), 82, &mut self.out) }
         std::mem::swap(&mut *self.sh.jpeg.lock().unwrap(), &mut self.out);
         self.sh.seq.fetch_add(1, Ordering::Relaxed);
         Ok(())
     }
-    fn on_closed(&mut self) -> Result<(), Err> { self.sh.closed.store(true, Ordering::Relaxed); Ok(()) }
+    fn on_closed(&mut self) -> Result<(), Err> { self.sh.closed.store(true, Ordering::Relaxed); if let Some(e) = &self.enc { e.stop.store(true, Ordering::Relaxed); } Ok(()) }
 }
 
 #[derive(Serialize)]
@@ -127,10 +143,9 @@ pub fn share_sources() -> Vec<Src> {
 }
 
 #[tauri::command]
-pub fn share_stop() { crate::audio::stop(); if let Some((_, c)) = CUR.lock().unwrap().take() { let _ = c.stop(); } }
+pub fn share_stop() { crate::audio::stop(); if let Some(e) = NAT.lock().unwrap().take() { e.stop.store(true, Ordering::Relaxed); } if let Some((_, c)) = CUR.lock().unwrap().take() { let _ = c.stop(); } }
 
-#[tauri::command]
-pub fn share_start(id: String, width: u32, fps: u32) -> Result<(), String> {
+fn start_capture(id: String, width: u32, fps: u32, native: Native) -> Result<(), String> {
     share_stop();
     let sh = Arc::new(Shared::default());
     let n: usize = id.get(2..).and_then(|s| s.parse().ok()).ok_or("bad source")?;
@@ -138,7 +153,7 @@ pub fn share_start(id: String, width: u32, fps: u32) -> Result<(), String> {
     // no yellow capture border where Windows allows it; if the system refuses, fall back to the default
     macro_rules! go { ($item:expr, $b:expr) => {
         Grab::start_free_threaded(Settings::new($item, CursorCaptureSettings::Default, $b, SecondaryWindowSettings::Default,
-            MinimumUpdateIntervalSettings::Default, DirtyRegionSettings::Default, ColorFormat::Rgba8, (sh.clone(), w, f)))
+            MinimumUpdateIntervalSettings::Default, DirtyRegionSettings::Default, ColorFormat::Rgba8, (sh.clone(), w, f, native.clone())))
     }; }
     let ctl = if id.starts_with("m:") {
         go!(Monitor::from_raw_hmonitor(n as *mut _), DrawBorderSettings::WithoutBorder).or_else(|_| go!(Monitor::from_raw_hmonitor(n as *mut _), DrawBorderSettings::Default))
@@ -150,10 +165,53 @@ pub fn share_start(id: String, width: u32, fps: u32) -> Result<(), String> {
     Ok(())
 }
 
+#[tauri::command]
+pub fn share_start(id: String, width: u32, fps: u32) -> Result<(), String> { start_capture(id, width, fps, None) }
+
+// encoded frames go to the page through a channel: first byte 1 = keyframe, then the Annex B H.264 data
+#[tauri::command]
+pub fn share_start_native(id: String, width: u32, fps: u32, kbps: u32, on_frame: tauri::ipc::Channel<tauri::ipc::InvokeResponseBody>) -> Result<(), String> {
+    let sink: crate::enc::Sink = Arc::new(move |key, data| {
+        let mut v = Vec::with_capacity(data.len() + 1);
+        v.push(key as u8);
+        v.extend_from_slice(&data);
+        let _ = on_frame.send(tauri::ipc::InvokeResponseBody::Raw(v));
+    });
+    start_capture(id, width, fps, Some((kbps.clamp(200, 20000), sink)))
+}
+
+#[derive(Serialize)]
+pub struct NativeInfo { w: u32, h: u32, encoder: String, stopped: bool }
+
+// None until the first picture arrived and the encoder is running; the page falls back to the JPEG route if it never comes
+#[tauri::command]
+pub fn share_native_info() -> Option<NativeInfo> { NAT.lock().unwrap().as_ref().map(|e| NativeInfo { w: e.w, h: e.h, encoder: e.name.lock().unwrap().clone(), stopped: e.stop.load(Ordering::Relaxed) }) }
+
+#[tauri::command]
+pub fn share_keyframe() { if let Some(e) = NAT.lock().unwrap().as_ref() { e.force_key.store(true, Ordering::Relaxed); } }
+
+#[tauri::command]
+pub fn share_bitrate(kbps: u32) { if let Some(e) = NAT.lock().unwrap().as_ref() { e.kbps.store(kbps.clamp(200, 20000), Ordering::Relaxed); } }
+
 // headless check for development: CHATCORD_SELFTEST=<log file> lists sources, captures screen 1 for 3 s, writes a report, exits
 pub fn selftest(log: &str) {
     let t = Instant::now(); let src = share_sources();
     let mut rep = format!("sources: {} in {:?}\n", src.len(), t.elapsed());
+    { // hardware encoder check: 3 s of a moving test picture at 1280x720
+      use std::sync::atomic::AtomicUsize;
+      let (cnt, keys, bytes, sps) = (Arc::new(AtomicUsize::new(0)), Arc::new(AtomicUsize::new(0)), Arc::new(AtomicUsize::new(0)), Arc::new(AtomicUsize::new(0)));
+      let (c2, k2, b2, s2) = (cnt.clone(), keys.clone(), bytes.clone(), sps.clone());
+      let dump = Arc::new(Mutex::new(Vec::<u8>::new())); let d2 = dump.clone();
+      let sink: crate::enc::Sink = Arc::new(move |k, d| { c2.fetch_add(1, Ordering::Relaxed); if k { k2.fetch_add(1, Ordering::Relaxed); if d.len() > 4 && d[4] & 0x1f == 7 { s2.fetch_add(1, Ordering::Relaxed); } } b2.fetch_add(d.len(), Ordering::Relaxed); d2.lock().unwrap().extend_from_slice(&d); });
+      match crate::enc::start(1280, 720, 30, 2000, sink) {
+          Ok(e) => { let t0 = Instant::now(); let mut px = vec![0u8; 1280 * 720 * 4]; let mut nv = vec![];
+              let mut i = 0u32; while t0.elapsed() < Duration::from_secs(3) { for (j, p) in px.chunks_exact_mut(4).enumerate() { let x = (j % 1280) as u32; let y = (j / 1280) as u32; p[0] = ((x + i * 7) & 255) as u8; p[1] = ((y + i * 3) & 255) as u8; p[2] = ((x ^ y) & 255) as u8; p[3] = 255; }
+                  crate::enc::rgba_to_nv12(&px, 1280, 720, &mut nv); *e.latest.lock().unwrap() = nv.clone(); i += 1; std::thread::sleep(Duration::from_millis(30)); }
+              e.stop.store(true, Ordering::Relaxed); std::thread::sleep(Duration::from_millis(300));
+              rep += &format!("encoder: {}  frames {} keyframes {} (with SPS first: {}) bytes {}\n", e.name.lock().unwrap(), cnt.load(Ordering::Relaxed), keys.load(Ordering::Relaxed), sps.load(Ordering::Relaxed), bytes.load(Ordering::Relaxed));
+              let _ = std::fs::write(format!("{log}.h264"), &*dump.lock().unwrap()); }
+          Err(er) => rep += &format!("encoder failed: {er}\n"),
+      } }
     { let (w, h) = (2560u32, 1440u32); let px: Vec<u8> = (0..w * h * 4).map(|i| (i.wrapping_mul(2654435761) >> 13) as u8).collect(); let (mut sm, mut out) = (vec![], vec![]);
       let t = Instant::now(); for _ in 0..10 { scale(&px, w, h, 1280, 720, &mut sm); jpeg(&sm, 1280, 720, 82, &mut out); } rep += &format!("scale+jpeg 1440p->720p: {:?} per frame\n", t.elapsed() / 10); }
     for s in &src { rep += &format!("  {} {} thumb={}B\n", s.kind, s.title, s.thumb.len()); }

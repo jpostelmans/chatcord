@@ -123,6 +123,24 @@
       "description": "Permission identifier",
       "oneOf": [
         {
+          "description": "Enables the share_bitrate command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-share-bitrate",
+          "markdownDescription": "Enables the share_bitrate command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the share_keyframe command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-share-keyframe",
+          "markdownDescription": "Enables the share_keyframe command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the share_native_info command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-share-native-info",
+          "markdownDescription": "Enables the share_native_info command without any pre-configured scope."
+        },
+        {
           "description": "Enables the share_sources command without any pre-configured scope.",
           "type": "string",
           "const": "allow-share-sources",
@@ -133,6 +151,12 @@
           "type": "string",
           "const": "allow-share-start",
           "markdownDescription": "Enables the share_start command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the share_start_native command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-share-start-native",
+          "markdownDescription": "Enables the share_start_native command without any pre-configured scope."
         },
         {
           "description": "Enables the share_stop command without any pre-configured scope.",
@@ -147,6 +171,24 @@
           "markdownDescription": "Enables the update_restart command without any pre-configured scope."
         },
         {
+          "description": "Denies the share_bitrate command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-share-bitrate",
+          "markdownDescription": "Denies the share_bitrate command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the share_keyframe command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-share-keyframe",
+          "markdownDescription": "Denies the share_keyframe command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the share_native_info command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-share-native-info",
+          "markdownDescription": "Denies the share_native_info command without any pre-configured scope."
+        },
+        {
           "description": "Denies the share_sources command without any pre-configured scope.",
           "type": "string",
           "const": "deny-share-sources",
@@ -157,6 +199,12 @@
           "type": "string",
           "const": "deny-share-start",
           "markdownDescription": "Denies the share_start command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the share_start_native command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-share-start-native",
+          "markdownDescription": "Denies the share_start_native command without any pre-configured scope."
         },
         {
           "description": "Denies the share_stop command without any pre-configured scope.",

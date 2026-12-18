@@ -2,12 +2,13 @@
 // ponytail: the address is hardcoded here and in capabilities/default.json; change both for another server
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod audio;
+mod enc;
 mod share;
 mod update;
 fn main() {
     if let Ok(log) = std::env::var("CHATCORD_SELFTEST") { return share::selftest(&log); }
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![share::share_sources, share::share_start, share::share_stop, update_restart])
+        .invoke_handler(tauri::generate_handler![share::share_sources, share::share_start, share::share_start_native, share::share_native_info, share::share_keyframe, share::share_bitrate, share::share_stop, update_restart])
         // the page polls https://ccshare.localhost/f for the newest captured frame (JPEG); x-closed means the shared window went away
         .register_uri_scheme_protocol("ccshare", |_ctx, req| {
             if req.uri().path() == "/a" { return tauri::http::Response::builder().header("Access-Control-Allow-Origin", "*").header("Cache-Control", "no-store").header("Content-Type", "application/octet-stream").status(200).body(audio::drain()).unwrap(); }

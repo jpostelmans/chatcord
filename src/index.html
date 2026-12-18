@@ -48,6 +48,7 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-lin
 #welcome{padding:16px;margin-top:auto}
 #welcome .big{width:68px;height:68px;border-radius:50%;background:#1c1c1f;display:grid;place-items:center;font-size:42px;color:#fff;margin-bottom:8px}
 #welcome h2{font-size:32px;font-weight:700;color:#f2f3f5}#welcome p{color:#a0a1a5}
+.nw{position:relative;margin:12px 16px 0 16px;border-top:1px solid #f23f42;height:0}.nw span{position:absolute;right:-4px;top:-8px;background:#f23f42;color:#fff;font-size:10px;font-weight:700;line-height:15px;padding:0 5px;border-radius:8px;text-transform:uppercase}#head .tools svg:not(.na){cursor:pointer}#nav .cat,svg.inv,.r2 svg:not(.na),#box>svg,.av[data-u]{cursor:pointer}
 .div{display:flex;align-items:center;margin:16px 16px 0 16px;font-size:12px;font-weight:600;color:#858487;line-height:13px}.div::before,.div::after{content:"";flex:1;border-top:1px solid #1e1e1e}.div span{padding:0 4px}
 .m{position:relative;padding:2px 48px 2px 72px;min-height:22px}.m:hover{background:var(--hov)}
 .m.first{margin-top:17px}.m.first.rep{margin-top:17px}
@@ -142,7 +143,7 @@ body.dmmode:not(.gmem) #mem{display:none}body.nomem #mem{display:none}#head .too
 .medit{width:100%;background:#101012;border:0;border-radius:8px;padding:10px 12px;color:var(--txt);font:inherit;outline:0;user-select:text}.mhint{font-size:12px;color:var(--mute);margin-top:4px}.mhint a{color:#00a8fc;cursor:pointer}.ed{font-size:10px;color:var(--mute);margin-left:4px}
 .sysm{color:#a0a1a5;font-size:14px;padding:8px 16px 8px 72px;position:relative}.sysm:before{content:"\2192";position:absolute;left:34px;color:#23a55a;font-weight:700}
 .cpv .tile{flex:none;width:232px;height:130px;max-width:100%;border:0;border-radius:8px}.cpv .tile video{width:100%;height:100%;max-height:none}
-.tile.pfs{position:fixed!important;inset:var(--tbh,0px) 0 0 0;z-index:50;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0!important;border:0!important;flex:none!important}.tile.pfs video{width:100%!important;height:100%!important;max-height:none!important;object-fit:contain}
+.pfsOn #tb{display:none!important}.pfsOn .tile.pfs{inset:0!important}.tile.pfs{position:fixed!important;inset:var(--tbh,0px) 0 0 0;z-index:50;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0!important;border:0!important;flex:none!important}.tile.pfs video{width:100%!important;height:100%!important;max-height:none!important;object-fit:contain}
 .live{display:none}.cpv .live{position:absolute;top:10px;right:10px;display:flex;gap:6px;font-size:13px;font-weight:700;pointer-events:none}.live i{font-style:normal;background:rgba(0,0,0,.6);padding:4px 10px;border-radius:8px;color:#fff}.live i:empty{display:none}.live b{background:#da373c;color:#fff;padding:4px 10px;border-radius:8px}
 .cpv .tile .tl{background:none;padding:10px;gap:6px}.cpv .tile .tl b{flex:none;font-size:14px;background:rgba(0,0,0,.6);padding:6px 12px;border-radius:8px;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cpv .tile .tl span{background:rgba(0,0,0,.6);width:32px;height:32px;display:grid;place-items:center;border-radius:50%;padding:0}.cpv .tile .tl b+span{margin-left:auto}
 .ws{position:absolute;top:10px;right:10px;border:0;border-radius:8px;background:#5865f2;color:#fff;font-weight:600;font-size:13px;padding:7px 12px;cursor:pointer}.ws:hover{background:#4752c4}
@@ -239,7 +240,7 @@ input[type=checkbox]:checked{background:var(--blurple);border-color:var(--blurpl
 <div id="main"><div id="head"><span id="hic" style="display:flex"></span><span id="hname"></span><span class="dot" id="hdot"></span><span class="top" id="htop"></span><div id="ftabs"></div>
 <div class="tools srvt"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0112 0c0 6 3 7 3 9H3c0-2 3-3 3-9zM10 21h4M3 3l18 18"/></svg><svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z"/></svg><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M17 5a3.5 3.5 0 010 6M19 14c2 1 3 3 3 6"/></svg>
 <div id="srch"><input class="si" placeholder="Search Chatcord" autocomplete="off"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg></div></div>
-<div class="tools dmt"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg><svg viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3"/></svg><svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z"/></svg><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/></svg>
+<div class="tools dmt"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg><svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z"/></svg><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/></svg>
 <div id="srch" class="dsrch"><input class="si" id="dsi" placeholder="Search" autocomplete="off"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg></div></div></div>
 <div id="body"><div id="chat"><div id="kwarn"></div><div id="cpanel"><div class="cpv"><span id="cpp" style="display:contents"></span><span id="cps" style="display:contents"></span></div><div class="cpc" id="cpcc"></div></div><div id="stage"></div><div id="msgs"></div>
 <div id="bar"><div id="rbar"><span id="rtxt"></span><svg viewBox="0 0 24 24" id="rx"><path fill-rule="evenodd" d="M12 2a10 10 0 100 20 10 10 0 000-20zm3.7 12.3a1 1 0 01-1.4 1.4L12 13.4l-2.3 2.3a1 1 0 01-1.4-1.4l2.3-2.3-2.3-2.3a1 1 0 011.4-1.4l2.3 2.3 2.3-2.3a1 1 0 011.4 1.4L13.4 12l2.3 2.3z"/></svg></div>
@@ -473,6 +474,7 @@ function delAsk(id,now){
 const callName=k=>{if(isG(k))return dname(k);const o=k.split(":").slice(1).find(x=>x!=me.toLowerCase())||"";return(st.users||[]).find(u=>u.toLowerCase()==o)||o};
 const mergeCv=()=>{for(const k in st.voice)if(isG(k)||k.startsWith("dm:"))delete st.voice[k];Object.assign(st.voice,cv)};
 const PHONE='<svg class="incall" viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>';
+const LR=JSON.parse(localStorage.lr||"{}");let nl,nlKey=null,nlSec=0,nlT=0; // LR: per chat, the newest message id you have seen; nl: that id when this chat was opened (undefined = first visit, no line)
 let mode="srv",dmPeer=null,extra=[],unread={},live=false,seen=new Set();
 const isG=p=>/^g:\d+$/.test(p||""),gobj=p=>groups.find(g=>"g:"+g.id==p);
 const dname=p=>{const g=isG(p)&&gobj(p);return g?(g.name||g.members.filter(u=>u!=me).join(", ")):p};
@@ -683,11 +685,14 @@ function render(){
     :dm?`<div id="welcome"><div class="big" style="background:${abg(dmPeer)};width:80px;height:80px;font-size:34px">${ini(dmPeer)}</div><h2>${esc(dmPeer)}</h2><p>This is the beginning of your direct message history with <b>${esc(dmPeer)}</b>.</p></div>`
     :`<div id="welcome"><div class="big">#</div><h2>Welcome to #${esc(c.name)}!</h2><p>This is the start of the #${esc(c.name)} channel.</p></div>`,p;
   if(lo[key])h='<div class="sysm">Loading older messages\u2026</div>'; // the welcome text belongs to the very beginning only
+  if(key!=nlKey){nlKey=key;nlSec=0;nl=LR[key];nlT=Date.now()} // opening a chat: remember where you had read up to; the NEW line stays until you have looked at it for ~10 s
+  let nshown=false;
   for(const m of all.filter(m=>m.channel==key&&m.id>=(lo[key]||0)&&!isBlocked(m.user))){
     if(m.sys){h+=`<div class="sysm">${esc(m.text)}</div>`;p=m;continue}
     const dt=new Date(m.ts),newDay=!p||dstr(new Date(p.ts))!=dstr(dt);
     if(newDay)h+=`<div class="div"><span>${dt.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}</span></div>`;
-    const first=newDay||p.user!=m.user||m.ts-p.ts>7*60000||m.reply;
+    const nw=nl!=null&&!nshown&&m.id>nl&&m.ts<=nlT&&m.user!=me;if(nw){nshown=true;h+='<div class="nw"><span>New</span></div>'}
+    const first=newDay||nw||p.user!=m.user||m.ts-p.ts>7*60000||m.reply;
     const key=m.id,r=m.reactions||{};const pm=""; // pinned messages are no longer labelled in the chat; the pin panel lists them
     const rxh=Object.keys(r).length?`<div class="rx">${Object.entries(r).map(([e,s])=>`<div class="pill ${s.includes(me)?"me":""}" data-k="${key}" data-e="${e}"><em>${e}</em>${s.length}</div>`).join("")}</div>`:"";
     const tb=`<div class="tb" data-k="${key}"><span data-e="🔥">🔥</span><span data-e="😭">😭</span><span data-e="🤔">🤔</span><i></i><span data-a="pick" title="Add Reaction"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2a10 10 0 100 20 10 10 0 000-20zM8.5 8.5a1.5 1.5 0 110 3 1.5 1.5 0 010-3zm7 0a1.5 1.5 0 110 3 1.5 1.5 0 010-3zM7.5 14.5h9a4.5 4.5 0 01-9 0z"/></svg></span><span data-a="reply">↩</span>${m.user==me?`<span data-a="edit" title="Edit Message"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></span>`:""}${m.user==me||dm||st.owner==me?`<span data-a="pin" title="${m.pinned?"Unpin":"Pin"} Message"><svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z"/></svg></span>`:""}${m.user==me||!dm&&st.owner==me?`<span data-a="del" title="Delete Message"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></span>`:""}<span class="na" title="Not available yet">↪</span><span class="na" title="Not available yet">⋯</span></div>`;
@@ -767,9 +772,9 @@ $("msgs").addEventListener("click",e=>{if(mode=="dm"&&dmPeer&&e.target.closest("
 {const d=document.querySelectorAll(".tools.dmt > svg"),t=document.querySelectorAll(".tools.srvt > svg");
  const na=x=>x.forEach(e=>{if(e){e.title="Not available yet";e.classList.add("na")}});
  d[0].title="Start Voice Call";d[0].onclick=()=>{if(!dmPeer||!isG(dmPeer)&&!isFriend(dmPeer))return;const k=dmKey(me,dmPeer);vc==k?(leaveVoice(),render()):startCall(k)};
- d[3].title=t[3].title="Add Friends to DM";d[3].onclick=()=>{if(dmPeer)isG(dmPeer)?groupModal(dmPeer):groupModal(null,dmPeer)};
- d[4].title=t[3].title="Show Member List";d[4].onclick=t[3].onclick=()=>{memOff=!memOff;render()};d[4].style.display="none"; // DMs have no member list
- na([d[1],t[0],t[1],...[...document.querySelectorAll(".r2 svg")].slice(0,1),document.querySelector(".srv.add")]);
+ d[2].title=t[3].title="Add Friends to DM";d[2].onclick=()=>{if(dmPeer)isG(dmPeer)?groupModal(dmPeer):groupModal(null,dmPeer)};
+ d[3].title=t[3].title="Show Member List";d[3].onclick=t[3].onclick=()=>{memOff=!memOff;render()};d[3].style.display="none"; // DMs have no member list
+ na([t[0],t[1],...[...document.querySelectorAll(".r2 svg")].slice(0,1),document.querySelector(".srv.add")]);
  document.querySelectorAll("#me .grp > svg:nth-child(2)").forEach(s=>{s.title="Voice & Audio Settings";s.onclick=e=>{e.stopPropagation();voiceSettings()}})} // the arrows next to mic / headphones open the audio settings
 $("msgs").addEventListener("click",e=>{if(e.target.closest("[data-esave]"))saveEdit();else if(e.target.closest("[data-ecancel]")){editing=null;render()}});
 $("msgs").addEventListener("input",e=>{if(e.target.classList.contains("medit"))draft=e.target.value});
@@ -782,13 +787,16 @@ $("msgs").addEventListener("keydown",e=>{if(!e.target.classList.contains("medit"
   i.addEventListener("keydown",e=>{if(e.key=="Escape"){closeSearch();i.blur()}else if(e.key=="Enter"){clearTimeout(tm_);runSearch(i.value)}});
   i.addEventListener("focus",()=>{if(i.value.trim())runSearch(i.value)})})}
 $("scl").onclick=closeSearch;
-setInterval(()=>{const m=!memOff&&(!document.body.classList.contains("dmmode")||document.body.classList.contains("gmem")),pi=document.querySelectorAll(".tools.dmt > svg:nth-child(3),.tools.srvt > svg:nth-child(3)");
-  document.querySelectorAll(".tools.dmt > svg:nth-child(5),.tools.srvt > svg:nth-child(4)").forEach(e=>e.classList.toggle("on",m));pi.forEach(e=>e.classList.toggle("on",pinMode))},250); // header icons: white when their panel is open (ponytail: polls instead of hooking every open/close)
+setInterval(()=>{if(!nlKey||!document.hasFocus()||document.hidden)return;let top=0;for(let i=all.length-1;i>=0;i--)if(all[i].channel==nlKey){top=all[i].id;break}
+  if(top&&top!=LR[nlKey]){LR[nlKey]=top;localStorage.lr=JSON.stringify(LR)}
+  if(nl!=null&&++nlSec>=10){nl=null;render()}},1000);
+setInterval(()=>{const m=!memOff&&(!document.body.classList.contains("dmmode")||document.body.classList.contains("gmem")),pi=document.querySelectorAll(".tools.dmt > svg:nth-child(2),.tools.srvt > svg:nth-child(3)");
+  document.querySelectorAll(".tools.dmt > svg:nth-child(4),.tools.srvt > svg:nth-child(4)").forEach(e=>e.classList.toggle("on",m));pi.forEach(e=>e.classList.toggle("on",pinMode))},250); // header icons: white when their panel is open (ponytail: polls instead of hooking every open/close)
 {const fill=e=>e.style.setProperty("--p",(e.value-e.min)/((e.max||100)-e.min)*100+"%"); // slider fill = blurple up to the thumb
  document.addEventListener("input",e=>{if(e.target.type=="range")fill(e.target)},true);
  new MutationObserver(()=>document.querySelectorAll("input[type=range]").forEach(fill)).observe(document.body,{childList:true,subtree:true})}
 document.querySelectorAll("#nav .cat").forEach((c,i)=>c.onclick=e=>{if(e.target.closest(".plus"))return;const t=$(i?"voice":"chans"),h=t.style.display=="none";t.style.display=h?"":"none";c.firstElementChild.style.transform=h?"":"rotate(-90deg)"}); // collapse / expand the channel lists
-{const d=document.querySelectorAll(".tools.dmt > svg"),t=document.querySelectorAll(".tools.srvt > svg");for(const b of [d[2],t[2]]){b.title="Pinned Messages";b.style.cursor="pointer";b.onclick=()=>{if(pinMode)closeSearch();else showPins()}}}
+{const d=document.querySelectorAll(".tools.dmt > svg"),t=document.querySelectorAll(".tools.srvt > svg");for(const b of [d[1],t[2]]){b.title="Pinned Messages";b.style.cursor="pointer";b.onclick=()=>{if(pinMode)closeSearch();else showPins()}}}
 $("sb").onclick=e=>{const u=e.target.closest("[data-unpin]");if(u)return send({type:"msg_pin",id:+u.dataset.unpin,on:false});const g=e.target.closest("[data-go]");if(g)jump(+g.dataset.go)};
 $("fi").onchange=e=>{upFiles(e.target.files);e.target.value=""};
 $("atts").onclick=e=>{const x=e.target.closest("[data-rm]");if(x){pend.splice(+x.dataset.rm,1);renderAtts()}};
@@ -857,8 +865,8 @@ async function offer(u){const o=peer(u);o.pend=false;try{o.making=true;await o.p
 const sendView=(u,on)=>send({type:"rtc",from:me,to:u,data:{view:on}}); // tells the sharer you started / stopped watching
 const sendShare=(u,on)=>send({type:"rtc",from:me,to:u,data:{share:on,sid:screen&&screen.id}}); // sid: the share's stream id, so the receiver can tell its sound from the voice
 // optional (Settings > Stream codec): H.264 is encoded on the graphics card. Off by default: it was laggy and blocky for some, the standard codec was not.
-const h264=o=>{if(!VS.shH)return;try{const t=o.pc.getTransceivers().find(x=>x.sender===o.vs),c=RTCRtpSender.getCapabilities("video").codecs;t.setCodecPreferences([...c.filter(x=>/h264/i.test(x.mimeType)),...c.filter(x=>!/h264/i.test(x.mimeType))])}catch{}};
-const addShare=(o,u)=>{const a=screen.getAudioTracks()[0];o.vs=o.pc.addTrack(screen.getVideoTracks()[0],screen);h264(o);o.as=a?o.pc.addTrack(a,screen):null};
+const h264=o=>{if(!VS.shH&&!(screen&&screen.nat))return;try{const t=o.pc.getTransceivers().find(x=>x.sender===o.vs),c=RTCRtpSender.getCapabilities("video").codecs;t.setCodecPreferences([...c.filter(x=>/h264/i.test(x.mimeType)),...c.filter(x=>!/h264/i.test(x.mimeType))])}catch{}};
+const addShare=(o,u)=>{const a=screen.getAudioTracks()[0];o.vs=o.pc.addTrack(screen.getVideoTracks()[0],screen);h264(o);if(screen.nat)o.vs.transform=new RTCRtpScriptTransform(screen.nat.w,{});o.as=a?o.pc.addTrack(a,screen):null};
 // every sound is a marimba: a sine plus a short inharmonic overtone and a tiny mallet tick, through a small room. Notes are MIDI numbers; each play varies a little in timing, pitch and strength.
 let rv;const R=()=>Math.random()-.5;
 const mkRv=()=>{const m=ac.createGain();m.gain.value=.6;m.connect(ac.destination);const n=ac.sampleRate*1.3,ir=ac.createBuffer(2,n,ac.sampleRate);
@@ -937,9 +945,37 @@ const sourcePicker=list=>new Promise(res=>{const o=document.createElement("div")
   o.querySelector(".stabs").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;tab=b.dataset.t;o.querySelectorAll(".stabs b").forEach(x=>x.classList.toggle("on",x==b));draw()};
   grid.onclick=e=>{const c=e.target.closest(".scard");if(c)end(list.find(x=>x.id==c.dataset.id))};
   document.addEventListener("keydown",k,true);document.body.appendChild(o)});
+const NW=`const qs=new Set(),S={got:0,used:0,over:0};onmessage=e=>{const m=e.data;if(m.stat)return postMessage({S,q:[...qs].map(q=>q.a.length)});S.got++;for(const q of qs){if(!q.ok&&!m.k)continue;q.ok=1;q.a.push(m.f.slice(0));if(q.a.length>8){q.a.length=0;q.ok=0;S.over++;postMessage(1)}}};
+onrtctransform=ev=>{const q={a:[],ok:0},{readable:r,writable:w}=ev.transformer;qs.add(q);postMessage(1);r.pipeThrough(new TransformStream({transform(f,c){const d=q.a.shift();if(d){S.used++;f.data=d;c.enqueue(f)}}})).pipeTo(w).catch(()=>{}).then(()=>qs.delete(q))}`; // runs inside each call's video sender: swaps the browser's own (tiny, dummy) frames for the hardware-encoded ones; a new sender asks for a keyframe
+async function nativeShare(inv,pick){ // a MediaStream whose senders carry H.264 encoded by the graphics card straight from the capture; null if that isn't possible (then the JPEG route is used)
+  const worker=new Worker(URL.createObjectURL(new Blob([NW]))),cv=document.createElement("canvas"),g=cv.getContext("2d");cv.width=cv.height=16;
+  const st=cv.captureStream(0),vt=st.getVideoTracks()[0],N={w:worker,fps:0,kbps:SQ().br,n:0,p:0,info:null};st.nat=N;let run=true,k=0,lastKey=0,actx,tm;
+  const ch=new window.__TAURI__.core.Channel();
+  let pend=0;const pump=()=>{if(!run||!pend)return;pend--;g.fillStyle=(k^=1)?"#000":"#111";g.fillRect(0,0,16,16);vt.requestFrame();if(pend)setTimeout(pump,6)}; // one dummy frame per real one carries it through the sender, never two in the same instant (they would merge into one)
+  ch.onmessage=m=>{if(!run)return;const f=new Uint8Array(m)[0],b=m.slice(1);N.n++;worker.postMessage({k:f,f:b},[b]);pend++;if(pend==1)pump()};
+  worker.onmessage=e=>{if(e.data&&e.data.S)return N.ws=e.data;if(Date.now()-lastKey>700){lastKey=Date.now();inv("share_keyframe").catch(()=>{})}};
+  try{await inv("share_start_native",{id:pick.id,width:(RES[SQ().res]||RES[720])[0],fps:SQ().fps,kbps:SQ().br,onFrame:ch});
+    for(let i=0;i<50&&!N.info;i++){await new Promise(r=>setTimeout(r,100));N.info=await inv("share_native_info").catch(()=>null)}}catch{}
+  if(!N.info){run=false;worker.terminate();inv("share_stop").catch(()=>{});return null}
+  const stop=vt.stop.bind(vt),end=()=>{if(run){vt.stop();vt.dispatchEvent(new Event("ended"))}};
+  vt.stop=()=>{if(!run)return;run=false;clearInterval(tm);inv("share_stop").catch(()=>{});worker.terminate();stop();actx&&actx.close()};
+  tm=setInterval(async()=>{N.fps=N.n-N.p;N.p=N.n;worker.postMessage({stat:1});const i=await inv("share_native_info").catch(()=>null);if(i&&i.stopped)return end();
+    // the browser keeps estimating what the connection to each viewer can carry (it sees our packets); the encoder follows the lowest estimate
+    let av=1e12;let key=0;for(const o of Object.values(peers))if(o.vs)try{(await o.pc.getStats()).forEach(v=>{if(v.type=="candidate-pair"&&v.nominated&&v.availableOutgoingBitrate)av=Math.min(av,v.availableOutgoingBitrate);
+      if(v.type=="outbound-rtp"&&v.kind=="video"){const n=(v.pliCount||0)+(v.firCount||0);if(n>(o.pli||0))key=1;o.pli=n}})}catch{} // a viewer lost the picture and asked for a new keyframe
+    if(key)inv("share_keyframe").catch(()=>{});
+    if(av<1e12){N.kbps=Math.round(Math.max(600,Math.min(SQ().br,av*.9/1000)));inv("share_bitrate",{kbps:N.kbps}).catch(()=>{})}},1000);
+  actx=pumpAudio(st,()=>run);return st}
+function pumpAudio(st,alive){let actx;try{actx=new AudioContext({sampleRate:48000});const dst=actx.createMediaStreamDestination();st.addTrack(dst.stream.getAudioTracks()[0]);let nt=0; // native side sends 48 kHz stereo 16-bit PCM
+    (async()=>{while(alive()){try{const b=new Int16Array(await(await fetch("https://ccshare.localhost/a",{cache:"no-store"})).arrayBuffer()),n=b.length>>1;
+      if(n){const ab=actx.createBuffer(2,n,48000),l=ab.getChannelData(0),r=ab.getChannelData(1);for(let i=0;i<n;i++){l[i]=b[2*i]/32768;r[i]=b[2*i+1]/32768}
+        if(nt<actx.currentTime+.03||nt>actx.currentTime+.5)nt=actx.currentTime+.08;const sr=actx.createBufferSource();sr.buffer=ab;sr.connect(dst);sr.start(nt);nt+=n/48000}}catch{}
+      await new Promise(r=>setTimeout(r,30))}})()}catch{}
+  return actx}
 async function desktopShare(){ // a MediaStream, null if cancelled, undefined if the native side isn't available (fall back to the browser picker)
   const inv=window.__TAURI__.core.invoke;let list;try{list=await inv("share_sources")}catch{return undefined}
   const pick=await sourcePicker(list);if(!pick)return null;
+  const ns=await nativeShare(inv,pick);if(ns)return ns;
   await inv("share_start",{id:pick.id,width:(RES[SQ().res]||RES[720])[0],fps:SQ().fps});
   const cv=document.createElement("canvas"),g=cv.getContext("2d");let run=true,fails=0,tr,last="";
   const end=()=>{if(!run)return;run=false;inv("share_stop").catch(()=>{});tr&&tr.dispatchEvent(new Event("ended"))};
@@ -951,17 +987,13 @@ async function desktopShare(){ // a MediaStream, null if cancelled, undefined if
   for(let i=0;i<60&&!cv.width;i++)await new Promise(r=>setTimeout(r,50));
   if(!cv.width){run=false;inv("share_stop").catch(()=>{});return undefined}
   const st=cv.captureStream(SQ().fps);tr=st.getVideoTracks()[0];const stop=tr.stop.bind(tr);tr.stop=()=>{run=false;inv("share_stop").catch(()=>{});stop();actx&&actx.close()};
-  let actx;try{actx=new AudioContext({sampleRate:48000});const dst=actx.createMediaStreamDestination();st.addTrack(dst.stream.getAudioTracks()[0]);let nt=0; // native side sends 48 kHz stereo 16-bit PCM
-    (async()=>{while(run){try{const b=new Int16Array(await(await fetch("https://ccshare.localhost/a",{cache:"no-store"})).arrayBuffer()),n=b.length>>1;
-      if(n){const ab=actx.createBuffer(2,n,48000),l=ab.getChannelData(0),r=ab.getChannelData(1);for(let i=0;i<n;i++){l[i]=b[2*i]/32768;r[i]=b[2*i+1]/32768}
-        if(nt<actx.currentTime+.03||nt>actx.currentTime+.5)nt=actx.currentTime+.08;const sr=actx.createBufferSource();sr.buffer=ab;sr.connect(dst);sr.start(nt);nt+=n/48000}}catch{}
-      await new Promise(r=>setTimeout(r,30))}})()}catch{}
+  let actx=pumpAudio(st,()=>run);
   return st}
 async function startShare(){
   if(!joined||screen)return;
   try{const d=window.__TAURI__?await desktopShare():undefined;if(d===null){screen=null;return}screen=d||await navigator.mediaDevices.getDisplayMedia({video:shapeC(),audio:true})}catch(e){screen=null;return} // the browser's own picker offers screen / window / tab (and a "share audio" tick)
   if(!joined){screen.getTracks().forEach(t=>t.stop());screen=null;return}
-  const t=screen.getVideoTracks()[0];t.onended=stopShare;t.contentHint=VS.shSm?"motion":"";beep(SND.sstart);
+  const t=screen.getVideoTracks()[0];t.onended=stopShare;t.contentHint=screen.nat?"detail":VS.shSm?"motion":"";beep(SND.sstart);
   for(const[u,o]of Object.entries(peers)){addShare(o,u);sendShare(u,true);offer(u);setTimeout(()=>tune(o),800)}
   drawStage();render()
 }
@@ -992,12 +1024,16 @@ function drawStage(){
   for(const[u,s]of t){let c=have.find(x=>x.dataset.u==u);
     if(!c){if(u!=me)sendView(u,true);c=document.createElement("div");c.className="tile";c.dataset.u=u;c.innerHTML=`<video autoplay playsinline muted></video><div class="tl"><b></b><span data-fs title="Full Screen">\u26f6</span>${u==me?`<span data-x title="Stop Sharing">\u2715</span>`:""}</div>`;host.appendChild(c);}
     c.querySelector("b").textContent=u==me?"You're sharing your screen":u+"'s screen";const v=c.querySelector("video");if(v.srcObject!==s)v.srcObject=s}
-  st_.style.display=st_.children.length?"flex":"none";$("vshare").classList.toggle("on",!!screen);$("vshare").title=screen?"Stop Sharing":"Share Your Screen"
+  st_.style.display=st_.children.length&&!(host===st_&&vc&&(vc.startsWith("dm:")||isG(vc)))?"flex":"none"; // a private call's stream stays in that chat: no strip over channels or other chats (it keeps playing, sound included)
+  $("vshare").classList.toggle("on",!!screen);$("vshare").title=screen?"Stop Sharing":"Share Your Screen"
 }
 // fullscreen the tile, not the <video>: a fullscreen <video> gets the browser's own controls (pause, seek) which make no sense for a live stream
-// "full screen" for a stream = the tile covers the whole page (below the app's title bar). Not the browser's real fullscreen: in the desktop app that froze the mouse for some.
-const tfs=c=>{const on=!c.classList.contains("pfs");document.querySelectorAll(".pfs").forEach(x=>x.classList.remove("pfs"));c.classList.toggle("pfs",on)};
-addEventListener("keydown",e=>{if(e.key=="Escape")document.querySelectorAll(".pfs").forEach(x=>x.classList.remove("pfs"))},true);
+// "full screen" for a stream = the tile covers the page; in the desktop app the window itself also goes full screen (taskbar and title bar gone). We don't use the browser's own element fullscreen: in the desktop app it froze the mouse for some.
+const nativeFs=on=>{try{window.__TAURI__?.window.getCurrentWindow().setFullscreen(on)}catch{}};
+const pfsOff=()=>{document.querySelectorAll(".pfs").forEach(x=>x.classList.remove("pfs"));document.documentElement.classList.remove("pfsOn");nativeFs(false)};
+const tfs=c=>{const on=!c.classList.contains("pfs");pfsOff();if(on){c.classList.add("pfs");document.documentElement.classList.add("pfsOn");nativeFs(true)}};
+addEventListener("keydown",e=>{if(e.key=="Escape"&&document.querySelector(".pfs"))pfsOff()},true);
+setInterval(()=>{if(document.documentElement.classList.contains("pfsOn")&&!document.querySelector(".pfs"))pfsOff()},500); // the stream ended while full screen
 if(window.__TAURI__)document.documentElement.style.setProperty("--tbh","32px");
 $("stage").onclick=$("cps").onclick=e=>{const c=e.target.closest(".tile");if(!c)return;
   if(e.target.closest("[data-fs]"))tfs(c);
@@ -1007,6 +1043,7 @@ async function streamInfo(u){try{const own=u==me,o=own?Object.values(peers).find
   const rep=await(own?o.vs:o.pc.getReceivers().find(r=>r.track&&r.track.kind=="video")).getStats();let x;rep.forEach(v=>{if(v.type==(own?"outbound-rtp":"inbound-rtp")&&v.kind=="video")x=v});if(!x)return"no data yet";
   const cd=(rep.get(x.codecId)||{}).mimeType||"?";let net="";rep.forEach(v=>{if(v.type=="transport"&&v.selectedCandidatePairId){const q=rep.get(v.selectedCandidatePairId),l=q&&rep.get(q.localCandidateId),rm=q&&rep.get(q.remoteCandidateId);
     if(q)net=`<br>path: ${l?l.candidateType:"?"} \u2192 ${rm?rm.candidateType:"?"} \u00b7 ping ${Math.round((q.currentRoundTripTime||0)*1000)} ms`+(q.availableOutgoingBitrate?` \u00b7 est. upload ${Math.round(q.availableOutgoingBitrate/1000)} kbps`:"")}});
+  const N=own&&screen&&screen.nat,I=N&&N.info;if(N&&I)return`${I.w}\u00d7${I.h} \u00b7 ${N.fps} fps \u00b7 H264<br>encoder: ${esc(I.encoder)} \u00b7 native, ${N.kbps} kbps`+net;
   return`${x.frameWidth||"?"}\u00d7${x.frameHeight||"?"} \u00b7 ${Math.round(x.framesPerSecond||0)} fps \u00b7 ${cd.replace("video/","")}<br>`+(own?`encoder: ${x.encoderImplementation||"?"} \u00b7 codec setting: ${VS.shH?"hardware":"standard"}<br>limited by: ${x.qualityLimitationReason||"?"}`+net:`decoder: ${x.decoderImplementation||"?"}<br>packets lost: ${x.packetsLost||0} \u00b7 buffer: ${Math.round((x.jitterBufferDelay/(x.jitterBufferEmittedCount||1))*1000)||0} ms`+net)}catch{return""}}
 // right click a stream: mute / volume (if it has sound), full screen, picture-in-picture, hide / stop
 function tileMenu(e){const c=e.target.closest(".tile");if(!c)return;e.preventDefault();document.getElementById("cm")?.remove();
@@ -1024,7 +1061,7 @@ $("stage").oncontextmenu=$("cps").oncontextmenu=tileMenu;
 $("stage").ondblclick=$("cps").ondblclick=e=>{const c=e.target.closest("video")&&e.target.closest(".tile");c&&tfs(c)};
 $("vshare").onclick=()=>screen?stopShare():startShare();
 // ---- voice settings (cogwheel): kept in this browser. Mic -> input volume -> noise gate -> what peers hear
-const VS=Object.assign({inId:"",outId:"",inVol:100,outVol:100,echo:true,noise:true,agc:true,gate:false,thr:-50,shRes:720,shFps:30,shBr:1500,shSm:1,shH:0,voBr:32},JSON.parse(localStorage.vs||"{}"));
+const VS=Object.assign({inId:"",outId:"",inVol:100,outVol:100,echo:true,noise:true,agc:true,gate:false,thr:-50,shRes:720,shFps:30,shBr:1500,shSm:2,shH:0,voBr:32},JSON.parse(localStorage.vs||"{}"));
 let vsT;const vsSave=()=>{localStorage.vs=JSON.stringify(VS);clearTimeout(vsT);vsT=setTimeout(()=>send({type:"prefs_set",prefs:VS}),400)}; // saved in the browser and on the account
 let mic=null;
 function micChain(raw){
@@ -1049,8 +1086,8 @@ async function reMic(){ // swap the live mic without leaving the call
   local.getAudioTracks().forEach(t=>t.enabled=!muted);
   Object.values(peers).forEach(o=>{const s=o.pc.getSenders().find(s=>s.track&&s.track.kind=="audio");s&&s.replaceTrack(local.getAudioTracks()[0])});
   delete speaking[me];watch(me,local)}
-// Smooth (default): 720p, 30 fps, about 1 Mbps, frame rate first: a steady picture even on a weak upload or a lossy route. Custom: the three settings below.
-const SQ=()=>VS.shSm?{res:720,fps:30,br:1000}:{res:VS.shRes,fps:VS.shFps,br:VS.shBr};
+// Smooth: 720p, 30 fps, 1 Mbps, frame rate first (steady on a weak upload). Balanced (default): same at 2 Mbps, sharper. Custom: the three settings below.
+const SQ=()=>VS.shSm?{res:720,fps:30,br:VS.shSm==1?1000:2000}:{res:VS.shRes,fps:VS.shFps,br:VS.shBr};
 const RES={480:[854,480],720:[1280,720],1080:[1920,1080]};
 const shapeC=()=>{const[w,h]=RES[SQ().res]||RES[720];return{width:{max:w},height:{max:h},frameRate:{max:SQ().fps}}}; // caps only; ponytail: no per-viewer quality
 function tune(o){o.pc.getSenders().forEach(s=>{if(!s.track)return;const p=s.getParameters();if(!p.encodings||!p.encodings.length)p.encodings=[{}];p.encodings[0].maxBitrate=(s.track.kind=="video"?SQ().br:VS.voBr)*1000;if(s.track.kind=="video")p.degradationPreference=VS.shSm?"maintain-framerate":"balanced"; // Smooth: when the link is tight, shrink the picture rather than freeze
@@ -1074,7 +1111,7 @@ async function voiceSettings(){
   ${sw("gate","Noise gate","Only sends audio louder than the sensitivity line below.")}
   <div id="vsg"><label>Gate sensitivity <span id="vstv"></span></label><input type="range" id="vsth" min="-100" max="0"></div>
   <h3 style="margin-top:22px;font-size:16px">Data usage</h3>
-  ${[["voBr","Voice quality",[[16,"Low (16 kbps, about 7 MB/hour)"],[32,"Normal (32 kbps, about 14 MB/hour)"],[64,"High (64 kbps, about 29 MB/hour)"]]],["shSm","Stream mode",[[1,"Smooth (recommended): steady picture on any connection"],[0,"Custom: use the three settings below"]]],["shRes","Stream resolution",[[480,"480p"],[720,"720p"],[1080,"1080p (maximum)"]]],["shFps","Stream frame rate",[[15,"15 fps"],[30,"30 fps"]]],["shH","Stream codec (takes effect next time you share)",[[0,"Standard (recommended)"],[1,"Hardware (H.264), try if the standard one is slow"]]],["shBr","Stream bitrate (per viewer)",[[800,"Low (0.8 Mbps, about 0.35 GB/hour)"],[1500,"Normal (1.5 Mbps, about 0.65 GB/hour)"],[3000,"High (3 Mbps, about 1.3 GB/hour)"],[5000,"Max (5 Mbps, about 2.2 GB/hour)"]]]].map(([k,l,o])=>`<label>${l}</label><select data-s="${k}">${o.map(([v,t])=>`<option value="${v}" ${VS[k]==v?"selected":""}>${t}</option>`).join("")}</select>`).join("")}
+  ${[["voBr","Voice quality",[[16,"Low (16 kbps, about 7 MB/hour)"],[32,"Normal (32 kbps, about 14 MB/hour)"],[64,"High (64 kbps, about 29 MB/hour)"]]],["shSm","Stream mode",[[2,"Balanced (recommended): steady and sharper, about 0.9 GB/hour"],[1,"Smooth: smallest, steadiest, softer picture"],[0,"Custom: use the three settings below"]]],["shRes","Stream resolution",[[480,"480p"],[720,"720p"],[1080,"1080p (maximum)"]]],["shFps","Stream frame rate",[[15,"15 fps"],[30,"30 fps"]]],["shH","Stream codec (takes effect next time you share)",[[0,"Standard (recommended)"],[1,"Hardware (H.264), try if the standard one is slow"]]],["shBr","Stream bitrate (per viewer)",[[800,"Low (0.8 Mbps, about 0.35 GB/hour)"],[1500,"Normal (1.5 Mbps, about 0.65 GB/hour)"],[3000,"High (3 Mbps, about 1.3 GB/hour)"],[5000,"Max (5 Mbps, about 2.2 GB/hour)"]]]].map(([k,l,o])=>`<label>${l}</label><select data-s="${k}">${o.map(([v,t])=>`<option value="${v}" ${VS[k]==v?"selected":""}>${t}</option>`).join("")}</select>`).join("")}
   <h3 style="margin-top:22px;font-size:16px">Account</h3>
   <div class="vsr" style="margin-top:0"><div><b>Privacy notice</b><small>What is stored about you and who can see it.</small></div><button class="btn sec" id="vspn">Read</button></div>
   <div class="vsr"><div><b style="color:#f23f42">Delete account</b><small>Permanently erases your account, keys, uploads and messages.</small></div><button class="btn danger" id="vsdel">Delete</button></div>

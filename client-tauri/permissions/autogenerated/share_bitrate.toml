@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-share-bitrate"
+description = "Enables the share_bitrate command without any pre-configured scope."
+commands.allow = ["share_bitrate"]
+
+[[permission]]
+identifier = "deny-share-bitrate"
+description = "Denies the share_bitrate command without any pre-configured scope."
+commands.deny = ["share_bitrate"]

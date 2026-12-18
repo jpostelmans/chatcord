@@ -327,7 +327,7 @@ async fn sec_headers(req: Request, next: Next) -> Response {
 async fn page() -> Response {
     let nonce = rand_hex(16);
     let html = include_str!("index.html").replacen("<script>", &format!("<script nonce=\"{nonce}\">"), 1);
-    let csp = format!("default-src 'none'; script-src 'nonce-{nonce}'; style-src 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; font-src 'self' data:; \
+    let csp = format!("default-src 'none'; script-src 'nonce-{nonce}'; style-src 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; worker-src blob:; font-src 'self' data:; \
         connect-src 'self' ws: wss: https://api.giphy.com https://ccshare.localhost ipc: http://ipc.localhost https://ipc.localhost; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'");
     ([(header::CONTENT_SECURITY_POLICY, csp), (header::CACHE_CONTROL, "no-cache".to_string())], Html(html)).into_response()
 }
