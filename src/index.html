@@ -82,7 +82,8 @@ code{background:#0f0f11;border:1px solid #1e1e1e;border-radius:4px;padding:1px 4
 .fcard{display:flex;align-items:center;gap:12px;background:#0a0a0b;border:1px solid #1e1e1e;border-radius:8px;padding:10px 14px;margin:4px 0;max-width:400px}.fcard svg{width:32px;height:32px;fill:#b5b6ba;stroke:none;flex:none}.fcard a{color:#00a8fc;text-decoration:none;display:block;word-break:break-all}.fcard a:hover{text-decoration:underline}.fcard small{color:var(--mute);font-size:12px}
 #box{display:flex;align-items:center;background:var(--inp);border:1px solid #232326;border-radius:8px;min-height:58px;padding:0 15px;gap:16px;color:#b5b6ba}
 #box.r{border-radius:0 0 8px 8px}#box.rr{border-top-color:transparent} /* the reply bar's bottom line is the divider; the box keeps its 1px so nothing moves */
-#box svg{padding:4px;margin:-4px;box-sizing:content-box;border-radius:6px}#box svg:hover{background:rgba(255,255,255,.07);color:#fff}.na{opacity:.35!important;cursor:not-allowed!important}.na:not(.btn):hover{background:none!important;color:inherit!important}.btn.na:hover{background:var(--blurple)!important}#box>svg{font-size:24px;cursor:pointer}#in{flex:1;background:0;border:0;padding:11px 0;color:var(--txt);font:inherit;outline:0}#in::placeholder{color:#747476}
+#box svg{padding:4px;margin:-4px;box-sizing:content-box;border-radius:6px}#box svg:hover{background:rgba(255,255,255,.07);color:#fff}.na{opacity:.35!important;cursor:not-allowed!important}.na:not(.btn):hover{background:none!important;color:inherit!important}.btn.na:hover{background:var(--blurple)!important}#box>svg{font-size:24px;cursor:pointer}#inw{flex:1;position:relative;display:flex;min-width:0}#in{flex:1;min-width:0;position:relative;background:0;border:0;padding:11px 0;color:transparent;caret-color:var(--txt);font:inherit;outline:0}#in::selection{background:rgba(88,101,242,.45)}
+#hl{position:absolute;inset:0;overflow:hidden;pointer-events:none;white-space:pre;padding:11px 0;color:var(--txt);font:inherit;line-height:normal}#hl .mention{padding:0;font-weight:inherit;box-shadow:0 0 0 2px rgba(88,101,242,.3)}#in::placeholder{color:#747476}
 #box .r2{display:flex;gap:16px;font-size:24px}
 .row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row.on .act{display:flex}.cat .nm{flex:none}
 .vu{display:flex;align-items:center;gap:12px;height:32px;padding:0 10px 0 38px;font-size:14px;color:var(--mute);font-weight:500}.vu .vf{margin-left:auto;display:flex;color:#ed4245;font-size:16px}.vu .vf svg{stroke:#ed4245}.vu .av{width:24px;height:24px;font-size:11px}
@@ -244,7 +245,7 @@ input[type=checkbox]:checked{background:var(--blurple);border-color:var(--blurpl
 <div id="srch" class="dsrch"><input class="si" id="dsi" placeholder="Search" autocomplete="off"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg></div></div></div>
 <div id="body"><div id="chat"><div id="kwarn"></div><div id="cpanel"><div class="cpv"><span id="cpp" style="display:contents"></span><span id="cps" style="display:contents"></span></div><div class="cpc" id="cpcc"></div></div><div id="stage"></div><div id="msgs"></div>
 <div id="bar"><div id="rbar"><span id="rtxt"></span><svg viewBox="0 0 24 24" id="rx"><path fill-rule="evenodd" d="M12 2a10 10 0 100 20 10 10 0 000-20zm3.7 12.3a1 1 0 01-1.4 1.4L12 13.4l-2.3 2.3a1 1 0 01-1.4-1.4l2.3-2.3-2.3-2.3a1 1 0 011.4-1.4l2.3 2.3 2.3-2.3a1 1 0 011.4 1.4L13.4 12l2.3 2.3z"/></svg></div>
-<div id="atts"></div><div id="box"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><input id="in" autocomplete="off">
+<div id="atts"></div><div id="box"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><div id="inw"><div id="hl"></div><input id="in" autocomplete="off"></div>
 <div class="r2"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M8 10H6v4h2v-2M11 10v4M14 14v-4h3M14 12h2"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 3 4 3 4-3 4-3M9 9.5v.5M15 9.5v.5"/></svg></div></div><div id="typ"></div></div></div>
 <div id="mem"></div></div></div>
 <input type="file" id="fi" multiple hidden>
@@ -483,7 +484,7 @@ function delAsk(id,now){
 const callName=k=>{if(isG(k))return dname(k);const o=k.split(":").slice(1).find(x=>x!=me.toLowerCase())||"";return(st.users||[]).find(u=>u.toLowerCase()==o)||o};
 const mergeCv=()=>{for(const k in st.voice)if(isG(k)||k.startsWith("dm:"))delete st.voice[k];Object.assign(st.voice,cv)};
 const PHONE='<svg class="incall" viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>';
-const LR=JSON.parse(localStorage.lr||"{}");let nl,nlKey=null,nlSec=0,nlT=0,men={},typers={}; // men: unread @mentions per server channel; typers: who is typing where (expiry time) // LR: per chat, the newest message id you have seen; nl: that id when this chat was opened (undefined = first visit, no line)
+const LR=JSON.parse(localStorage.lr||"{}");let nl,nlKey=null,nlSec=0,nlT=0,men={},typers={},dKey=null,drafts={}; // men: unread @mentions per server channel; typers: who is typing where (expiry time) // LR: per chat, the newest message id you have seen; nl: that id when this chat was opened (undefined = first visit, no line)
 let mode="srv",dmPeer=null,extra=[],unread={},live=false,seen=new Set();
 const isG=p=>/^g:\d+$/.test(p||""),gobj=p=>groups.find(g=>"g:"+g.id==p);
 const dname=p=>{const g=isG(p)&&gobj(p);return g?(g.name||g.members.filter(u=>u!=me).join(", ")):p};
@@ -668,6 +669,7 @@ function render(){
   {const c=mode+(dmPeer||"");if(c!=sctx){sctx=c;closeSearch()}}
   const c=text1()||{id:"",name:""};cur=c.id;
   const dm=mode=="dm",ev=!dm&&view=="events";
+  {const k=curKey();if(k!=dKey){if(dKey)drafts[dKey]=$("in").value;$("in").value=k?drafts[k]||"":"";dKey=k}} // what you typed stays with the chat you typed it in
   if(document.hasFocus()){if(dm&&dmPeer)delete unread[dmPeer];if(!dm&&view=="chat")delete men[cur]} // an unfocused window keeps its unread count
   renderSide();titleBar();drawCall();
   document.body.classList.toggle("notowner",st.owner!=me);
@@ -1213,6 +1215,10 @@ function connect(){ws=new WebSocket((location.protocol=="https:"?"wss://":"ws://
     else return;
     render()};
   ws.onclose=()=>{all=[];lo={};Object.keys(hw).forEach(done);cv={};seen=new Set();live=false;leaveVoice(true);if(authed)setTimeout(connect,1000)}}
+// names you have typed after "@" turn into a blue pill, like Discord: the input's own text is see-through and this layer underneath draws the same text with the pills
+let hlK="";
+setInterval(()=>{const i=$("in"),k=i.value+"|"+i.scrollLeft;if(k==hlK)return;hlK=k;const known=new Set(["everyone","here",...(st.users||[]).map(lc),...(mode=="dm"&&dmPeer&&!isG(dmPeer)?[lc(dmPeer)]:[])]);
+  $("hl").innerHTML='<span style="display:inline-block;transform:translateX('+-i.scrollLeft+'px)">'+esc(i.value).replace(/@(\w+)/g,(m,n)=>known.has(n.toLowerCase())?'<span class="mention">'+m+"</span>":m)+"</span>"},50);
 let typSent=0;
 function drawTyp(){const k=curKey(),t=typers[k]||{},n=Object.keys(t).filter(u=>t[u]>Date.now());
   $("typ").textContent=!n.length?"":n.length==1?n[0]+" is typing\u2026":n.length==2?n[0]+" and "+n[1]+" are typing\u2026":n.length==3?n.join(", ")+" are typing\u2026":"Several people are typing\u2026"}
