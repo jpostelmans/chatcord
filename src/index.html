@@ -137,7 +137,7 @@ body.dmmode:not(.gmem) #mem{display:none}body.nomem #mem{display:none}#head .too
 .sr .sm{display:flex;align-items:center;gap:8px;font-size:14px}.sr .sm .t{color:var(--mute);font-size:12px}.sr .sm .ch{color:#b5b6ba;font-size:12px;margin-left:auto}.sr .sx{color:#dbdbdb;font-size:15px;margin-top:4px;word-break:break-word}.sr mark{background:#5a4a00;color:#fff;border-radius:2px}.sr .sf{color:#00a8fc;font-size:13px;margin-top:2px}
 .sn{padding:24px;text-align:center;color:var(--mute);font-size:14px}.sn code{color:#b5b6ba}
 .sth{display:block;max-width:100%;max-height:220px;border-radius:6px;margin-top:6px;background:#000}.pnd{display:flex;align-items:center;gap:4px;color:var(--mute);font-size:12px;margin-bottom:2px}.pnd svg{width:12px;height:12px;stroke:currentColor;fill:none}.unp{cursor:pointer;padding:0 4px}.unp:hover{color:#fff}#stage{display:none;flex:0 1 auto;min-height:0;gap:8px;padding:8px 16px;background:#000;border-bottom:1px solid #1e1e1e;flex-wrap:wrap;justify-content:center;overflow:auto;max-height:30%}
-.tile{position:relative;flex:1 1 360px;max-width:100%;background:#000;border:1px solid #1e1e1e;border-radius:8px;overflow:hidden;display:flex}.tile:fullscreen{border:0;border-radius:0}.tile:fullscreen video{max-height:none;height:100%}.tile video{width:100%;max-height:26vh;object-fit:contain;background:#000;display:block}
+.tile.nat{min-height:110px;background:#0b0b0c}.tile.nat video{display:none}.tile.nat::before{content:"Live";position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);color:#23a559;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase}.tile{position:relative;flex:1 1 360px;max-width:100%;background:#000;border:1px solid #1e1e1e;border-radius:8px;overflow:hidden;display:flex}.tile:fullscreen{border:0;border-radius:0}.tile:fullscreen video{max-height:none;height:100%}.tile video{width:100%;max-height:26vh;object-fit:contain;background:#000;display:block}
 .tl{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:18px 12px 8px;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff;font-size:14px}.tl b{flex:1}.tl span{cursor:pointer;padding:2px 8px;border-radius:4px}.tl span:hover{background:rgba(255,255,255,.18)}
 .live{background:#ed4245;color:#fff;font-size:10px;font-weight:700;border-radius:4px;padding:0 4px;margin-left:auto;line-height:16px}
 #vshare.on{color:#23a55a}
@@ -1078,7 +1078,9 @@ function drawStage(){
   const have=[...st_.children,...ps.children],keep=new Set(t.map(x=>x[0]));have.forEach(c=>{if(!keep.has(c.dataset.u)){if(c.dataset.u!=me&&peers[c.dataset.u])sendView(c.dataset.u,false);c.remove()}else if(c.parentNode!==host)host.appendChild(c)});
   for(const[u,s]of t){let c=have.find(x=>x.dataset.u==u);
     if(!c){if(u!=me)sendView(u,true);c=document.createElement("div");c.className="tile";c.dataset.u=u;c.innerHTML=`<video autoplay playsinline muted></video><div class="tl"><b></b><span data-fs title="Full Screen">\u26f6</span>${u==me?`<span data-x title="Stop Sharing">\u2715</span>`:""}</div>`;host.appendChild(c);}
-    c.querySelector("b").textContent=u==me?"You're sharing your screen":u+"'s screen";const v=c.querySelector("video");if(v.srcObject!==s)v.srcObject=s}
+    c.querySelector("b").textContent=u==me?"You're sharing your screen":u+"'s screen";const v=c.querySelector("video");
+    c.classList.toggle("nat",u==me&&!!s.nat); // our own native share: the local track is only a black/grey dummy canvas that carries the real frames to the viewers, so don't show it
+    if(!(u==me&&s.nat)&&v.srcObject!==s)v.srcObject=s}
   st_.style.display=st_.children.length&&!(host===st_&&vc&&(vc.startsWith("dm:")||isG(vc)))?"flex":"none"; // a private call's stream stays in that chat: no strip over channels or other chats (it keeps playing, sound included)
   $("vshare").classList.toggle("on",!!screen);$("vshare").title=screen?"Stop Sharing":"Share Your Screen"
 }
