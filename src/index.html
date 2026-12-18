@@ -915,7 +915,7 @@ setInterval(voiceQ,2000);
 let screen=null,hid=new Set(),local=null,joined=false,listenOnly=false,muted=false,deaf=false,peers={},speaking={},ac;
 function watch(u,stream){ac=ac||new AudioContext();ac.resume();const an=ac.createAnalyser();an.fftSize=256;ac.createMediaStreamSource(stream).connect(an);speaking[u]={an,buf:new Uint8Array(an.frequencyBinCount),on:false}}
 setInterval(()=>{for(const[u,s]of Object.entries(speaking)){s.an.getByteFrequencyData(s.buf);const on=s.buf.reduce((a,b)=>a+b,0)/s.buf.length>12&&!(u==me&&muted);
-  if(on!=s.on){s.on=on;document.querySelectorAll(`.vu[data-u="${CSS.escape(u)}"] .av,.cpm[data-u="${CSS.escape(u)}"] .av`).forEach(e=>e.classList.toggle("speak",on))}}},100);
+  if(on!=s.on){s.on=on;document.querySelectorAll(`.vu[data-u="${CSS.escape(u)}"] .av,.cpm[data-u="${CSS.escape(u)}"] .av`).forEach(e=>e.classList.toggle("speak",on));document.querySelectorAll(`.vt[data-u="${CSS.escape(u)}"]`).forEach(e=>e.classList.toggle("sp",on))}}},100);
 document.addEventListener("click",()=>ac&&ac.resume());
 const ICE={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun.cloudflare.com:3478"}]}; // STUN finds your public address; ponytail: no TURN relay, so symmetric/corporate NATs still fail
 function peer(u){
