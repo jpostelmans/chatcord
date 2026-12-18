@@ -21,6 +21,8 @@
       ({back:()=>window.__nav?__nav.back():history.back(),fwd:()=>window.__nav?__nav.fwd():history.forward(),min:()=>w.minimize(),max:()=>w.toggleMaximize(),x:()=>w.close(),upd:()=>window.__TAURI__.core.invoke("update_restart")})[k]()};
   };
   window.ccTitle=(t,i)=>{window.__tt=[t,i];window.__tbupd&&__tbupd()}; // the page tells us where you are (name + small picture); older pages just set document.title
-  window.ccUpdate=()=>{window.__ccu=1;const e=document.querySelector("#tb .up");if(e)e.style.display="grid"}; // the app calls this once a newer version is installed and waiting for a restart
+  window.ccUpdate=()=>{window.__ccu=1;const e=document.querySelector("#tb .up");if(e)e.style.display="grid";
+    // restart by itself once you're not looking at the window and not in a call (the arrow stays for when you are)
+    if(!document.hasFocus()&&typeof vc!="undefined"&&!vc)window.__TAURI__.core.invoke("update_restart")}; // the app calls this once a newer version is installed and waiting for a restart
   document.readyState=="loading"?document.addEventListener("DOMContentLoaded",go):go();
 })();

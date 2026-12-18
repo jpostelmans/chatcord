@@ -137,7 +137,7 @@ body.dmmode:not(.gmem) #mem{display:none}body.nomem #mem{display:none}#head .too
 .live{background:#ed4245;color:#fff;font-size:10px;font-weight:700;border-radius:4px;padding:0 4px;margin-left:auto;line-height:16px}
 #vshare.on{color:#23a55a}
 #scp{position:fixed;display:none;flex-direction:column;background:#0a0a0b;border:1px solid #1e1e1e;border-radius:8px;padding:8px;z-index:9;box-shadow:0 8px 24px #000a}#scp h6{color:var(--mute);font-size:12px;text-transform:uppercase;padding:4px 8px}
-#scp div.sc{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:4px;cursor:pointer;color:#dbdbdb;font-size:15px}#scp div.sc.on,#scp div.sc:hover{background:#1c1c1f}#scp .sc i{font-style:normal;font-size:22px;width:28px;text-align:center}
+#scp div.sc{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:4px;cursor:pointer;color:#dbdbdb;font-size:15px}#scp div.sc.on,#scp div.sc:hover{background:#1c1c1f}#scp .sc i{font-style:normal;font-size:22px;width:28px;text-align:center}#scp .sc .av{width:24px;height:24px;font-size:12px;flex:none}#scp .sc small{font-size:12px}
 .kwarn{margin:8px 16px;padding:10px 14px;border:1px solid #6b5a14;background:#1c1805;border-radius:8px;color:#e6d27a;font-size:14px}.kwarn a{color:#00a8fc;cursor:pointer}
 .m.flash{background:rgba(88,101,242,.22)!important}.fcard.aud{display:block;max-width:400px}.fcard.aud .an{color:#dbdbdb;word-break:break-all}.fcard.aud small{color:var(--mute);font-size:12px;margin-left:6px}.fcard audio{width:100%;height:36px;margin-top:6px;display:block}
 .medit{width:100%;background:#101012;border:0;border-radius:8px;padding:10px 12px;color:var(--txt);font:inherit;outline:0;user-select:text}.mhint{font-size:12px;color:var(--mute);margin-top:4px}.mhint a{color:#00a8fc;cursor:pointer}.ed{font-size:10px;color:var(--mute);margin-left:4px}
@@ -295,11 +295,20 @@ let scSel=0,scList=[];
 const scFind=q=>{const seen=new Set();return SC.filter(x=>x[0].startsWith(q)).sort((a,b)=>(a[0]==q?-1:0)-(b[0]==q?-1:0)||a[2]-b[2]||a[0].length-b[0].length).filter(x=>!seen.has(x[1])&&seen.add(x[1])).slice(0,8)};
 const scCtx=()=>{const i=$("in"),b=i.value.slice(0,i.selectionStart),m=b.match(/(?:^|\s):([a-z0-9_+-]{2,})$/i);return m?{q:m[1].toLowerCase(),at:b.length-m[1].length-1}:null};
 function scClose(){$("scp").style.display="none";scList=[]}
+// the popup above the message box: emoji after ":" and people after "@" (the server's members, or the group / DM)
+let scMode=":";
+const mnCtx=()=>{const i=$("in"),b=i.value.slice(0,i.selectionStart),m=b.match(/(?:^|\s)@(\w*)$/);return m?{q:m[1].toLowerCase(),at:b.length-m[1].length-1}:null};
+const mnPool=()=>mode=="dm"?(dmPeer?isG(dmPeer)?gobj(dmPeer).members.filter(u=>u!=me):[dmPeer]:[]):[...(st.users||[]).filter(u=>u!=me),"everyone","here"];
 function scShow(){
-  const c=scCtx();if(!c)return scClose();scList=scFind(c.q);if(!scList.length)return scClose();scSel=Math.min(scSel,scList.length-1);
-  const p=$("scp"),r=$("box").getBoundingClientRect();p.innerHTML=`<h6>Emoji matching :${esc(c.q)}</h6>`+scList.map((x,i)=>`<div class="sc ${i==scSel?"on":""}" data-i="${i}"><i>${x[1]}</i>:${esc(x[0])}:</div>`).join("");
+  const mc=mnCtx();let c;
+  if(mc){c=mc;scMode="@";const pl=mnPool();scList=[...pl.filter(u=>lc(u).startsWith(c.q)),...pl.filter(u=>!lc(u).startsWith(c.q)&&lc(u).includes(c.q))].slice(0,8)}
+  else{c=scCtx();if(!c)return scClose();scMode=":";scList=scFind(c.q)}
+  if(!scList.length)return scClose();scSel=Math.min(scSel,scList.length-1);
+  const p=$("scp"),r=$("box").getBoundingClientRect();
+  p.innerHTML=scMode=="@"?`<h6>Members${c.q?" matching @"+esc(c.q):""}</h6>`+scList.map((u,i)=>`<div class="sc ${i==scSel?"on":""}" data-i="${i}">${u=="everyone"||u=="here"?"<i>@</i>":av(u,"")}<b style="margin-left:6px;font-weight:500">${esc(u)}</b>${u=="everyone"?'<small style="margin-left:auto;opacity:.6">Notify everyone</small>':u=="here"?'<small style="margin-left:auto;opacity:.6">Notify everyone</small>':""}</div>`).join("")
+    :`<h6>Emoji matching :${esc(c.q)}</h6>`+scList.map((x,i)=>`<div class="sc ${i==scSel?"on":""}" data-i="${i}"><i>${x[1]}</i>:${esc(x[0])}:</div>`).join("");
   p.style.display="flex";p.style.left=r.left+"px";p.style.width=r.width+"px";p.style.bottom=(innerHeight-r.top+8)+"px"}
-function scPick(i){const c=scCtx();if(!c||!scList[i])return;const inp=$("in");inp.setRangeText(scList[i][1]+" ",c.at,inp.selectionStart,"end");scClose();inp.focus()}
+function scPick(i){const c=scMode=="@"?mnCtx():scCtx();if(!c||!scList[i])return;const inp=$("in");inp.setRangeText((scMode=="@"?"@"+scList[i]:scList[i][1])+" ",c.at,inp.selectionStart,"end");scClose();inp.focus()}
 $("in").addEventListener("input",e=>{
   const inp=e.target,b=inp.value.slice(0,inp.selectionStart),m=b.match(/(?:^|\s):([a-z0-9_+-]+):$/i); // typing the closing colon converts an exact match
   if(m){const x=SC.find(y=>y[0]==m[1].toLowerCase());if(x){inp.setRangeText(x[1],b.length-m[1].length-2,b.length,"end");return scClose()}}

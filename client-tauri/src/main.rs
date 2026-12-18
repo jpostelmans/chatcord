@@ -67,10 +67,10 @@ fn open_main(app: &tauri::AppHandle) -> tauri::Result<()> {
                 })?;
     Ok(())
 }
-// While the app runs: look for a release every 30 min and install it in the background; the page shows a green arrow (titlebar.js) until you restart.
+// While the app runs: look for a release every 2 min and install it in the background; the page shows a green arrow (titlebar.js) until you restart.
 fn watch_updates(app: tauri::AppHandle) {
     use tauri::Manager;
-    let every = std::env::var("CHATCORD_UPDATE_EVERY").ok().and_then(|v| v.parse::<u32>().ok()).unwrap_or(1800) / 5; // seconds; the tests shorten it
+    let every = std::env::var("CHATCORD_UPDATE_EVERY").ok().and_then(|v| v.parse::<u32>().ok()).unwrap_or(120) / 5; // seconds; the tests shorten it
     std::thread::spawn(move || {
         for tick in 0u32.. {
             std::thread::sleep(std::time::Duration::from_secs(5));
