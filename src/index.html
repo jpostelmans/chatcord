@@ -335,7 +335,8 @@ function epDraw(q=""){
   $("ept").innerHTML=Object.keys(CATIC).filter(k=>k!="Recent"||recent().length).map(k=>`<span data-cat="${k}" title="${k}">${CATIC[k]}</span>`).join("");
 }
 function closeGif(){$("gpick").style.display="none"}
-const GCATS=["hello","lol","love","happy birthday","sad","yes","no","thank you"],gfav=()=>JSON.parse(localStorage.gfav||"[]"),gprev={}; // favourites stay in this browser (the account settings store is too small for them)
+const GCATS=["hello","lol","love","happy birthday","sad","yes","no","thank you"],gfav=()=>JSON.parse(localStorage.gfav||"[]"),gprev=(()=>{const o=JSON.parse(localStorage.gprev||"{}");return Date.now()-(o._t||0)<864e5?o:{_t:Date.now()}})(); // tile pictures are remembered for a day: Giphy counts every request against the key (100 an hour)
+ // favourites stay in this browser (the account settings store is too small for them)
 const gapi=(k,q,n)=>fetch(`https://api.giphy.com/v1/gifs/${q?"search":"trending"}?api_key=${encodeURIComponent(k)}&limit=${n}&rating=pg-13${q?"&q="+encodeURIComponent(q):""}`).then(r=>r.json()).then(d=>d.data||[]);
 const STAR='<svg class="st%C" viewBox="0 0 24 24" data-star><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="currentColor" stroke="none"/></svg>';
 const gimg=(p,u,t,f)=>`<div class="gi"><img src="${esc(p)}" data-g="${esc(u)}" alt="${esc(t||"GIF")}" referrerpolicy="no-referrer">${STAR.replace("%C",f?" on":"")}</div>`;
@@ -343,7 +344,7 @@ let gmode="home"; // home = category tiles; anything else = a list of GIFs
 function gifHome(){const b=$("gpb"),fv=gfav();gmode="home";$("gsi").innerHTML='<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>';$("gps").value="";
   const tile=(label,key,img,cls,ic)=>`<div class="gt ${cls||""}" data-cat="${esc(key)}" ${img?`style="background-image:url(${esc(img)})"`:""}><span>${ic||""}${esc(label)}</span></div>`;
   b.innerHTML=tile("Favorites","\u2605fav",fv[0]&&fv[0].p,"fav")+tile("Trending GIFs","",gprev[""],"",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>')+GCATS.map(c=>tile(c,c,gprev[c])).join("");
-  const k=st.gifkey;if(k)["",...GCATS].filter(c=>!(c in gprev)).forEach(c=>{gprev[c]=null;gapi(k,c,1).then(d=>{const g=d[0];if(!g)return;gprev[c]=g.images.fixed_width.url;if(gmode=="home"){const t=[...b.querySelectorAll(".gt")].find(x=>x.dataset.cat==c);if(t)t.style.backgroundImage=`url(${gprev[c]})`}}).catch(()=>{delete gprev[c]})})}
+  const k=st.gifkey;if(k)["",...GCATS].filter(c=>!(c in gprev)).forEach(c=>{gprev[c]=null;gapi(k,c,1).then(d=>{const g=d[0];if(!g)return;gprev[c]=g.images.fixed_width.url;localStorage.gprev=JSON.stringify(gprev,(k,v)=>v===null?undefined:v);if(gmode=="home"){const t=[...b.querySelectorAll(".gt")].find(x=>x.dataset.cat==c);if(t)t.style.backgroundImage=`url(${gprev[c]})`}}).catch(()=>{delete gprev[c]})})}
 async function gifSearch(q,label){const k=st.gifkey,b=$("gpb");
   if(!k){b.innerHTML="<p>GIF search isn't set up on this server yet. The owner needs a free Giphy API key (server setting CHATCORD_GIPHY_KEY). You can still paste any GIF link into the chat.</p>";return}
   gmode=q=="\u2605fav"?"fav":"list";$("gsi").innerHTML='<path d="M15 5l-7 7 7 7"/>'; // back arrow while looking at a list
