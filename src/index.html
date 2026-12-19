@@ -8,7 +8,7 @@ body{position:relative;display:flex;height:100vh;background:var(--bg);color:var(
 svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #rail{width:65px;padding:22px 0 76px;display:flex;flex-direction:column;align-items:center;gap:8px;flex:none;overflow:hidden}
 .srv{width:40px;height:40px;border-radius:12px;background:#17171a;color:#dbdbdb;display:grid;place-items:center;font-weight:600;cursor:pointer;transition:background .15s;position:relative;flex:none}
-.srv:hover{background:#26262a}.srv.on{background:var(--blurple);color:#fff}
+.srv img{width:100%;height:100%;object-fit:cover;border-radius:inherit;pointer-events:none}.srv:hover{background:#26262a}.srv.on{background:var(--blurple);color:#fff}
 .srv.on::before{content:"";position:absolute;left:-12px;top:0;width:4px;height:40px;background:#fff;border-radius:0 4px 4px 0}
 .srv.home{background:#111113;color:#fff;margin-bottom:2px}.srv.home:hover{background:var(--blurple)}.srv.add{color:#23a55a}.srv.add:hover{background:#23a55a;color:#fff}
 .sep{display:none}
@@ -21,7 +21,7 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-lin
 #nav::-webkit-scrollbar{width:0}
 .row{display:flex;align-items:center;gap:10px;height:30px;padding:0 10px;margin:1px 0;border-radius:6px;color:var(--mute);font-weight:500;cursor:pointer;font-size:16px}
 .row:hover{background:#0f0f10;color:#dbdbdb}.row.on{background:var(--act);color:#e1e0e3}
-.row svg{font-size:20px;color:#6a6b6e}.row.on svg{color:#c4c4c6}
+.row svg{font-size:20px;color:#6a6b6e}.row.on svg{color:#c4c4c6}.row.vin svg{color:#23a55a}.vtm{margin-left:auto;font-size:12px;font-weight:500;color:#23a55a;font-variant-numeric:tabular-nums}
 .ctl{border-bottom:1px solid var(--line);padding:8px 0 8px;margin:0 4px 4px;border-radius:0}
 .row .act{margin-left:auto;display:none;gap:6px;color:#b5b6ba}.row .act svg{font-size:16px;color:#b5b6ba}.row:hover .act,.row.on .act{display:flex}.row.on{color:#f2f3f5}.row.on svg{color:#c4c4c6}
 .cat .plus{margin-left:auto;font-size:18px;cursor:pointer;color:var(--mute)}.cat .plus:hover{color:#dbdbdb}.cat{padding:16px 10px 4px 10px}.cat span.nm{cursor:pointer}.cat:hover .nm{color:#dbdbdb}
@@ -137,7 +137,7 @@ body.dmmode:not(.gmem) #mem{display:none}body.nomem #mem{display:none}#head .too
 .sr .sm{display:flex;align-items:center;gap:8px;font-size:14px}.sr .sm .t{color:var(--mute);font-size:12px}.sr .sm .ch{color:#b5b6ba;font-size:12px;margin-left:auto}.sr .sx{color:#dbdbdb;font-size:15px;margin-top:4px;word-break:break-word}.sr mark{background:#5a4a00;color:#fff;border-radius:2px}.sr .sf{color:#00a8fc;font-size:13px;margin-top:2px}
 .sn{padding:24px;text-align:center;color:var(--mute);font-size:14px}.sn code{color:#b5b6ba}
 .sth{display:block;max-width:100%;max-height:220px;border-radius:6px;margin-top:6px;background:#000}.pnd{display:flex;align-items:center;gap:4px;color:var(--mute);font-size:12px;margin-bottom:2px}.pnd svg{width:12px;height:12px;stroke:currentColor;fill:none}.unp{cursor:pointer;padding:0 4px}.unp:hover{color:#fff}#stage{display:none;flex:0 1 auto;min-height:0;gap:8px;padding:8px 16px;background:#000;border-bottom:1px solid #1e1e1e;flex-wrap:wrap;justify-content:center;overflow:auto;max-height:30%}
-body.vview #box,body.vview #atts,body.vview #rbar{display:none!important}
+body.vview #box,body.vview #atts,body.vview #rbar,body.vview #typ{display:none!important}
 body.vview #stage{flex:1 1 0;min-height:0;max-height:none;overflow:hidden;flex-wrap:nowrap;border:0;padding:12px 12px 0;gap:8px}body.vview #stage .tile{flex:1 1 0;max-height:none;min-height:0}body.vview #stage .tile video,body.vview #stage .tile canvas.pv{width:100%;height:100%;max-height:none;object-fit:contain}
 body.vview #msgs{flex:1 1 auto;min-height:0;overflow:hidden;padding:0}body.vview #stage[style*="flex"]~#msgs{flex:none}
 .vroom{flex:1;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-content:center;padding:16px}.vt{position:relative;width:260px;height:146px;border-radius:8px;background:#1a1a1d;display:grid;place-items:center;color:#dbdee1}.vt.sp{box-shadow:0 0 0 2px #23a55a}.vt .av{width:72px!important;height:72px!important;font-size:30px!important}.vt .vn{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.6);padding:2px 8px;border-radius:6px;font-size:13px}
@@ -254,9 +254,9 @@ input[type=checkbox]:checked{background:var(--blurple);border-color:var(--blurpl
 <div class="tools dmt"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg><svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z"/></svg><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/></svg>
 <div id="srch" class="dsrch"><input class="si" id="dsi" placeholder="Search" autocomplete="off"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg></div></div></div>
 <div id="body"><div id="chat"><div id="kwarn"></div><div id="cpanel"><div class="cpv"><span id="cpp" style="display:contents"></span><span id="cps" style="display:contents"></span></div><div class="cpc" id="cpcc"></div></div><div id="stage"></div><div id="msgs"></div>
-<div id="bar"><div id="rbar"><span id="rtxt"></span><svg viewBox="0 0 24 24" id="rx"><path fill-rule="evenodd" d="M12 2a10 10 0 100 20 10 10 0 000-20zm3.7 12.3a1 1 0 01-1.4 1.4L12 13.4l-2.3 2.3a1 1 0 01-1.4-1.4l2.3-2.3-2.3-2.3a1 1 0 011.4-1.4l2.3 2.3 2.3-2.3a1 1 0 011.4 1.4L13.4 12l2.3 2.3z"/></svg></div>
+<div id="bar"><div id="typ"></div><div id="rbar"><span id="rtxt"></span><svg viewBox="0 0 24 24" id="rx"><path fill-rule="evenodd" d="M12 2a10 10 0 100 20 10 10 0 000-20zm3.7 12.3a1 1 0 01-1.4 1.4L12 13.4l-2.3 2.3a1 1 0 01-1.4-1.4l2.3-2.3-2.3-2.3a1 1 0 011.4-1.4l2.3 2.3 2.3-2.3a1 1 0 011.4 1.4L13.4 12l2.3 2.3z"/></svg></div>
 <div id="atts"></div><div id="box"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><div id="inw"><div id="hl"></div><input id="in" autocomplete="off"></div>
-<div class="r2"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M8 10H6v4h2v-2M11 10v4M14 14v-4h3M14 12h2"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 3 4 3 4-3 4-3M9 9.5v.5M15 9.5v.5"/></svg></div></div><div id="typ"></div></div></div>
+<div class="r2"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M8 10H6v4h2v-2M11 10v4M14 14v-4h3M14 12h2"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 3 4 3 4-3 4-3M9 9.5v.5M15 9.5v.5"/></svg></div></div></div></div>
 <div id="mem"></div></div></div>
 <input type="file" id="fi" multiple hidden>
 <div id="sres"><div class="sh"><span id="sct"></span><svg viewBox="0 0 24 24" id="scl"><path d="M6 6l12 12M18 6L6 18"/></svg></div><div id="sb"></div></div>
@@ -283,6 +283,7 @@ const md0=t=>esc(t).replace(/```([\s\S]*?)```/g,"<pre>$1</pre>").replace(/`([^`\
 const d2=n=>String(n).padStart(2,"0"),dstr=d=>`${d2(d.getDate())}/${d2(d.getMonth()+1)}/${d.getFullYear()}`,tm=d=>`${d2(d.getHours())}:${d2(d.getMinutes())}`;
 const ic=(p,x="")=>`<svg viewBox="0 0 24 24" ${x}>${p}</svg>`;
 const hashIc=ic('<path d="M9 3L7 21M17 3l-2 18M4 9h17M3 15h17"/>');
+let vs0={};const vfmt=k=>{let t=Math.max(0,Math.floor((Date.now()-vs0[k])/1000)),h=Math.floor(t/3600),m=Math.floor(t/60)%60,s=t%60,p=n=>String(n).padStart(2,"0");return h?`${h}:${p(m)}:${p(s)}`:`${m}:${p(s)}`};setInterval(()=>document.querySelectorAll(".vtm[data-t]").forEach(e=>e.textContent=vfmt(e.dataset.t)),1000);
 const spkIc=ic('<path d="M3 9v6h4l5 5V4L7 9H3zm13.500 3c0-1.770-1.020-3.290-2.500-4.030v8.050c1.480-.73 2.500-2.250 2.500-4.020zM14 3.230v2.060c2.890.86 5 3.540 5 6.710s-2.110 5.850-5 6.710v2.060c4.010-.91 7-4.490 7-8.770s-2.990-7.860-7-8.770z"/>','style="fill:currentColor;stroke:none"');
 const calIc=ic('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>');
 const GEAR='<path fill-rule="evenodd" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>';
@@ -608,7 +609,7 @@ const inviteModal=()=>{if(!st.srv)return;const o=lc(st.srv.owner)==lc(me);modal(
 const addServer=()=>{modal("Add a Server",[],[cancel,{label:"Join a Server",cls:"sec",fn:()=>setTimeout(joinModal,0)},{label:"Create My Own",fn:()=>setTimeout(createModal,0)}]);note("Create your own server, or join one with an invite code from a friend.")};
 const createModal=()=>modal("Create Your Server",[{k:"n",label:"Server name",value:me+"'s server"}],[{label:"Back",cls:"sec",fn:()=>setTimeout(addServer,0)},{label:"Create",fn:v=>{if(!v.n.trim())return false;send({type:"server_new",name:v.n.trim()})}}]);
 const joinModal=()=>modal("Join a Server",[{k:"c",label:"Invite code"}],[{label:"Back",cls:"sec",fn:()=>setTimeout(addServer,0)},{label:"Join",fn:v=>{const c=v.c.trim().split("/").pop();if(!c)return false;send({type:"server_join",code:c})}}]);
-const renameSrv=()=>st.srv&&modal("Server Settings",[{k:"n",label:"Server name",value:st.srv.name}],[cancel,{label:"Save",fn:v=>{if(!v.n.trim())return false;send({type:"server_ren",id:csid,name:v.n.trim()})}}]);
+const renameSrv=()=>st.srv&&modal("Server Settings",[{k:"n",label:"Server name",value:st.srv.name}],[cancel,{label:"Change Icon",cls:"sec",fn:()=>{$("sti").click()}},...(st.srv.icon?[{label:"Remove Icon",cls:"sec",fn:()=>send({type:"server_icon",id:csid,icon:""})}]:[]),{label:"Save",fn:v=>{if(!v.n.trim())return false;send({type:"server_ren",id:csid,name:v.n.trim()})}}]);
 const leaveSrv=()=>{if(!st.srv)return;modal("Leave "+st.srv.name+"?",[],[cancel,{label:"Leave Server",cls:"danger",fn:()=>send({type:"server_leave",id:csid})}]);note("You will lose access to its channels. You can only come back with a new invite code.")};
 const deleteSrv=()=>{if(!st.srv)return;modal("Delete "+st.srv.name+"?",[],[cancel,{label:"Delete Server",cls:"danger",fn:(v,b)=>{if(b.dataset.s!="1"){b.dataset.s=1;b.textContent="Click again to delete";return false}send({type:"server_del",id:csid})}}]);note("This permanently deletes the server with all its channels and messages for everyone. It can't be undone.")};
 const addModal=kind=>modal(kind=="voice"?"Create Voice Channel":"Create Text Channel",[{k:"n",label:"Channel name"}],[cancel,{label:"Create",fn:v=>{if(!v.n.trim())return false;send({type:"chan_add",kind,name:v.n,sid:csid})}}]);
@@ -682,7 +683,7 @@ const vflag=u=>{const f=(st.flags||{})[u]||{};return f.d?`<span class="vf" title
 function renderSide(){
   $("side").classList.toggle("dm",mode=="dm");
   $("homeT").classList.toggle("on",mode=="dm");
-  $("srvs").innerHTML=(st.servers||[]).map(x=>`<div class="srv ${mode=="srv"&&x.id==csid?"on":""}" data-sid="${x.id}" title="${esc(x.name)}">${esc([...x.name.trim()][0]||"?").toUpperCase()}</div>`).join("");
+  $("srvs").innerHTML=(st.servers||[]).map(x=>`<div class="srv ${mode=="srv"&&x.id==csid?"on":""}" data-sid="${x.id}" title="${esc(x.name)}">${x.icon?`<img src="/files/${esc(x.icon)}/a" alt="">`:esc([...x.name.trim()][0]||"?").toUpperCase()}</div>`).join("");
   $("sname").textContent=st.srv?st.srv.name:"Chatcord";
   $("frrow").classList.toggle("on",mode=="dm"&&!dmPeer);$("frpend").style.display=fr.incoming.length?"grid":"none";$("frpend").textContent=fr.incoming.length;
   const tot=Object.values(unread).reduce((a,b)=>a+b,0)+fr.incoming.length;setBadge(tot+Object.values(men).reduce((a,b)=>a+b,0));$("hbd").style.display=tot?"grid":"none";$("hbd").textContent=tot>99?"99+":tot;
@@ -690,7 +691,7 @@ function renderSide(){
   const row=c=>{
     if(c.kind=="text")return `<div class="row ${view=="chat"&&c.id==cur?"on":""} ${men[c.id]?"un":""}" data-ch="${esc(c.id)}">${hashIc}<span class="nm">${esc(c.name)}</span>${men[c.id]?`<span class="un-n">${men[c.id]}</span>`:""}${act(c.id)}</div>`;
     const us=st.voice[c.id]||[];
-    return `<div class="row ${view=="voice"&&vview==c.id?"on":""}" data-vc="${esc(c.id)}">${spkIc}<span class="nm">${esc(c.name)}</span>${act(c.id)}</div>`+us.map(u=>`<div class="vu" data-u="${esc(u)}">${av(u,speaking[u]&&speaking[u].on?"speak":"")}<span>${esc(u)}</span>${(u==me?screen:peers[u]&&peers[u].sharing)?`<span class="live" ${u!=me&&hid.has(u)?`data-watch="${esc(u)}" title="Watch Stream" style="cursor:pointer"`:""}>${u!=me&&hid.has(u)?"WATCH":"LIVE"}</span>`:""}${vflag(u)}</div>`).join("");
+    return `<div class="row ${view=="voice"&&vview==c.id?"on":""} ${vc==c.id?"vin":""}" data-vc="${esc(c.id)}">${spkIc}<span class="nm">${esc(c.name)}</span>${us.length&&vs0[c.id]?`<span class="vtm" data-t="${c.id}">${vfmt(c.id)}</span>`:""}${act(c.id)}</div>`+us.map(u=>`<div class="vu" data-u="${esc(u)}">${av(u,speaking[u]&&speaking[u].on?"speak":"")}<span>${esc(u)}</span>${(u==me?screen:peers[u]&&peers[u].sharing)?`<span class="live" ${u!=me&&hid.has(u)?`data-watch="${esc(u)}" title="Watch Stream" style="cursor:pointer"`:""}>${u!=me&&hid.has(u)?"WATCH":"LIVE"}</span>`:""}${vflag(u)}</div>`).join("");
   };
   $("chans").innerHTML=st.channels.filter(c=>c.kind=="text").map(row).join("");
   $("voice").innerHTML=st.channels.filter(c=>c.kind=="voice").map(row).join("");
@@ -710,7 +711,7 @@ function titleBar(){
   let t,i;const dm=mode=="dm";
   if(dm){t="Direct Messages";i=TBI.dm}
   else if(view=="events"){t="Events";i=TBI.ev}
-  else{const c=text1();t=c&&c.name?"#"+c.name:"Chatcord";i='<i style="background:#5865f2">'+esc(([...(st.srv?st.srv.name:"C").trim()][0]||"C").toUpperCase())+"</i>"} // the server has no picture of its own: its rail icon
+  else{const v=st.srv;t=v?v.name:"Chatcord";i='<i style="background:#5865f2'+(v&&v.icon?` url(/files/${esc(v.icon)}/a) center/cover;color:transparent`:"")+'">'+esc(([...t.trim()][0]||"C").toUpperCase())+"</i>"} // the server's name and picture (or its initial), like the rail icon
   const k=t+i;if(k==window.__tk)return;window.__tk=k;
   document.title=t+" | Chatcord";window.ccTitle&&ccTitle(t,i);
 }
@@ -1288,7 +1289,7 @@ function connect(){ws=new WebSocket((location.protocol=="https:"?"wss://":"ws://
     if(v.type=="prefs"){if(v.prefs){Object.assign(VS,v.prefs);localStorage.vs=JSON.stringify(VS);for(const[n,p]of Object.entries(VS.pins||{})){localStorage["pin:"+n]=p;if(E.bad[n]&&jnorm(E.bad[n])==p)acceptKey(n)}}else vsSave();return} // account settings win; first time, upload the local ones
     if(v.type=="sjoined"){csid=v.id;localStorage.csid=v.id;applySrv();mode="srv";view="chat";render();return}
     if(v.type=="serr"){alertBox("Server",v.msg);return}
-    if(v.type=="state"){if(!window.__pg){window.__pg=1;send({type:"prefs_get"});send({type:"ck_get"})} st=v;st.allCh=v.channels;st.allEv=v.events;applySrv();if(me)setMe();mergeCv();if(vc&&joined&&!(st.voice[vc]||[]).includes(me))leaveVoice(true);syncPeers()}
+    if(v.type=="state"){for(const k in v.vago)vs0[k]=Date.now()-v.vago[k]*1000;if(!window.__pg){window.__pg=1;send({type:"prefs_get"});send({type:"ck_get"})} st=v;st.allCh=v.channels;st.allEv=v.events;applySrv();if(me)setMe();mergeCv();if(vc&&joined&&!(st.voice[vc]||[]).includes(me))leaveVoice(true);syncPeers()}
     else if(v.type=="rx"){const m=all.find(m=>m.id==v.id);if(m)m.reactions=v.reactions}
     else if(!seen.has(v.id)){seen.add(v.id);all.push(v);const dp=(PRIV(v.channel)||chObj(v.channel))&&!v.sys&&v.text.startsWith(E2E)?dec(v):null;
       {const wl=live;Promise.resolve(dp).then(()=>wl&&pingMsg(v))} // only messages that arrive after the initial load (decrypting finishes later, so "live" must be read now)
@@ -1556,6 +1557,11 @@ const cropModal=im=>new Promise(res=>{const S=280,o=document.createElement("div"
   try{const b=await cropModal(await createImageBitmap(f));if(!b)return;
    const u=await fetch("/api/upload?name=avatar.png",{method:"POST",body:b}).then(r=>r.json());
    if(u.id)send({type:"avatar_set",id:u.id});else throw 0}catch{modal("Couldn't use that picture",[],[{label:"OK",fn:()=>{}}]);note("Choose a PNG, JPEG, WebP or GIF image.")}}}
+{const fi=document.createElement("input");fi.type="file";fi.accept="image/*";fi.id="sti";fi.hidden=true;document.body.appendChild(fi);
+ fi.onchange=async()=>{const f=fi.files[0];fi.value="";if(!f)return;
+  try{const b=await cropModal(await createImageBitmap(f));if(!b)return;
+   const u=await fetch("/api/upload?name=icon.png",{method:"POST",body:b}).then(r=>r.json());
+   if(u.id)send({type:"server_icon",id:csid,icon:u.id});else throw 0}catch{modal("Couldn't use that picture",[],[{label:"OK",fn:()=>{}}]);note("Choose a PNG, JPEG, WebP or GIF image.")}}}
 localStorage.removeItem("tok"); // sessions used to live here; they are in an HttpOnly cookie now
 connect();
 </script></body></html>

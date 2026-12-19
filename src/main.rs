@@ -35,6 +35,7 @@ struct Inner {
     channels: Vec<Value>,
     events: Vec<Value>,
     voice: HashMap<String, Vec<String>>,
+    vsince: HashMap<String, i64>, // channel -> when it went from empty to occupied (stale entries are overwritten on the next first join)
     flags: HashMap<String, (bool, bool)>, // user -> (muted, deafened), only while in a voice channel
     online: HashMap<String, usize>,       // user -> open connections
     status: HashMap<String, bool>,        // user -> true = invisible, false = away (online users are simply absent)
@@ -162,8 +163,8 @@ impl Inner {
     // one user's view: only their servers' channels / events / voice, and only the people they may know about
     fn state_for(&self, u: &str) -> String {
         let sids = self.my_srvs(u);
-        let servers: Vec<Value> = sids.iter().filter_map(|&id| self.db.query_row("SELECT name, owner, code FROM servers WHERE id=?1", [id],
-            |r| Ok(json!({"id": id, "name": r.get::<_, String>(0)?, "owner": r.get::<_, String>(1)?, "code": r.get::<_, String>(2)?, "members": self.smembers(id)}))).ok()).collect();
+        let servers: Vec<Value> = sids.iter().filter_map(|&id| self.db.query_row("SELECT name, owner, code, icon FROM servers WHERE id=?1", [id],
+            |r| Ok(json!({"id": id, "name": r.get::<_, String>(0)?, "owner": r.get::<_, String>(1)?, "code": r.get::<_, String>(2)?, "icon": r.get::<_, String>(3)?, "members": self.smembers(id)}))).ok()).collect();
         let mine = |v: &Value| v["sid"].as_i64().is_some_and(|s| sids.contains(&s));
         let channels: Vec<&Value> = self.channels.iter().filter(|c| mine(c)).collect();
         let events: Vec<&Value> = self.events.iter().filter(|e| mine(e)).collect();
@@ -175,7 +176,8 @@ impl Inner {
         let voice: HashMap<&String, &Vec<String>> = self.voice.iter().filter(|(k, _)| !is_call(k) && channels.iter().any(|c| c["id"].as_str() == Some(k.as_str()))).collect();
         let flags: serde_json::Map<String, Value> = self.flags.iter().filter(|(n, _)| kn(n)).map(|(n, (m, d))| (n.clone(), json!({"m": m, "d": d}))).collect();
         let avatars: serde_json::Map<String, Value> = self.avatars().into_iter().filter(|(n, _)| known.contains(n)).collect();
-        json!({"type": "state", "servers": servers, "channels": channels, "events": events, "voice": voice, "flags": flags,
+        let vago: HashMap<&String, i64> = voice.keys().filter_map(|k| self.vsince.get(*k).map(|t| (*k, (now() - t).max(0)))).collect(); // seconds, so client clock skew doesn't matter
+        json!({"type": "state", "servers": servers, "channels": channels, "events": events, "voice": voice, "vago": vago, "flags": flags,
                "users": self.users().into_iter().filter(|n| kn(n)).collect::<Vec<_>>(), "online": online, "away": away, "avatars": avatars,
                "gifkey": std::env::var("CHATCORD_GIPHY_KEY").ok().filter(|k| !k.trim().is_empty())}).to_string()
     }
@@ -239,6 +241,7 @@ async fn main() {
                       CREATE TABLE IF NOT EXISTS servers(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, owner TEXT NOT NULL COLLATE NOCASE, code TEXT NOT NULL);
                       CREATE TABLE IF NOT EXISTS smem(sid INTEGER, name TEXT COLLATE NOCASE, PRIMARY KEY(sid, name));").expect("init db");
     // sessions made before expiry existed get a fresh 30 days
+    let _ = db.execute("ALTER TABLE servers ADD COLUMN icon TEXT NOT NULL DEFAULT ''", []);
     let _ = db.execute("ALTER TABLE sessions ADD COLUMN created INTEGER NOT NULL DEFAULT 0", []);
     let _ = db.execute("UPDATE sessions SET created=?1 WHERE created=0", [now()]);
     let meta = |k: &str| -> Option<Value> {
@@ -260,7 +263,7 @@ async fn main() {
     let log: Vec<Value> = db.prepare("SELECT json FROM msgs ORDER BY id").unwrap()
         .query_map([], |r| r.get::<_, String>(0)).unwrap()
         .filter_map(|r| r.ok()).filter_map(|j| serde_json::from_str(&j).ok()).collect();
-    let inner = Inner { db, log, channels, events, voice: HashMap::new(), flags: HashMap::new(), online: HashMap::new(), status: HashMap::new(), next };
+    let inner = Inner { db, log, channels, events, voice: HashMap::new(), vsince: HashMap::new(), flags: HashMap::new(), online: HashMap::new(), status: HashMap::new(), next };
     inner.save_meta();
     inner.purge_sessions();
     inner.exec("DELETE FROM files WHERE used=0 AND ts<?1", [now() - 86400]); // uploaded but never sent
@@ -652,11 +655,22 @@ fn handle(a: &App, vu: &Mutex<Vec<String>>, user: &str, v: Value) -> Option<Out>
             let n: String = s.db.query_row("SELECT name FROM servers WHERE id=?1", [sid], |r| r.get(0)).unwrap_or_default();
             Some(Out::only(vec![t.to_lowercase()], json!({"type": "serr", "msg": format!("You were removed from {n}.")}).to_string()))
         }
-        "server_ren" | "server_code" | "server_del" => {
+        "server_ren" | "server_code" | "server_icon" | "server_del" => {
             let sid = v["id"].as_i64()?;
             if !s.srv_owner(sid).is_some_and(|o| o.eq_ignore_ascii_case(user)) { return None; }
             match v["type"].as_str().unwrap_or("") {
                 "server_ren" => { let n = field(&v, "name", 32); if n.is_empty() { return None; } s.exec("UPDATE servers SET name=?2 WHERE id=?1", rusqlite::params![sid, n]); }
+                "server_icon" => { // the picture was uploaded through /api/upload; "" removes it
+                    let id = v["icon"].as_str().unwrap_or("");
+                    let old: String = s.db.query_row("SELECT icon FROM servers WHERE id=?1", [sid], |r| r.get(0)).unwrap_or_default();
+                    if !id.is_empty() {
+                        let ok: Option<i64> = s.db.query_row("SELECT length(data) FROM files WHERE id=?1 AND owner=?2 AND used=0 AND mime IN ('image/png','image/jpeg','image/webp','image/gif')", rusqlite::params![id, user], |r| r.get(0)).ok();
+                        if ok? > 2_000_000 { return None; }
+                        s.exec("UPDATE files SET used=1 WHERE id=?1", [id]);
+                    }
+                    s.exec("UPDATE servers SET icon=?2 WHERE id=?1", rusqlite::params![sid, id]);
+                    if !old.is_empty() && old != id { s.exec("DELETE FROM files WHERE id=?1", [old]); }
+                }
                 "server_code" => s.exec("UPDATE servers SET code=?2 WHERE id=?1", rusqlite::params![sid, rand_hex(6)]),
                 _ => {
                     let ids: Vec<String> = s.channels.iter().filter(|c| c["sid"].as_i64() == Some(sid)).filter_map(|c| c["id"].as_str().map(String::from)).collect();
@@ -672,6 +686,8 @@ fn handle(a: &App, vu: &Mutex<Vec<String>>, user: &str, v: Value) -> Option<Out>
                     s.channels.retain(|c| c["sid"].as_i64() != Some(sid));
                     s.events.retain(|e| e["sid"].as_i64() != Some(sid));
                     s.exec("DELETE FROM smem WHERE sid=?1", [sid]);
+                    let old: String = s.db.query_row("SELECT icon FROM servers WHERE id=?1", [sid], |r| r.get(0)).unwrap_or_default();
+                    if !old.is_empty() { s.exec("DELETE FROM files WHERE id=?1", [old]); }
                     s.exec("DELETE FROM servers WHERE id=?1", [sid]);
                     s.save_meta();
                 }
@@ -822,6 +838,7 @@ fn handle(a: &App, vu: &Mutex<Vec<String>>, user: &str, v: Value) -> Option<Out>
                 let ok = s.channels.iter().any(|c| c["id"].as_str() == Some(ch) && c["kind"] == "voice" && c["sid"].as_i64().is_some_and(|sid| s.in_srv(sid, user)))
                     || call.as_ref().is_some_and(|m| m.iter().any(|u| u.eq_ignore_ascii_case(user)));
                 if ok {
+                    if s.voice.get(ch).map_or(true, |l| l.is_empty()) { s.vsince.insert(ch.to_string(), now()); }
                     s.voice.entry(ch.to_string()).or_default().push(user.to_string());
                     vu.lock().unwrap().push(user.to_string());
                     if let Some(m) = call { push_call(a, &s, ch, &m); }
@@ -1275,7 +1292,7 @@ mod tests {
         let mut log = vec![];
         for i in 0..10 { log.push(json!({"id": i, "channel": if i % 2 == 0 { "a" } else { "b" }, "user": "x", "text": format!("m{i}"), "pinned": i == 0})); }
         log[8]["del"] = true.into();
-        let s = Inner { db, log, channels: vec![json!({"id": "a", "sid": 1}), json!({"id": "b", "sid": 1})], events: vec![], voice: HashMap::new(), flags: HashMap::new(), online: HashMap::new(), status: HashMap::new(), next: 10 };
+        let s = Inner { db, log, channels: vec![json!({"id": "a", "sid": 1}), json!({"id": "b", "sid": 1})], events: vec![], voice: HashMap::new(), vsince: HashMap::new(), flags: HashMap::new(), online: HashMap::new(), status: HashMap::new(), next: 10 };
         let (out, lo) = recent(&s, "x");
         let ids: Vec<u64> = out.iter().map(|m| serde_json::from_str::<Value>(m).unwrap()["id"].as_u64().unwrap()).collect();
         assert_eq!(ids, vec![0, 2, 4, 5, 6, 7, 9], "newest 3 of each chat (a: 2,4,6 since 8 is deleted; b: 5,7,9) + pinned 0, oldest first");
@@ -1296,7 +1313,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("cc-bk-{}", rand_hex(4))); std::env::set_var("CHATCORD_BACKUP_DIR", &dir);
         let db = Connection::open_in_memory().unwrap(); db.execute_batch("CREATE TABLE users(name TEXT); INSERT INTO users VALUES('jordyk');").unwrap();
         let (tx, _) = broadcast::channel(4);
-        let inner = Inner { db, log: vec![], channels: vec![], events: vec![], voice: HashMap::new(), flags: HashMap::new(), online: HashMap::new(), status: HashMap::new(), next: 0 };
+        let inner = Inner { db, log: vec![], channels: vec![], events: vec![], voice: HashMap::new(), vsince: HashMap::new(), flags: HashMap::new(), online: HashMap::new(), status: HashMap::new(), next: 0 };
         let a = App { tx, s: Arc::new(Mutex::new(inner)), lim: Arc::new(Limiter::default()) };
         backup(&a); backup(&a); // second call the same day must not fail or duplicate
         let files: Vec<_> = std::fs::read_dir(&dir).unwrap().flatten().collect(); assert_eq!(files.len(), 1);

@@ -118,6 +118,7 @@ ok(!b.msgs.some(m => m.type == "ring" && m.channel == "g:999"), "cannot ring a g
 // --- rename, leave, delete
 b.send({ type: "server_ren", id: sj.id, name: "Hijacked" }); await sleep(300); ok(state().servers[0].name == "Smoke Server", "only the owner renames");
 o.send({ type: "server_ren", id: sj.id, name: "Renamed" }); await sleep(300); ok(bstate().servers[0].name == "Renamed", "owner renames the server (members see it)");
+b.send({ type: "server_icon", id: sj.id, icon: "nope" }); o.send({ type: "server_icon", id: sj.id, icon: "nope" }); await sleep(300); ok(state().servers[0].icon === "", "server icon needs the owner and a real uploaded image");
 const oldCode = state().servers[0].code; o.send({ type: "server_code", id: sj.id }); await sleep(300); ok(state().servers[0].code != oldCode, "owner can reset the invite code");
 b.send({ type: "server_kick", id: sj.id, name: "smokeowner" }); o.send({ type: "server_kick", id: sj.id, name: "smokeowner" }); await sleep(300);
 ok(state().servers.length == 1 && state().servers[0].members.includes("smokeowner"), "nobody can kick the owner, and members can't kick anyone");
