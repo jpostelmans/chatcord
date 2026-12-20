@@ -800,7 +800,7 @@ function render(){
   if(dm)$("dsi").placeholder="Search "+dname(dmPeer);
   if(ev){lastKey=null;return renderEvents()}
   if(vv){lastKey=null;const all_=st.voice[vview]||[],sk=streamers().map(lc),us=all_.filter(u=>!sk.includes(lc(u)));/* a streamer is shown as their stream, not as a second card */
-    const h=`<div class="vroom">`+(us.length?us.map(u=>`<div class="vt ${speaking[u]&&speaking[u].on?"sp":""}" data-u="${esc(u)}" style="background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),${col(u)}">${av(u)}<span class="vn">${esc(u)}</span>${(u==me?muted:(st.flags||{})[u]&&st.flags[u].m)?`<span class="mt">${MT}</span>`:""}</div>`).join(""):`<p class="none">No one is in here yet.</p>`)+`</div><div class="vbar">${vBtns()}</div>`,m=$("msgs");
+    const h=`<div class="vroom">`+(us.length?us.map(u=>`<div class="vt ${speaking[u]&&speaking[u].on?"sp":""}" data-u="${esc(u)}" style="background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),${col(u)}">${av(u)}<span class="vn">${esc(u)}</span>${(u==me?muted:(st.flags||{})[u]&&st.flags[u].m)?`<span class="mt">${MT}</span>`:""}</div>`).join(""):"")+`</div><div class="vbar">${vBtns()}</div>`,m=$("msgs");
     if(!(m.firstElementChild&&m.firstElementChild.className=="vroom"&&window.__vh===h)){const k=[...document.querySelectorAll("#msgs .tile")];m.innerHTML=h;window.__vh=h;m.firstElementChild.prepend(...k)}{const vr=m.firstElementChild;if(vr&&vr.className=="vroom")vr.prepend(...document.querySelectorAll("#stage .tile"))}vfit();document.querySelectorAll(".tile .vfb").forEach(e=>{const t=vBtns();if(e.dataset.h!=t){e.dataset.h=t;e.innerHTML=t}}) // rebuilding under the cursor (speaking rings change often) would swallow clicks
     return}
   const nf=dm&&!isG(dmPeer)&&!isFriend(dmPeer);$("in").disabled=nf;$("in").placeholder=nf?"You can only message friends. Add "+dmPeer+" as a friend first.":dm?(isG(dmPeer)?"Message "+dname(dmPeer):"Message @"+dmPeer):"Message #"+c.name;
@@ -1181,13 +1181,13 @@ if(window.__TAURI__)document.documentElement.style.setProperty("--tbh","32px");
 $("stage").onclick=$("cps").onclick=window.tclk=e=>{const c=e.target.closest(".tile");if(!c)return;
   if(e.target.closest("[data-fs]"))tfs(c);
   else if(e.target.closest("[data-x]")){c.dataset.u==me?stopShare():(hid.add(c.dataset.u),drawCall())}
-  else if(document.body.classList.contains("vview")&&!c.closest("#cps")&&!e.target.closest(".fo,.vfb")){c.classList.toggle("focus");finfo()}}; // click a stream in a voice channel: it fills the page, Esc / a second click goes back
+  else if(document.body.classList.contains("vview")&&!c.closest("#cps")&&!e.target.closest(".fo,.vfb")){const on=!c.classList.contains("focus");c.classList.toggle("focus",on);c._off=!on;c._man=on;finfo()}}; // click a stream in a voice channel: it fills the page, Esc / a second click goes back
 function finfo(){const f=document.querySelector(".tile.focus");document.body.classList.toggle("vfocus",!!f);if(!f)return;const u=f.dataset.u,v=f.querySelector("video"),N=u==me&&screen&&screen.nat,h=N?N.pv.height:v.videoHeight;let fps;if(N)fps=N.fps;else{const t=v.getVideoPlaybackQuality?v.getVideoPlaybackQuality().totalVideoFrames:0;fps=t-(f._tf||t);f._tf=t}
   const c=chObj(vview);f.querySelector(".fl").innerHTML=spkIc+`<span>${esc(c?c.name:"")}</span><i>\u2022</i><span>${esc(u)}'s Screen</span>`;f.querySelector(".q").textContent=h?`${h}p ${fps}FPS`:""}
 setInterval(finfo,1000);
-addEventListener("keydown",e=>{if(e.key=="Escape"&&!document.querySelector(".pfs")){const f=document.querySelector(".tile.focus");if(f){f.classList.remove("focus");finfo()}}});
+addEventListener("keydown",e=>{if(e.key=="Escape"&&!document.querySelector(".pfs")){const f=document.querySelector(".tile.focus");if(f){f.classList.remove("focus");f._off=true;f._man=false;finfo()}}});
 {let it;const bump=()=>{document.body.classList.remove("vidle");clearTimeout(it);it=setTimeout(()=>document.body.classList.add("vidle"),2500)};$("chat").addEventListener("mousemove",bump);bump()} // the call page's controls fade away when the mouse rests
-function vfit(){const r=document.querySelector("#msgs .vroom"),n=r?r.querySelectorAll(".vt,.tile").length:0;if(!n)return;const W=r.clientWidth-32,H=r.clientHeight-32;let b=0;for(let c=1;c<=n;c++){const k=Math.ceil(n/c),w=Math.min((W-8*(c-1))/c,(H-8*(k-1))/k*16/9);if(w>b)b=w}r.style.setProperty("--tw",Math.max(120,Math.min(b,640))+"px")}
+function vfit(){const r=document.querySelector("#msgs .vroom"),n=r?r.querySelectorAll(".vt,.tile").length:0;if(!n)return;r.querySelectorAll(".tile").forEach(t=>{if(n<=2&&!t._off)t.classList.add("focus");else if(n>2&&!t._man)t.classList.remove("focus")}); /* a stream with one or two people fills the page; with more it is a card in the grid */finfo();const W=r.clientWidth-32,H=r.clientHeight-32;let b=0;for(let c=1;c<=n;c++){const k=Math.ceil(n/c),w=Math.min((W-8*(c-1))/c,(H-8*(k-1))/k*16/9);if(w>b)b=w}r.style.setProperty("--tw",Math.max(120,Math.min(b,640))+"px")}
 addEventListener("resize",vfit);
 
 // what the stream is really doing (size, frame rate, codec, who is the bottleneck): shown at the top of the right-click menu
