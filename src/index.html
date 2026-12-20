@@ -171,19 +171,18 @@ body.vview #stage[style*="flex"]~#msgs .vroom{flex:none;padding:10px}body.vview 
 #vshare.on{color:#23a55a}
 #chat{position:relative}
 .row.on .vtm~.act,.row .vtm~.act{display:none;margin-left:0}.row:hover .vtm~.act{display:flex;margin-left:auto}.row:hover .vtm{display:none}
-body.vview #msgs{display:flex;flex-direction:column}.vroom{gap:8px;min-height:0}.vt{width:var(--tw,260px);height:auto;aspect-ratio:16/9}.vt .vn{opacity:0;transition:opacity .15s}.vt:hover .vn{opacity:1}.vt .mt{position:absolute;left:8px;bottom:8px;width:32px;height:32px;border-radius:8px;background:rgba(0,0,0,.6);display:grid;place-items:center}
+body.vview #msgs{display:flex;flex-direction:column}body.vview #msgs>.vroom{flex:1 1 0}.vroom{gap:8px;min-height:0}.vt{width:var(--tw,260px);height:auto;aspect-ratio:16/9}.vt .vn{opacity:0;transition:opacity .15s}.vt:hover .vn{opacity:1}.vt .mt{position:absolute;left:8px;bottom:8px;width:32px;height:32px;border-radius:8px;background:rgba(0,0,0,.6);display:grid;place-items:center}
 .vbar{position:absolute;left:0;right:0;bottom:0;padding:12px 0 20px;z-index:3;transition:opacity .25s,transform .25s}.vbar button{border-radius:12px}.vbar .end{width:64px}
 body.vview.vidle .vbar,body.vview.vidle .fo.top{opacity:0;transform:translateY(10px);pointer-events:none}body.vview.vidle .fo.top{transform:translateY(-10px)}body.vidle.vview #chat{cursor:none}
 .tile .fo,.tile .vfb,.tile .lvp{display:none}
 body.vview .tile:not(.focus) .lvp{display:block;position:absolute;top:10px;right:10px;background:#da373c;color:#fff;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px}
-body.vview #stage .tile.focus{position:absolute;inset:0;z-index:20;width:auto;height:auto;max-width:none;max-height:none;border:0;border-radius:0;flex:none;aspect-ratio:auto}
+body.vview .tile.focus{position:absolute;inset:0;z-index:20;width:auto;height:auto;max-width:none;max-height:none;border:0;border-radius:0;flex:none;aspect-ratio:auto}
 .tile.focus .fo,.tile.focus .vfb{display:flex}.tile.focus .tl{display:none}.tile.focus .vfb{background:linear-gradient(transparent,rgba(0,0,0,.8))}
 .fo.top{position:absolute;top:0;left:0;right:0;height:64px;padding:0 20px;align-items:center;justify-content:space-between;background:linear-gradient(rgba(0,0,0,.8),transparent);color:#fff;font-weight:600;font-size:16px;z-index:3;transition:opacity .25s,transform .25s}
 .fo .fl{display:flex;align-items:center;gap:8px}.fo .fl svg{width:20px;height:20px;fill:currentColor;stroke:none;opacity:.8}.fo .fl i{opacity:.6;font-style:normal}
 .fo .fr{display:flex;align-items:center;gap:8px;font-size:14px}.fo .q{font-style:normal;background:rgba(255,255,255,.12);padding:4px 10px;border-radius:14px}.fo .fr b{background:#da373c;padding:4px 10px;border-radius:14px;font-size:13px}
 body.vfocus #head,body.vfocus #mem{display:none}
-body.vview #stage .tile:not(.focus){flex:none;width:100%;max-width:calc((100vh - 260px)*16/9);height:auto;aspect-ratio:16/9;margin:0 auto;border:0;border-radius:8px} /* the stream card is exactly the picture, no black bands */
-body.vview #stage{align-items:center}
+.vroom .tile:not(.focus){flex:none;width:var(--tw,260px);height:auto;aspect-ratio:16/9;max-width:none;border:0;border-radius:8px}.vroom .tile video,.vroom .tile canvas.pv{width:100%;height:100%;max-height:none;object-fit:contain}.vroom .tile .tl{opacity:0;transition:opacity .15s}.vroom .tile:hover .tl{opacity:1}
 body.vview #stage[style*="flex"]~#msgs .vroom{flex-wrap:nowrap;overflow-x:auto;justify-content:center}.vt{flex:none}
 #scp{position:fixed;display:none;flex-direction:column;background:#0a0a0b;border:1px solid #1e1e1e;border-radius:8px;padding:8px;z-index:9;box-shadow:0 8px 24px #000a}#scp h6{color:var(--mute);font-size:12px;text-transform:uppercase;padding:4px 8px}
 #scp div.sc{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:4px;cursor:pointer;color:#dbdbdb;font-size:15px}#scp div.sc.on,#scp div.sc:hover{background:#1c1c1f}#scp .sc i{font-style:normal;font-size:22px;width:28px;text-align:center}#scp .sc .av{width:24px;height:24px;font-size:12px;flex:none}#scp .sc small{font-size:12px}
@@ -800,9 +799,9 @@ function render(){
   $("hic").innerHTML=dm?dav(dmPeer):ev?calIc:vv?spkIc:hashIc;$("hname").textContent=dm?dname(dmPeer):ev?"Events":vv?chObj(vview).name:c.name;
   if(dm)$("dsi").placeholder="Search "+dname(dmPeer);
   if(ev){lastKey=null;return renderEvents()}
-  if(vv){lastKey=null;const us=st.voice[vview]||[];
+  if(vv){lastKey=null;const all_=st.voice[vview]||[],sk=streamers().map(lc),us=all_.filter(u=>!sk.includes(lc(u)));/* a streamer is shown as their stream, not as a second card */
     const h=`<div class="vroom">`+(us.length?us.map(u=>`<div class="vt ${speaking[u]&&speaking[u].on?"sp":""}" data-u="${esc(u)}" style="background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),${col(u)}">${av(u)}<span class="vn">${esc(u)}</span>${(u==me?muted:(st.flags||{})[u]&&st.flags[u].m)?`<span class="mt">${MT}</span>`:""}</div>`).join(""):`<p class="none">No one is in here yet.</p>`)+`</div><div class="vbar">${vBtns()}</div>`,m=$("msgs");
-    if(!(m.firstElementChild&&m.firstElementChild.className=="vroom"&&window.__vh===h)){m.innerHTML=h;window.__vh=h}vfit();document.querySelectorAll(".tile .vfb").forEach(e=>{const t=vBtns();if(e.dataset.h!=t){e.dataset.h=t;e.innerHTML=t}}) // rebuilding under the cursor (speaking rings change often) would swallow clicks
+    if(!(m.firstElementChild&&m.firstElementChild.className=="vroom"&&window.__vh===h)){const k=[...document.querySelectorAll("#msgs .tile")];m.innerHTML=h;window.__vh=h;m.firstElementChild.prepend(...k)}{const vr=m.firstElementChild;if(vr&&vr.className=="vroom")vr.prepend(...document.querySelectorAll("#stage .tile"))}vfit();document.querySelectorAll(".tile .vfb").forEach(e=>{const t=vBtns();if(e.dataset.h!=t){e.dataset.h=t;e.innerHTML=t}}) // rebuilding under the cursor (speaking rings change often) would swallow clicks
     return}
   const nf=dm&&!isG(dmPeer)&&!isFriend(dmPeer);$("in").disabled=nf;$("in").placeholder=nf?"You can only message friends. Add "+dmPeer+" as a friend first.":dm?(isG(dmPeer)?"Message "+dname(dmPeer):"Message @"+dmPeer):"Message #"+c.name;
   if(!dm&&chEnc(cur)){
@@ -1159,17 +1158,17 @@ $("cpanel").onclick=e=>{const b=e.target.closest("[data-cp]");if(!b)return;const
   if(a=="sh")screen?stopShare():startShare();else if(a=="mic")$("mic").click();else if(a=="fs"){const t=document.querySelector("#cps .tile");t&&tfs(t)}else if(a=="end"){leaveVoice();render()}else if(a=="join")startCall(k)};
 const vBtns=()=>{const B=(a,d,cls,t)=>`<button data-vb="${a}" class="${cls}" title="${t}"><svg viewBox="0 0 24 24">${d}</svg></button>`;return `${B("mic",'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>'+(muted?'<path d="M4 4l16 16"/>':""),muted?"off":"",muted?"Unmute":"Mute")}${B("sh",'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',screen?"on":"",screen?"Stop Sharing":"Share Your Screen")}${B("end",'<path d="M3 14c4-4 14-4 18 0l-2 3-3-1v-2c-3-1-5-1-8 0v2l-3 1z"/>',"end","Disconnect")}`};
 function drawStage(){
-  const st_=$("stage"),ps=$("cps"),host=$("cpanel").style.display=="block"&&mode=="dm"&&dmPeer&&dmKey(me,dmPeer)==vc?ps:st_,t=[];if(screen)t.push([me,screen]); // streams sit in the call panel's row when that chat is open, else in the strip
+  const st_=$("stage"),ps=$("cps"),host=$("cpanel").style.display=="block"&&mode=="dm"&&dmPeer&&dmKey(me,dmPeer)==vc?ps:document.body.classList.contains("vview")&&document.querySelector("#msgs .vroom")||st_,t=[];if(screen)t.push([me,screen]); // streams sit in the call panel's row when that chat is open, else in the strip
   for(const[u,o]of Object.entries(peers))if(o.sharing&&o.vstream&&!hid.has(u))t.push([u,o.vstream]);
-  {const sig=t.map(x=>x[0]).join()+"|"+(host===ps);if(sig!==window.__ssig&&!window.__inDC){window.__ssig=sig;window.__inDC=1;try{drawCall()}finally{window.__inDC=0}return}}
-  const have=[...st_.children,...ps.children],keep=new Set(t.map(x=>x[0]));have.forEach(c=>{if(!keep.has(c.dataset.u)){if(c.dataset.u!=me&&peers[c.dataset.u])sendView(c.dataset.u,false);c.remove()}else if(c.parentNode!==host)host.appendChild(c)});
+  {const sig=t.map(x=>x[0]).join()+"|"+(host===ps);if(sig!==window.__ssig&&!window.__inDC){window.__ssig=sig;if(document.body.classList.contains("vview"))setTimeout(render,0);window.__inDC=1;try{drawCall()}finally{window.__inDC=0}return}}
+  const have=[...document.querySelectorAll(".tile")],keep=new Set(t.map(x=>x[0]));have.forEach(c=>{if(!keep.has(c.dataset.u)){if(c.dataset.u!=me&&peers[c.dataset.u])sendView(c.dataset.u,false);c.remove()}else if(c.parentNode!==host)host.appendChild(c)});
   for(const[u,s]of t){let c=have.find(x=>x.dataset.u==u);
     if(!c){if(u!=me)sendView(u,true);c=document.createElement("div");c.className="tile";c.dataset.u=u;c.innerHTML=`<video autoplay playsinline muted></video><div class="tl"><b></b><span data-fs title="Full Screen">\u26f6</span>${u==me?`<span data-x title="Stop Sharing">\u2715</span>`:""}</div><b class="lvp">LIVE</b><div class="fo top"><span class="fl"></span><span class="fr"><i class="q"></i><b>LIVE</b></span></div><div class="vbar vfb">${vBtns()}</div>`;host.appendChild(c);}
     c.querySelector("b").textContent=u==me?"You're sharing your screen":u+"'s screen";const v=c.querySelector("video");
     c.classList.toggle("nat",u==me&&!!s.nat); // our own native share: the local track is only a black/grey dummy canvas that carries the real frames to the viewers, so show the decoded preview canvas instead
     if(u==me&&s.nat){if(s.nat.pv.parentNode!==c)c.insertBefore(s.nat.pv,v)}else if(v.srcObject!==s)v.srcObject=s}
   st_.style.display=st_.children.length&&mode=="srv"&&view=="voice"&&vc&&vc==vview&&!vc.startsWith("dm:")&&!isG(vc)?"flex":"none"; // a private call's stream stays in that chat: no strip over channels or other chats (it keeps playing, sound included)
-  $("vshare").classList.toggle("on",!!screen);$("vshare").title=screen?"Stop Sharing":"Share Your Screen"
+  vfit();$("vshare").classList.toggle("on",!!screen);$("vshare").title=screen?"Stop Sharing":"Share Your Screen"
 }
 // fullscreen the tile, not the <video>: a fullscreen <video> gets the browser's own controls (pause, seek) which make no sense for a live stream
 // "full screen" for a stream = the tile covers the page; in the desktop app the window itself also goes full screen (taskbar and title bar gone). We don't use the browser's own element fullscreen: in the desktop app it froze the mouse for some.
@@ -1179,16 +1178,16 @@ const tfs=c=>{const on=!c.classList.contains("pfs");pfsOff();if(on){c.classList.
 addEventListener("keydown",e=>{if(e.key=="Escape"&&document.querySelector(".pfs"))pfsOff()},true);
 setInterval(()=>{if(document.documentElement.classList.contains("pfsOn")&&!document.querySelector(".pfs"))pfsOff()},500); // the stream ended while full screen
 if(window.__TAURI__)document.documentElement.style.setProperty("--tbh","32px");
-$("stage").onclick=$("cps").onclick=e=>{const c=e.target.closest(".tile");if(!c)return;
+$("stage").onclick=$("cps").onclick=window.tclk=e=>{const c=e.target.closest(".tile");if(!c)return;
   if(e.target.closest("[data-fs]"))tfs(c);
   else if(e.target.closest("[data-x]")){c.dataset.u==me?stopShare():(hid.add(c.dataset.u),drawCall())}
-  else if(document.body.classList.contains("vview")&&c.parentNode.id=="stage"&&!e.target.closest(".fo,.vfb")){c.classList.toggle("focus");finfo()}}; // click a stream in a voice channel: it fills the page, Esc / a second click goes back
+  else if(document.body.classList.contains("vview")&&!c.closest("#cps")&&!e.target.closest(".fo,.vfb")){c.classList.toggle("focus");finfo()}}; // click a stream in a voice channel: it fills the page, Esc / a second click goes back
 function finfo(){const f=document.querySelector(".tile.focus");document.body.classList.toggle("vfocus",!!f);if(!f)return;const u=f.dataset.u,v=f.querySelector("video"),N=u==me&&screen&&screen.nat,h=N?N.pv.height:v.videoHeight;let fps;if(N)fps=N.fps;else{const t=v.getVideoPlaybackQuality?v.getVideoPlaybackQuality().totalVideoFrames:0;fps=t-(f._tf||t);f._tf=t}
   const c=chObj(vview);f.querySelector(".fl").innerHTML=spkIc+`<span>${esc(c?c.name:"")}</span><i>\u2022</i><span>${esc(u)}'s Screen</span>`;f.querySelector(".q").textContent=h?`${h}p ${fps}FPS`:""}
 setInterval(finfo,1000);
 addEventListener("keydown",e=>{if(e.key=="Escape"&&!document.querySelector(".pfs")){const f=document.querySelector(".tile.focus");if(f){f.classList.remove("focus");finfo()}}});
 {let it;const bump=()=>{document.body.classList.remove("vidle");clearTimeout(it);it=setTimeout(()=>document.body.classList.add("vidle"),2500)};$("chat").addEventListener("mousemove",bump);bump()} // the call page's controls fade away when the mouse rests
-function vfit(){const r=document.querySelector("#msgs .vroom"),n=r?r.querySelectorAll(".vt").length:0;if(!n)return;const W=r.clientWidth-32,H=r.clientHeight-32;let b=0;for(let c=1;c<=n;c++){const k=Math.ceil(n/c),w=Math.min((W-8*(c-1))/c,(H-8*(k-1))/k*16/9);if(w>b)b=w}r.style.setProperty("--tw",Math.max(120,Math.min(b,640))+"px")}
+function vfit(){const r=document.querySelector("#msgs .vroom"),n=r?r.querySelectorAll(".vt,.tile").length:0;if(!n)return;const W=r.clientWidth-32,H=r.clientHeight-32;let b=0;for(let c=1;c<=n;c++){const k=Math.ceil(n/c),w=Math.min((W-8*(c-1))/c,(H-8*(k-1))/k*16/9);if(w>b)b=w}r.style.setProperty("--tw",Math.max(120,Math.min(b,640))+"px")}
 addEventListener("resize",vfit);
 
 // what the stream is really doing (size, frame rate, codec, who is the bottleneck): shown at the top of the right-click menu
@@ -1210,7 +1209,7 @@ function tileMenu(e){const c=e.target.closest(".tile");if(!c)return;e.preventDef
   m.onclick=ev=>{const i=ev.target.closest(".ci");if(!i||i.classList.contains("na"))return;close();const a=i.dataset.a;
     if(a=="mute"||a=="unmute"){o.smute=a=="mute";o.sa.muted=o.smute}else if(a=="fs")tfs(c);else if(a=="pip")v.requestPictureInPicture().catch(()=>{});else if(a=="stop")stopShare();else{hid.add(c.dataset.u);drawCall()}};
   addEventListener("mousedown",away,true);addEventListener("keydown",esc,true);addEventListener("blur",close)}
-$("stage").oncontextmenu=$("cps").oncontextmenu=tileMenu;
+$("stage").oncontextmenu=$("cps").oncontextmenu=tileMenu;$("msgs").addEventListener("contextmenu",tileMenu);$("msgs").addEventListener("click",e=>{if(e.target.closest(".tile"))tclk(e)});
 // right click a person in a call: mute them for yourself, and their volume
 // right-click a person in the member list: profile, mention, message, mute, copy name, and (owner) kick
 document.addEventListener("contextmenu",e=>{const t=e.target.closest("#mem .mm[data-u]");if(!t||mode!="srv"||!st.srv)return;e.preventDefault();document.getElementById("cm")?.remove();
@@ -1236,7 +1235,7 @@ document.addEventListener("contextmenu",e=>{const t=e.target.closest(".cpm[data-
   const close=()=>{m.remove();removeEventListener("mousedown",away,true);removeEventListener("keydown",esc,true);removeEventListener("blur",close)},away=ev=>{if(!m.contains(ev.target))close()},esc=ev=>{if(ev.key=="Escape")close()};
   m.onclick=ev=>{if(!ev.target.closest('[data-a="mu"]'))return;close();const l=lc(u);VS.mu=isMu(u)?VS.mu.filter(x=>x!=l):[...VS.mu,l];redo()};
   addEventListener("mousedown",away,true);addEventListener("keydown",esc,true);addEventListener("blur",close)});
-$("stage").ondblclick=$("cps").ondblclick=e=>{const c=e.target.closest("video")&&e.target.closest(".tile");c&&tfs(c)};
+$("stage").ondblclick=$("cps").ondblclick=$("msgs").ondblclick=e=>{const c=e.target.closest("video")&&e.target.closest(".tile");c&&tfs(c)};
 $("vshare").onclick=()=>screen?stopShare():startShare();
 // ---- voice settings (cogwheel): kept in this browser. Mic -> input volume -> noise gate -> what peers hear
 const VS=Object.assign({inId:"",outId:"",inVol:100,outVol:100,echo:true,noise:true,agc:true,gate:false,thr:-50,shRes:720,shFps:30,shBr:1500,shSm:2,shH:0,voBr:32,notif:true,mu:[],uv:{}},JSON.parse(localStorage.vs||"{}"));
