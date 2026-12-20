@@ -153,9 +153,10 @@ impl Inner {
     fn purge_sessions(&self) {
         self.exec("DELETE FROM sessions WHERE created<=?1", [now() - SESSION_SECS]);
     }
-    fn avatars(&self) -> serde_json::Map<String, Value> { // lowercase name -> file id of their profile picture
+    fn avatars(&self) -> serde_json::Map<String, Value> { self.name_map("SELECT lower(name), fid FROM avatars") } // lowercase name -> file id of their profile picture
+    fn name_map(&self, sql: &str) -> serde_json::Map<String, Value> {
         let mut m = serde_json::Map::new();
-        if let Ok(mut q) = self.db.prepare("SELECT lower(name), fid FROM avatars") {
+        if let Ok(mut q) = self.db.prepare(sql) {
             for r in q.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))).into_iter().flatten().flatten() { m.insert(r.0, r.1.into()); }
         }
         m
@@ -163,8 +164,8 @@ impl Inner {
     // one user's view: only their servers' channels / events / voice, and only the people they may know about
     fn state_for(&self, u: &str) -> String {
         let sids = self.my_srvs(u);
-        let servers: Vec<Value> = sids.iter().filter_map(|&id| self.db.query_row("SELECT name, owner, code, icon FROM servers WHERE id=?1", [id],
-            |r| Ok(json!({"id": id, "name": r.get::<_, String>(0)?, "owner": r.get::<_, String>(1)?, "code": r.get::<_, String>(2)?, "icon": r.get::<_, String>(3)?, "members": self.smembers(id)}))).ok()).collect();
+        let servers: Vec<Value> = sids.iter().filter_map(|&id| self.db.query_row("SELECT name, owner, code, icon, banner, descr, created FROM servers WHERE id=?1", [id],
+            |r| Ok(json!({"id": id, "name": r.get::<_, String>(0)?, "owner": r.get::<_, String>(1)?, "code": r.get::<_, String>(2)?, "icon": r.get::<_, String>(3)?, "banner": r.get::<_, i64>(4)?, "desc": r.get::<_, String>(5)?, "created": r.get::<_, i64>(6)?, "members": self.smembers(id)}))).ok()).collect();
         let mine = |v: &Value| v["sid"].as_i64().is_some_and(|s| sids.contains(&s));
         let channels: Vec<&Value> = self.channels.iter().filter(|c| mine(c)).collect();
         let events: Vec<&Value> = self.events.iter().filter(|e| mine(e)).collect();
@@ -176,9 +177,10 @@ impl Inner {
         let voice: HashMap<&String, &Vec<String>> = self.voice.iter().filter(|(k, _)| !is_call(k) && channels.iter().any(|c| c["id"].as_str() == Some(k.as_str()))).collect();
         let flags: serde_json::Map<String, Value> = self.flags.iter().filter(|(n, _)| kn(n)).map(|(n, (m, d))| (n.clone(), json!({"m": m, "d": d}))).collect();
         let avatars: serde_json::Map<String, Value> = self.avatars().into_iter().filter(|(n, _)| known.contains(n)).collect();
+        let colors: serde_json::Map<String, Value> = self.name_map("SELECT lower(name), c FROM ncolors").into_iter().filter(|(n, _)| known.contains(n)).collect();
         let vago: HashMap<&String, i64> = voice.keys().filter_map(|k| self.vsince.get(*k).map(|t| (*k, (now() - t).max(0)))).collect(); // seconds, so client clock skew doesn't matter
         json!({"type": "state", "servers": servers, "channels": channels, "events": events, "voice": voice, "vago": vago, "flags": flags,
-               "users": self.users().into_iter().filter(|n| kn(n)).collect::<Vec<_>>(), "online": online, "away": away, "avatars": avatars,
+               "users": self.users().into_iter().filter(|n| kn(n)).collect::<Vec<_>>(), "online": online, "away": away, "avatars": avatars, "colors": colors,
                "gifkey": std::env::var("CHATCORD_GIPHY_KEY").ok().filter(|k| !k.trim().is_empty())}).to_string()
     }
 }
@@ -236,12 +238,14 @@ async fn main() {
                       CREATE TABLE IF NOT EXISTS keys(name TEXT PRIMARY KEY COLLATE NOCASE, jwk TEXT NOT NULL);
                       CREATE TABLE IF NOT EXISTS prefs(name TEXT PRIMARY KEY COLLATE NOCASE, v TEXT NOT NULL);
                       CREATE TABLE IF NOT EXISTS avatars(name TEXT PRIMARY KEY COLLATE NOCASE, fid TEXT NOT NULL);
+                      CREATE TABLE IF NOT EXISTS ncolors(name TEXT PRIMARY KEY COLLATE NOCASE, c TEXT NOT NULL);
                       CREATE TABLE IF NOT EXISTS ckshare(channel TEXT, to_u TEXT COLLATE NOCASE, from_u TEXT, blob TEXT, PRIMARY KEY(channel, to_u));
                       CREATE TABLE IF NOT EXISTS freq(from_u TEXT COLLATE NOCASE, to_u TEXT COLLATE NOCASE, PRIMARY KEY(from_u, to_u));
                       CREATE TABLE IF NOT EXISTS servers(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, owner TEXT NOT NULL COLLATE NOCASE, code TEXT NOT NULL);
                       CREATE TABLE IF NOT EXISTS smem(sid INTEGER, name TEXT COLLATE NOCASE, PRIMARY KEY(sid, name));").expect("init db");
     // sessions made before expiry existed get a fresh 30 days
     let _ = db.execute("ALTER TABLE servers ADD COLUMN icon TEXT NOT NULL DEFAULT ''", []);
+    for c in ["banner INTEGER NOT NULL DEFAULT 0", "descr TEXT NOT NULL DEFAULT ''", "created INTEGER NOT NULL DEFAULT 0"] { let _ = db.execute(&format!("ALTER TABLE servers ADD COLUMN {c}"), []); }
     let _ = db.execute("ALTER TABLE sessions ADD COLUMN created INTEGER NOT NULL DEFAULT 0", []);
     let _ = db.execute("UPDATE sessions SET created=?1 WHERE created=0", [now()]);
     let meta = |k: &str| -> Option<Value> {
@@ -479,7 +483,7 @@ fn erase_user(a: &App, s: &mut Inner, name: &str) {
         }
     }
     for q in ["DELETE FROM files WHERE owner=?1", "DELETE FROM friends WHERE a=?1 OR b=?1", "DELETE FROM freq WHERE from_u=?1 OR to_u=?1",
-              "DELETE FROM blocks WHERE by_u=?1 OR who=?1", "DELETE FROM keys WHERE name=?1", "DELETE FROM avatars WHERE name=?1", "DELETE FROM ckshare WHERE to_u=?1 OR from_u=?1", "DELETE FROM sessions WHERE name=?1", "DELETE FROM smem WHERE name=?1", "DELETE FROM users WHERE name=?1"] { s.exec(q, [name]); }
+              "DELETE FROM blocks WHERE by_u=?1 OR who=?1", "DELETE FROM keys WHERE name=?1", "DELETE FROM avatars WHERE name=?1", "DELETE FROM ncolors WHERE name=?1", "DELETE FROM ckshare WHERE to_u=?1 OR from_u=?1", "DELETE FROM sessions WHERE name=?1", "DELETE FROM smem WHERE name=?1", "DELETE FROM users WHERE name=?1"] { s.exec(q, [name]); }
     s.voice.values_mut().for_each(|l| l.retain(|u| !u.eq_ignore_ascii_case(name)));
     s.voice.retain(|_, l| !l.is_empty());
     s.flags.remove(name);
@@ -621,7 +625,7 @@ fn handle(a: &App, vu: &Mutex<Vec<String>>, user: &str, v: Value) -> Option<Out>
             let name = field(&v, "name", 32);
             let owned: i64 = s.db.query_row("SELECT count(*) FROM servers WHERE owner=?1", [user], |r| r.get(0)).unwrap_or(0);
             if name.is_empty() || owned >= 10 { return None; }
-            s.exec("INSERT INTO servers(name, owner, code) VALUES(?1, ?2, ?3)", (&name, user, rand_hex(6)));
+            s.exec("INSERT INTO servers(name, owner, code, created) VALUES(?1, ?2, ?3, ?4)", (&name, user, rand_hex(6), now()));
             let sid = s.db.last_insert_rowid();
             s.exec("INSERT INTO smem VALUES(?1, ?2)", rusqlite::params![sid, user]);
             for (n, k) in [("general", "text"), ("General", "voice")] { s.next += 1; let id = format!("c{}", s.next); s.channels.push(json!({"id": id, "name": n, "kind": k, "sid": sid})); }
@@ -655,11 +659,16 @@ fn handle(a: &App, vu: &Mutex<Vec<String>>, user: &str, v: Value) -> Option<Out>
             let n: String = s.db.query_row("SELECT name FROM servers WHERE id=?1", [sid], |r| r.get(0)).unwrap_or_default();
             Some(Out::only(vec![t.to_lowercase()], json!({"type": "serr", "msg": format!("You were removed from {n}.")}).to_string()))
         }
-        "server_ren" | "server_code" | "server_icon" | "server_del" => {
+        "server_ren" | "server_prof" | "server_code" | "server_icon" | "server_del" => {
             let sid = v["id"].as_i64()?;
             if !s.srv_owner(sid).is_some_and(|o| o.eq_ignore_ascii_case(user)) { return None; }
             match v["type"].as_str().unwrap_or("") {
                 "server_ren" => { let n = field(&v, "name", 32); if n.is_empty() { return None; } s.exec("UPDATE servers SET name=?2 WHERE id=?1", rusqlite::params![sid, n]); }
+                "server_prof" => { // the Server Profile page saves name, banner and description together
+                    let n = field(&v, "name", 32); if n.is_empty() { return None; }
+                    let b = v["banner"].as_i64().filter(|b| (0..10).contains(b)).unwrap_or(0);
+                    s.exec("UPDATE servers SET name=?2, banner=?3, descr=?4 WHERE id=?1", rusqlite::params![sid, n, b, field(&v, "desc", 200)]);
+                }
                 "server_icon" => { // the picture was uploaded through /api/upload; "" removes it
                     let id = v["icon"].as_str().unwrap_or("");
                     let old: String = s.db.query_row("SELECT icon FROM servers WHERE id=?1", [sid], |r| r.get(0)).unwrap_or_default();
@@ -704,6 +713,14 @@ fn handle(a: &App, vu: &Mutex<Vec<String>>, user: &str, v: Value) -> Option<Out>
         }
         "status" => { // online / away / invisible (offline counts as invisible): kept in memory, the client re-sends it on every connect
             match v["value"].as_str()? { "online" => { s.status.remove(user); } "away" => { s.status.insert(user.to_string(), false); } "invisible" | "offline" => { s.status.insert(user.to_string(), true); } _ => return None }
+            st(&s)
+        }
+        "color_set" => { // the colour of your name for everyone: "#rrggbb", or "" for the default
+            let c = v["color"].as_str().unwrap_or("");
+            if c.is_empty() { s.exec("DELETE FROM ncolors WHERE name=?1", [user]); }
+            else if c.len() == 7 && c.starts_with('#') && c[1..].chars().all(|x| x.is_ascii_hexdigit()) {
+                s.exec("INSERT INTO ncolors(name, c) VALUES(?1, ?2) ON CONFLICT(name) DO UPDATE SET c=?2", rusqlite::params![user, c.to_lowercase()]);
+            } else { return None; }
             st(&s)
         }
         "avatar_set" => { // the picture itself was uploaded through /api/upload; "" removes it
