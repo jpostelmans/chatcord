@@ -181,6 +181,7 @@ body.vview .tile.focus{position:absolute;inset:0;z-index:20;width:auto;height:au
 .fo.top{position:absolute;top:0;left:0;right:0;height:64px;padding:0 20px;align-items:center;justify-content:space-between;background:linear-gradient(rgba(0,0,0,.8),transparent);color:#fff;font-weight:600;font-size:16px;z-index:3;transition:opacity .25s,transform .25s}
 .fo .fl{display:flex;align-items:center;gap:8px}.fo .fl svg{width:20px;height:20px;fill:currentColor;stroke:none;opacity:.8}.fo .fl i{opacity:.6;font-style:normal}
 .fo .fr{display:flex;align-items:center;gap:8px;font-size:14px}.fo .q{font-style:normal;background:rgba(255,255,255,.12);padding:4px 10px;border-radius:14px}.fo .fr b{background:#da373c;padding:4px 10px;border-radius:14px;font-size:13px}
+.vu .live{display:block;margin-left:auto;font-size:11px;padding:0 6px;line-height:16px;border-radius:4px;background:#da373c;color:#fff;font-weight:700}
 body.vfocus #head,body.vfocus #mem{display:none}
 .fo.br{position:absolute;right:20px;bottom:24px;gap:6px;z-index:3;transition:opacity .25s,transform .25s}.fo.br span{width:40px;height:40px;display:grid;place-items:center;border-radius:8px;cursor:pointer;color:#fff}.fo.br span:hover{background:rgba(255,255,255,.18)}.fo.br svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.tile.smuted [data-vol]{opacity:.45}
 .fo.nl{position:absolute;left:12px;bottom:24px;z-index:3}.fo.nl b{background:rgba(0,0,0,.6);color:#fff;font-size:16px;font-weight:600;padding:8px 14px;border-radius:8px}
@@ -1171,7 +1172,7 @@ function drawStage(){
     c.classList.toggle("nat",u==me&&!!s.nat); // our own native share: the local track is only a black/grey dummy canvas that carries the real frames to the viewers, so show the decoded preview canvas instead
     if(u==me&&s.nat){if(s.nat.pv.parentNode!==c)c.insertBefore(s.nat.pv,v)}else if(v.srcObject!==s)v.srcObject=s}
   st_.style.display=st_.children.length&&mode=="srv"&&view=="voice"&&vc&&vc==vview&&!vc.startsWith("dm:")&&!isG(vc)?"flex":"none"; // a private call's stream stays in that chat: no strip over channels or other chats (it keeps playing, sound included)
-  vfit();$("vshare").classList.toggle("on",!!screen);$("vshare").title=screen?"Stop Sharing":"Share Your Screen"
+  vfit();finfo();$("vshare").classList.toggle("on",!!screen);$("vshare").title=screen?"Stop Sharing":"Share Your Screen"
 }
 // fullscreen the tile, not the <video>: a fullscreen <video> gets the browser's own controls (pause, seek) which make no sense for a live stream
 // "full screen" for a stream = the tile covers the page; in the desktop app the window itself also goes full screen (taskbar and title bar gone). We don't use the browser's own element fullscreen: in the desktop app it froze the mouse for some.
@@ -1186,14 +1187,14 @@ $("stage").onclick=$("cps").onclick=window.tclk=e=>{const c=e.target.closest(".t
   else if(e.target.closest("[data-pip]")){const v=c.querySelector("video");v&&v.readyState>0&&v.requestPictureInPicture().catch(()=>{})}
   else if(e.target.closest("[data-vol]")){const o=peers[c.dataset.u];if(o){o.smute=!o.smute;if(o.sa)o.sa.muted=o.smute;c.classList.toggle("smuted",o.smute)}}
   else if(e.target.closest("[data-x]")){c.dataset.u==me?stopShare():(hid.add(c.dataset.u),drawCall())}
-  else if(document.body.classList.contains("vview")&&!c.closest("#cps")&&!e.target.closest(".fo,.vfb")){const on=!c.classList.contains("focus");c.classList.toggle("focus",on);c._off=!on;c._man=on;finfo()}}; // click a stream in a voice channel: it fills the page, Esc / a second click goes back
+  else if(document.body.classList.contains("vview")&&!c.closest("#cps")&&!e.target.closest(".fo,.vfb")){const on=!c.classList.contains("focus");c.classList.toggle("focus",on);c._off=!on;c._man=on;vfit();finfo()}}; // click a stream in a voice channel: it fills the page, Esc / a second click goes back
 function finfo(){const f=document.querySelector(".tile.focus");document.body.classList.toggle("vfocus",!!f);if(!f)return;const u=f.dataset.u,v=f.querySelector("video"),N=u==me&&screen&&screen.nat,h=N?N.pv.height:v.videoHeight;let fps;if(N)fps=N.fps;else{const t=v.getVideoPlaybackQuality?v.getVideoPlaybackQuality().totalVideoFrames:0;fps=t-(f._tf||t);f._tf=t}
   const c=chObj(vview);f.querySelector(".fl").innerHTML=spkIc+`<span>${esc(c?c.name:"")}</span><i>\u2022</i><span>${esc(u)}'s Screen</span>`;f.querySelector(".nl").innerHTML=`<b>${esc(u)}</b>`;f.querySelector(".q").textContent=h?`${h}p ${fps}FPS`:""}
 setInterval(finfo,1000);
 addEventListener("keydown",e=>{if(e.key=="Escape"&&!document.querySelector(".pfs")){const f=document.querySelector(".tile.focus");if(f){f.classList.remove("focus");f._off=true;f._man=false;finfo()}}});
 {let it;const bump=()=>{document.body.classList.remove("vidle");clearTimeout(it);it=setTimeout(()=>document.body.classList.add("vidle"),2500)};$("chat").addEventListener("mousemove",bump);bump()} // the call page's controls fade away when the mouse rests
-function vfit(){const r=document.querySelector("#msgs .vroom"),n=r?r.querySelectorAll(".vt,.tile").length:0;if(!n)return;r.querySelectorAll(".tile").forEach(t=>{if(n<=2&&!t._off)t.classList.add("focus");else if(n>2&&!t._man)t.classList.remove("focus")}); /* a stream with one or two people fills the page; with more it is a card in the grid */finfo();const W=r.clientWidth-32,H=r.clientHeight-32;let b=0;for(let c=1;c<=n;c++){const k=Math.ceil(n/c),w=Math.min((W-8*(c-1))/c,(H-8*(k-1))/k*16/9);if(w>b)b=w}r.style.setProperty("--tw",Math.max(120,Math.min(b,640))+"px")}
-addEventListener("resize",vfit);
+function vfit(){const r=document.querySelector("#msgs .vroom"),n=r?r.querySelectorAll(".vt,.tile").length:0;if(!n)return;r.querySelectorAll(".tile").forEach(t=>{if(n<=2&&!t._off)t.classList.add("focus");else if(n>2&&!t._man)t.classList.remove("focus")}); /* a stream with one or two people fills the page; with more it is a card in the grid */finfo();const W=r.clientWidth-32,H=r.clientHeight-32;if(H<60||W<60)return;let b=0;for(let c=1;c<=n;c++){const k=Math.ceil(n/c),w=Math.min((W-8*(c-1))/c,(H-8*(k-1))/k*16/9);if(w>b)b=w}r.style.setProperty("--tw",Math.max(120,Math.min(b,640))+"px")}
+addEventListener("resize",vfit);new ResizeObserver(vfit).observe($("msgs")); // the card size follows the page, also when it settled after the card was made
 
 // what the stream is really doing (size, frame rate, codec, who is the bottleneck): shown at the top of the right-click menu
 async function streamInfo(u){try{const own=u==me,o=own?Object.values(peers).find(p=>p.vs):peers[u];if(!o)return"";
